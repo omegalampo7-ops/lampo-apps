@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omegalampo7-ops.github.io/lampo-apps/sitemap.xml
