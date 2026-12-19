@@ -32,3 +32,8 @@ footer { color: var(--dim); font-size: 13px; margin-top: 44px; border-top:1px so
 .app p { margin:0 0 12px; color:var(--dim); font-size:14px; }
 .meta { color:var(--dim); font-size:12px; margin-inline-start:12px; }
 .applinks { font-size:13px; margin-top:8px; }
+.shot { margin: 18px 0 22px; text-align:center; }
+.shot img { width:100%; max-width:320px; height:auto; border-radius:22px; border:1px solid var(--line); display:block; margin:0 auto; }
+.shot figcaption { color:var(--dim); font-size:13px; margin-top:8px; }
+.faq { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 20px; }
+.faq h2 { margin-top:0; font-size:17px; }
