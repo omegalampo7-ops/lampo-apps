@@ -1,0 +1,30 @@
+
+?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+hierarchy rotation="0">
+node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[1,720][1079,1633]">
+node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[1,720][1079,1633]">
+node index="0" text="" resource-id="android:id/content" class="android.widget.FrameLayout" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[1,720][1079,1633]">
+node index="0" text="" resource-id="" class="android.view.ViewGroup" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[1,720][1079,1633]">
+node index="0" text="" resource-id="" class="android.view.View" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[1,720][1079,1633]">
+node index="0" text="" resource-id="" class="android.view.View" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[1,720][1079,1633]">
+node index="0" text="" resource-id="tutorial_overlay" class="android.view.View" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[56,720][1024,1633]">
+node index="0" text="" resource-id="" class="android.widget.ScrollView" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[111,775][969,1578]">
+node index="0" text="" resource-id="btn_tutorial_skip" class="android.view.View" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[111,775][271,907]">
+node index="0" text="تخطي" resource-id="" class="android.widget.TextView" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[151,814][231,869]" />
+node index="1" text="" resource-id="" class="android.widget.Button" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[111,786][271,896]" />
+/node>
+node index="1" text="أهلاً بك في Lampo Note" resource-id="" class="android.widget.TextView" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[276,1105][805,1177]" />
+node index="2" text="دفترك الخاص بأسلوب عربي أصيل: ملاحظات، ملصقات، ثيمات ورقية، وفيديوهات قصصية من كلماتك." resource-id="" class="android.widget.TextView" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[111,1205][969,1321]" />
+node index="3" text="" resource-id="btn_tutorial_next" class="android.view.View" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[111,1446][377,1578]">
+node index="0" text="التالي" resource-id="" class="android.widget.TextView" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[232,1485][311,1540]" />
+node index="1" text="" resource-id="" class="android.widget.Button" package="com.lampo.note" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[111,1457][377,1567]" />
+/node>
+/node>
+/node>
+/node>
+/node>
+/node>
+/node>
+/node>
+/node>
+/hierarchy>
