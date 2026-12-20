@@ -11,23 +11,18 @@ adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/nul
 adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1
 sleep 2
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
-sleep 9; shot k0-home
-# 1 new story -> dialog -> title -> تم
+sleep 9
 adb shell input tap 540 1906; sleep 3
 adb shell input tap 540 1026; sleep 1
-adb shell input text "TESTSTORY42"; sleep 2; shot k1-title
-adb shell input tap 883 1266; sleep 4; shot k2-after-ok
+adb shell input text "TESTSTORY42"; sleep 2
+adb shell input tap 889 984; sleep 4; shot m1-after-ok
 adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r' | tee -a "$OUT/had.log"
-# body text if an editor is open
-adb shell input text "LINE-ONE-ALPHA"; sleep 2; shot k3-body
-adb shell input keyevent 4; sleep 2; shot k4-back1
-adb shell input keyevent 4; sleep 3; shot k5-home
+adb shell input keyevent 4; sleep 3; shot m2-home
 adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r' >> "$OUT/had.log"
-# 2 export
-adb shell input tap 540 2097; sleep 4; shot k6-about
-adb shell input tap 757 1801; sleep 5; shot k7-export
+adb shell input tap 540 2097; sleep 4; shot m3-about
+adb shell input tap 757 1801; sleep 5; shot m4-export
 adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r' >> "$OUT/had.log"
-say "FILES $(adb shell 'ls -l /sdcard/Download /sdcard/Documents /sdcard/Android/data/com.omegalampo.hadouta/files 2>/dev/null' | tr '\n' ';')"
+say "FILES $(adb shell 'ls -l /sdcard/Download /sdcard/Documents /sdcard/Android/data/com.omegalampo.hadouta/files /sdcard/Android/data/com.omegalampo.hadouta/files/* 2>/dev/null' | tr '\n' ';')"
 adb logcat -d > "$OUT/had.logcat" 2>/dev/null
 say "FATAL $(grep -ac 'FATAL EXCEPTION' "$OUT/had.logcat")"
 say DONE
