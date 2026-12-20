@@ -1,10 +1,12 @@
-SHOT m1-after-ok 103238
-  mCurrentFocus=Window{b298ac1 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT m2-home 99530
-  mCurrentFocus=Window{7b9ca18 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT m3-about 168813
-SHOT m4-export 63504
-  mCurrentFocus=Window{b48ad49 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
-FILES /sdcard/Documents:;total 0;;/sdcard/Download:;total 0;
+SHOT n1-after-ok 102665
+SHOT n2-home 99723
+SHOT n3-picker 63512
+SHOT n4-after-save 63512
+FILES_AFTER_EXPORT total 0;
+SHOT n5-after-clear 99534
+FILES_AFTER_CLEAR total 0;
+SHOT n6-import-picker 168807
+SHOT n7-after-import 168807
+  mCurrentFocus=Window{e666d0 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
 FATAL 0
 DONE
