@@ -1,7 +1,14 @@
-SHOT j1-editor 103161
-SHOT j2-typed 142641
-SHOT j3-saved 118300
-  mCurrentFocus=Window{eedca5 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT j4-export 100342
-  mCurrentFocus=Window{50fec01 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-FILES1 /sdcard/Documents:;total 0;;/sdcard/Download:;total 0;
+SHOT k0-home 100325
+SHOT k1-title 135763
+SHOT k2-after-ok 101139
+  mCurrentFocus=Window{34ec879 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT k3-body 101139
+SHOT k4-back1 585488
+SHOT k5-home 585488
+  mCurrentFocus=Window{3133c84 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+SHOT k6-about 103777
+SHOT k7-export 89250
+  mCurrentFocus=Window{4d7e4fb u0 com.google.android.googlequicksearchbox/android.app.ContextImpl}
+FILES /sdcard/Documents:;total 0;;/sdcard/Download:;total 0;
+FATAL 0
+DONE
