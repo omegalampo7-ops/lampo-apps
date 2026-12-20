@@ -6,6 +6,7 @@ permissions:
 jobs:
   had:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -22,6 +23,18 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: bash ci/had.sh
+      - name: Show what the run produced
+        if: always()
+        run: |
+          echo "--- /tmp/shots ---"
+          ls -la /tmp/shots || echo "no shots dir"
+      - name: Keep the shots as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: /tmp/shots
+          if-no-files-found: warn
       - name: Commit
         if: always()
         run: |
@@ -29,5 +42,8 @@ jobs:
           git config user.email "lampo-bot@users.noreply.github.com"
           mkdir -p had && cp -r /tmp/shots/* had/ 2>/dev/null || true
           git add -A had
-          git commit -m "hadouta 1.2.5 recon" || echo "nothing to commit"
+          git commit -m "hadouta journey shots" || echo "nothing to commit"
           git push || echo "push failed"
+      - name: Fail when the run produced no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/shots 2>/dev/null)" || { echo "NO SCREENSHOTS PRODUCED"; exit 1; }
