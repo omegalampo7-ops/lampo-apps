@@ -23,10 +23,12 @@ jobs:
           echo "|---|---|---|---|---|---|" >> $GITHUB_STEP_SUMMARY
           for apk in apps/*.apk; do
             [ -f "$apk" ] || continue
-            LINE=$("$BT/aapt2" dump badging "$apk" 2>/dev/null | head -1)
-            NAME=$(echo "$LINE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
-            CODE=$(echo "$LINE" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
-            PKG=$(echo "$LINE" | sed -n "s/.*name='\([^']*\)'.*/\1/p")
+            LINE=$("$BT/aapt2" dump badging "$apk" 2>/dev/null | grep -m1 '^package:')
+            # anchor the package on the start of the line: an unanchored match picks up
+            # platformBuildVersionName and reports the compile SDK instead of the package
+            PKG=$(echo "$LINE" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+            NAME=$(echo "$LINE" | sed -n "s/.* versionName='\([^']*\)'.*/\1/p")
+            CODE=$(echo "$LINE" | sed -n "s/.* versionCode='\([0-9]*\)'.*/\1/p")
             SIZE=$(stat -c%s "$apk")
             SHA=$(sha256sum "$apk" | cut -d' ' -f1)
             echo "| $apk | $PKG | $NAME | $CODE | $SIZE | $SHA |" >> $GITHUB_STEP_SUMMARY
