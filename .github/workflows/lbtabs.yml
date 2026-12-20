@@ -1,0 +1,37 @@
+name: lbtabs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lbtabs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download APKs
+        run: |
+          curl -fsSL -o /tmp/old.apk "https://raw.githubusercontent.com/omegalampo7-ops/egypt-guide/main/LampBook-2.9.9-boot.apk"
+          curl -fsSL -o /tmp/new.apk "https://raw.githubusercontent.com/omegalampo7-ops/lampo-apps/main/apps/lampbook-tabs-test.apk"
+      - name: Run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash ci/lbtabs.sh
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p lbtabs && cp -r /tmp/shots/* lbtabs/ 2>/dev/null || true
+          git add -A lbtabs
+          git commit -m "LampBook tab strip before/after" || echo "nothing to commit"
+          git push || echo "push failed"
