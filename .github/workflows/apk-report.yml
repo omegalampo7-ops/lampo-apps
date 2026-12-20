@@ -1,0 +1,45 @@
+name: APK report
+
+# Prints the real version of every APK in apps/, straight from the file itself, so the pages can be
+# checked against something measured rather than against a file name. Manual only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Accept licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+      - name: Dump package, version and hash for every APK
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
+          echo "| file | versionName | versionCode | size | sha256 |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|---|---|---|" >> $GITHUB_STEP_SUMMARY
+          for apk in apps/*.apk; do
+            [ -f "$apk" ] || continue
+            LINE=$("$BT/aapt2" dump badging "$apk" 2>/dev/null | head -1)
+            NAME=$(echo "$LINE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+            CODE=$(echo "$LINE" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+            PKG=$(echo "$LINE" | sed -n "s/.*name='\([^']*\)'.*/\1/p")
+            SIZE=$(stat -c%s "$apk")
+            SHA=$(sha256sum "$apk" | cut -d' ' -f1)
+            echo "| $apk | $NAME | $CODE | $SIZE | $SHA |" >> $GITHUB_STEP_SUMMARY
+            echo "$apk | pkg=$PKG | name=$NAME | code=$CODE | $SIZE bytes | $SHA"
+          done
+      - name: Check every APK the pages link to exists
+        run: |
+          set -e
+          grep -rhoE 'https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/[^"]*\.apk' docs | sort -u > /tmp/links.txt
+          echo "| linked file | present |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          while read -r url; do
+            f=${url##*/}
+            if [ -f "apps/$f" ]; then echo "| $f | yes |" >> $GITHUB_STEP_SUMMARY; else
+              echo "| $f | MISSING |" >> $GITHUB_STEP_SUMMARY; echo "MISSING: $f"; exit 1; fi
+          done < /tmp/links.txt
