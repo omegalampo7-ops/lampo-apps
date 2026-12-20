@@ -1,0 +1,35 @@
+name: spark50
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  spark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download Lampo Note APK
+        run: curl -fsSL -o /tmp/lampo-note.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/lampo-note-1.0.30.apk"
+      - name: Run emulator and capture sukoon test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash ci/spark50.sh
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p spark && cp -r /tmp/shots/* spark/ 2>/dev/null || true
+          git add -A spark
+          git commit -m "Sukoon 50-word test: screenshots and log" || echo "nothing to commit"
+          git push || echo "push failed"
