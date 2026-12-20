@@ -1,0 +1,35 @@
+name: diag4
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  diag4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download APK
+        run: curl -fsSL -o /tmp/lampo-note.apk "https://github.com/omegathor3-afk/lampo-note/releases/download/store-1.0.30/lampo-note-1.0.30-foss.apk"
+      - name: Run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash ci/diag3.sh
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p diag4 && cp -r /tmp/shots/* diag4/ 2>/dev/null || true
+          git add -A diag4
+          git commit -m "Lampo Note 1.0.30 foss offline launch test" || echo "nothing to commit"
+          git push || echo "push failed"
