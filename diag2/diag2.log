@@ -1,0 +1,17 @@
+=== IMAGE ===
+11
+sdk_gphone_x86_64
+sdk_gphone_x86_64-userdebug
+=== GMS ===
+package:com.android.vending
+package:com.google.android.gms
+package:com.google.android.gsf
+=== GMS VER ===
+    versionName=20.18.17 (040800-311416286)
+RESULT fakka-1.1.14 fatal=0 focus=  mCurrentFocus=Window{e1f0a5a u0 com.omegalampo.fakka/com.omegalampo.fakka.MainActivity}
+  mCurrentFocus=Window{e1f0a5a u0 com.omegalampo.fakka/com.omegalampo.fakka.MainActivity}
+RESULT hadouta-1.2.4 fatal=0 focus=  mCurrentFocus=Window{e78445 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+  mCurrentFocus=Window{a4b64cc u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+RESULT makhrag-1.0.19 fatal=0 focus=  mCurrentFocus=Window{7b624a9 u0 com.omegalampo.makhrag/com.omegalampo.makhrag.MainActivity}
+  mCurrentFocus=Window{7b624a9 u0 com.omegalampo.makhrag/com.omegalampo.makhrag.MainActivity}
+DONE
