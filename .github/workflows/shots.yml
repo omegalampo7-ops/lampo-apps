@@ -23,43 +23,11 @@ jobs:
           disable-animations: true
           script: |
             set -x
+            curl -fsSL -o /tmp/fakka.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/fakka-1.1.12-140c1e77.apk"
+            curl -fsSL -o /tmp/makhrag.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/makhrag-1.0.16-d940fefa.apk"
+            curl -fsSL -o /tmp/hadouta.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/hadouta-1.2.2-a397b360.apk"
             mkdir -p shots
-            base=https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps
-            curl -fsSL -o /tmp/fakka.apk "$base/fakka-1.1.12-140c1e77.apk"
-            curl -fsSL -o /tmp/makhrag.apk "$base/makhrag-1.0.16-d940fefa.apk"
-            curl -fsSL -o /tmp/hadouta.apk "$base/hadouta-1.2.2-a397b360.apk"
-            ls -l /tmp/*.apk
-            for n in fakka makhrag hadouta; do
-              case $n in
-                fakka) pkg=com.omegalampo.fakka ;;
-                makhrag) pkg=com.omegalampo.makhrag ;;
-                hadouta) pkg=com.omegalampo.hadouta ;;
-              esac
-              adb install -r /tmp/$n.apk || echo "INSTALL FAILED $n"
-              adb logcat -c
-              adb shell am start -W -n $pkg/.MainActivity
-              sleep 10
-              adb exec-out screencap -p > shots/$n-1.png
-              adb shell input tap 540 1000
-              sleep 3
-              adb exec-out screencap -p > shots/$n-2.png
-              adb shell input tap 540 1400
-              sleep 3
-              adb exec-out screencap -p > shots/$n-3.png
-              adb shell input tap 540 1800
-              sleep 3
-              adb exec-out screencap -p > shots/$n-4.png
-              adb shell input keyevent 4
-              sleep 2
-              adb exec-out screencap -p > shots/$n-5.png
-              adb shell input keyevent 3
-              sleep 2
-              adb shell am start -W -n $pkg/.MainActivity
-              sleep 5
-              adb exec-out screencap -p > shots/$n-6.png
-              adb logcat -d > shots/$n.log
-              adb uninstall $pkg || true
-            done
+            for n in fakka makhrag hadouta; do case $n in fakka) pkg=com.omegalampo.fakka;; makhrag) pkg=com.omegalampo.makhrag;; hadouta) pkg=com.omegalampo.hadouta;; esac; adb install -r /tmp/$n.apk; adb shell am start -W -n $pkg/.MainActivity; sleep 10; adb exec-out screencap -p > shots/$n-1.png; adb shell input tap 540 1000; sleep 3; adb exec-out screencap -p > shots/$n-2.png; adb shell input tap 540 1400; sleep 3; adb exec-out screencap -p > shots/$n-3.png; adb shell input tap 540 1800; sleep 3; adb exec-out screencap -p > shots/$n-4.png; adb shell input keyevent 4; sleep 2; adb exec-out screencap -p > shots/$n-5.png; adb shell input keyevent 3; sleep 2; adb shell am start -W -n $pkg/.MainActivity; sleep 5; adb exec-out screencap -p > shots/$n-6.png; adb logcat -d > shots/$n.log; adb uninstall $pkg; done
             ls -l shots
       - name: Commit screenshots
         run: |
