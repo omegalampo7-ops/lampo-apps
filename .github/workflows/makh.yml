@@ -1,0 +1,35 @@
+name: makh
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  makh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download APK
+        run: curl -fsSL -o /tmp/makhrag.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/makhrag-1.0.16-d940fefa.apk"
+      - name: Run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash ci/makh.sh
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p makh && cp -r /tmp/shots/* makh/ 2>/dev/null || true
+          git add -A makh
+          git commit -m "makhrag extra screens: call screen and settings" || echo "nothing to commit"
+          git push || echo "push failed"
