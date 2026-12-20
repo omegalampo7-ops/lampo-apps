@@ -1,8 +1,15 @@
-name: shots
+name: App screenshots
+
+# Installs the published APKs from apps/ on an x86_64 emulator and takes real screenshots.
+# The network is switched off before each launch: the release APKs carry the live AdMob ids, and an
+# ad request from an emulator is invalid traffic on the owner's account.
+
 on:
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -13,7 +20,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-android.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run emulator and capture screenshots
+      - name: Install each app, cut the network, and screenshot it
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -23,93 +30,40 @@ jobs:
           disable-animations: true
           script: |
             set -x
-            curl -fsSL -o /tmp/fakka.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/fakka-1.1.12-140c1e77.apk"
-            curl -fsSL -o /tmp/makhrag.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/makhrag-1.0.16-d940fefa.apk"
-            curl -fsSL -o /tmp/hadouta.apk "https://github.com/omegalampo7-ops/lampo-apps/raw/main/apps/hadouta-1.2.2-a397b360.apk"
             mkdir -p shots
-            adb install -r /tmp/fakka.apk
-            adb shell am start -W -n com.omegalampo.fakka/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > shots/fakka-1.png
-            adb shell input tap 540 1692
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-2.png
-            adb shell input tap 540 823
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-3.png
-            adb shell input tap 540 1773
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-4.png
-            adb shell input tap 540 1944
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-5.png
-            adb shell input tap 540 1773
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-6.png
-            adb shell input tap 328 1737
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-7.png
-            adb shell input tap 850 1737
-            sleep 4
-            adb exec-out screencap -p > shots/fakka-8.png
-            adb logcat -d > shots/fakka.log
-            adb uninstall com.omegalampo.fakka
-            adb install -r /tmp/makhrag.apk
-            adb shell am start -W -n com.omegalampo.makhrag/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > shots/makhrag-1.png
-            adb shell input tap 540 1692
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-2.png
-            adb shell input tap 540 1200
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-3.png
-            adb shell input tap 540 1600
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-4.png
-            adb shell input tap 540 900
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-5.png
-            adb shell input tap 540 1900
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-6.png
-            adb shell input tap 540 2100
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-7.png
-            adb shell input tap 540 700
-            sleep 4
-            adb exec-out screencap -p > shots/makhrag-8.png
-            adb logcat -d > shots/makhrag.log
-            adb uninstall com.omegalampo.makhrag
-            adb install -r /tmp/hadouta.apk
-            adb shell am start -W -n com.omegalampo.hadouta/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > shots/hadouta-1.png
-            adb shell input tap 279 607
-            sleep 4
-            adb exec-out screencap -p > shots/hadouta-2.png
-            adb shell input tap 540 1800
-            sleep 4
-            adb exec-out screencap -p > shots/hadouta-3.png
-            adb shell input tap 540 1600
-            sleep 4
-            adb exec-out screencap -p > shots/hadouta-4.png
-            adb shell input tap 540 1200
-            sleep 4
-            adb exec-out screencap -p > shots/hadouta-5.png
-            adb shell input tap 540 900
-            sleep 4
-            adb exec-out screencap -p > shots/hadouta-6.png
-            adb shell input tap 850 1737
-            sleep 4
-            adb exec-out screencap -p > shots/hadouta-7.png
-            adb logcat -d > shots/hadouta.log
-            adb uninstall com.omegalampo.hadouta
+            adb shell svc wifi disable
+            adb shell svc data disable
+            take () {
+              pkg=$1; apk=$2; tag=$3
+              adb install -r "apps/$apk"
+              comp=$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')
+              echo "launcher for $pkg: $comp"
+              adb shell am start -W -n "$comp"
+              sleep 12
+              adb shell dumpsys window | grep -q "mCurrentFocus.*$pkg" || exit 1
+              adb exec-out screencap -p > "shots/$tag-1.png"
+              adb shell input swipe 540 1600 540 700 300
+              sleep 3
+              adb exec-out screencap -p > "shots/$tag-2.png"
+              adb shell input swipe 540 1600 540 700 300
+              sleep 3
+              adb exec-out screencap -p > "shots/$tag-3.png"
+              adb shell am force-stop "$pkg"
+            }
+            take com.omegalampo.fakka fakka-1.1.13.apk fakka
+            take com.omegalampo.makhrag makhrag-1.0.19.apk makhrag
+            take com.omegalampo.hadouta hadouta-1.2.3.apk hadouta
+            take com.lampo.note lampo-note-1.0.30.apk lampo-note
             ls -l shots
-      - name: Commit screenshots
+      - name: Commit the screenshots
         run: |
           git config user.name "lampo-bot"
           git config user.email "lampo-bot@users.noreply.github.com"
-          git add -A shots
-          git commit -m "Capture store screenshots: real flows for fakka, makhrag, hadouta" || echo "nothing to commit"
+          git add shots
+          git commit -m "emulator screenshots of the four apps" || echo "nothing to commit"
           git push || echo "push failed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: error
