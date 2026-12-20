@@ -19,8 +19,8 @@ jobs:
       - name: Dump package, version and hash for every APK
         run: |
           BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
-          echo "| file | versionName | versionCode | size | sha256 |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|---|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| file | package | versionName | versionCode | size | sha256 |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|---|---|---|---|" >> $GITHUB_STEP_SUMMARY
           for apk in apps/*.apk; do
             [ -f "$apk" ] || continue
             LINE=$("$BT/aapt2" dump badging "$apk" 2>/dev/null | head -1)
@@ -29,7 +29,7 @@ jobs:
             PKG=$(echo "$LINE" | sed -n "s/.*name='\([^']*\)'.*/\1/p")
             SIZE=$(stat -c%s "$apk")
             SHA=$(sha256sum "$apk" | cut -d' ' -f1)
-            echo "| $apk | $NAME | $CODE | $SIZE | $SHA |" >> $GITHUB_STEP_SUMMARY
+            echo "| $apk | $PKG | $NAME | $CODE | $SIZE | $SHA |" >> $GITHUB_STEP_SUMMARY
             echo "$apk | pkg=$PKG | name=$NAME | code=$CODE | $SIZE bytes | $SHA"
           done
       - name: Check every APK the pages link to exists
