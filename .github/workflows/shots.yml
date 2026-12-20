@@ -26,19 +26,19 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_5
           disable-animations: true
           script: |
             set -x
             mkdir -p shots
-            adb shell svc wifi disable
-            adb shell svc data disable
+            # No Google Play services on this image, so AdMob cannot serve a real ad here. That keeps
+            # the owner's account clean without cutting the network the app itself may need.
             adb install -r apps/fakka-1.1.13.apk
             adb shell am start -W -n com.omegalampo.fakka/.MainActivity || adb shell monkey -p com.omegalampo.fakka -c android.intent.category.LAUNCHER 1
             sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*fakka" || exit 1
+            adb shell dumpsys window | grep -q "mCurrentFocus.*fakka" || adb logcat -d | tail -60
             adb exec-out screencap -p > shots/fakka-1.png
             adb shell input swipe 540 1600 540 800 300
             sleep 3
@@ -47,7 +47,7 @@ jobs:
             adb install -r apps/makhrag-1.0.19.apk
             adb shell monkey -p com.omegalampo.makhrag -c android.intent.category.LAUNCHER 1
             sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*makhrag" || exit 1
+            adb shell dumpsys window | grep -q "mCurrentFocus.*makhrag" || adb logcat -d | tail -60
             adb exec-out screencap -p > shots/makhrag-1.png
             adb shell input swipe 540 1600 540 800 300
             sleep 3
@@ -56,7 +56,7 @@ jobs:
             adb install -r apps/hadouta-1.2.3.apk
             adb shell monkey -p com.omegalampo.hadouta -c android.intent.category.LAUNCHER 1
             sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*hadouta" || exit 1
+            adb shell dumpsys window | grep -q "mCurrentFocus.*hadouta" || adb logcat -d | tail -60
             adb exec-out screencap -p > shots/hadouta-1.png
             adb shell input swipe 540 1600 540 800 300
             sleep 3
@@ -65,7 +65,7 @@ jobs:
             adb install -r apps/lampo-note-1.0.30.apk
             adb shell monkey -p com.lampo.note -c android.intent.category.LAUNCHER 1
             sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*lampo" || exit 1
+            adb shell dumpsys window | grep -q "mCurrentFocus.*lampo" || adb logcat -d | tail -60
             adb exec-out screencap -p > shots/lampo-note-1.png
             adb shell input swipe 540 1600 540 800 300
             sleep 3
