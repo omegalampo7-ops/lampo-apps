@@ -1,0 +1,127 @@
+name: devshots
+
+# Installs the three temporary test builds and screenshots specific screens on a
+# real Android emulator. Every screen is opened with `am start --es screen`, never
+# with input taps. Screenshots are committed into devshots/ because artifacts need
+# a token we do not hold.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  device-screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: collect the temp test apks from the checkout
+        run: |
+          mkdir -p apks
+          for f in fakka-1.1.17-temp hadouta-1.2.8-temp makhrag-1.0.21-temp; do
+            if [ -f "test-apks/$f.apk" ]; then
+              cp "test-apks/$f.apk" "apks/$f.apk"
+              echo "GOT $f $(wc -c < "apks/$f.apk") bytes"
+            else
+              echo "MISSING $f"
+            fi
+          done
+          ls -l apks
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the screenshot script
+        run: |
+          cat > devshots.sh <<'SH'
+          #!/usr/bin/env bash
+          # Screenshots of specific screens, opened with am start only (no input tap).
+          set -uo pipefail
+          OUT=/tmp/ds; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          focus(){ adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | tr -d '\r' | head -1; }
+          open_screen(){ # pkg screen
+            adb shell am force-stop "$1" >/dev/null 2>&1
+            adb shell am start -n "$1/.MainActivity" --es screen "$2" >/dev/null 2>&1
+            say "START $1 $2"
+          }
+
+          FAKKA=com.omegalampo.fakka
+          HADOUTA=com.omegalampo.hadouta
+          MAKHRAG=com.omegalampo.makhrag
+
+          for a in fakka-1.1.17-temp hadouta-1.2.8-temp makhrag-1.0.21-temp; do
+            [ -f "apks/$a.apk" ] || { say "NO_APK $a"; continue; }
+            adb install -r -t "apks/$a.apk" || say "INSTALL_FAILED $a"
+          done
+
+          say "--- installed versions ---"
+          for p in $FAKKA $HADOUTA $MAKHRAG; do
+            say "$p $(adb shell dumpsys package $p 2>/dev/null | grep -m1 versionName | tr -d '\r')"
+          done
+
+          for s in about keypad; do
+            open_screen $FAKKA $s
+            sleep 6
+            focus
+            shot "fakka-$s"
+          done
+
+          for s in about reader; do
+            open_screen $HADOUTA $s
+            sleep 6
+            focus
+            shot "hadouta-$s"
+          done
+
+          for s in about keypad; do
+            open_screen $MAKHRAG $s
+            sleep 6
+            focus
+            shot "makhrag-$s"
+          done
+
+          # ring: the app schedules a fake call 5s in, so the notification shows at ~7s
+          # and the full-screen call UI at ~12s.
+          open_screen $MAKHRAG ring
+          sleep 7
+          focus
+          shot "makhrag-ring-notif"
+          sleep 5
+          focus
+          shot "makhrag-ring-call"
+
+          ls -l "$OUT"
+          say DONE
+          SH
+          chmod +x devshots.sh
+          bash -n devshots.sh && echo "SCRIPT_SYNTAX_OK"
+      - name: emulator screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash devshots.sh
+      - name: show what was produced
+        if: always()
+        run: ls -la /tmp/ds || echo "no shots dir"
+      - name: commit screenshots into the repo
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/ds/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "device screenshots run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main 2>&1 | tail -5 || echo "push failed"
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/ds 2>/dev/null)" || { echo "NO SCREENSHOTS"; exit 1; }
