@@ -183,7 +183,7 @@
   var lastT=0, acc=0, running=true;
 
   // ---------- sprites ----------
-  var glowCyan=null, glowGold=null, glowAmber=null, starfield=null, bgCanvas=null, holeCanvas=null, vignette=null, holeSize=0;
+  var glowCyan=null, glowGold=null, glowAmber=null, glowRed=null, starfield=null, bgCanvas=null, holeCanvas=null, vignette=null, holeSize=0;
 
   function makeGlow(rgb, size){
     var c=document.createElement("canvas"); c.width=c.height=size;
@@ -237,6 +237,7 @@
     glowCyan=makeGlow("130,235,255", Math.max(24,Math.round(0.14*S)));
     glowGold=makeGlow("255,214,130", Math.max(24,Math.round(0.12*S)));
     glowAmber=makeGlow("255,150,70", Math.max(64,Math.round(1.15*S)));
+    glowRed=makeGlow("255,80,60", Math.max(32,Math.round(0.24*S)));
     buildStarfield();
     buildBackground();
     buildHole();
@@ -546,6 +547,20 @@
 
   function drawDebris(db){
     var p=posOf(db.r,db.a);
+    if(state==="play" && glowRed){
+      var pl=posOf(r,theta);
+      var dd=Math.hypot(p.x-pl.x,p.y-pl.y);
+      var warnR=db.size+0.16*S;
+      if(dd<warnR){
+        var kk=1-dd/warnR;
+        ctx.save();
+        ctx.globalCompositeOperation="lighter";
+        ctx.globalAlpha=0.25+0.6*kk;
+        var gsz=db.size*9;
+        ctx.drawImage(glowRed,p.x-gsz/2,p.y-gsz/2,gsz,gsz);
+        ctx.restore();
+      }
+    }
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.rotate(db.rot);
@@ -557,7 +572,7 @@
     else { ctx.moveTo(0,-s); ctx.lineTo(s*0.8,0); ctx.lineTo(0,s); ctx.lineTo(-s*0.8,0); }
     ctx.closePath();
     ctx.fillStyle="rgba(38,47,64,0.92)"; ctx.fill();
-    ctx.strokeStyle="rgba(214,230,252,0.92)";
+    ctx.strokeStyle=(function(){ if(state!=="play") return "rgba(214,230,252,0.92)"; var pl=posOf(r,theta); var dd=Math.hypot(p.x-pl.x,p.y-pl.y); return dd < db.size+0.16*S ? "rgba(255,120,100,0.98)" : "rgba(214,230,252,0.92)"; })();
     ctx.lineWidth=Math.max(1.2,s*0.15);
     ctx.stroke();
     ctx.restore();
