@@ -74,26 +74,52 @@ jobs:
           done
 
           # --- saved-trip state for fakka: seed the prefs, then shoot the card at two widths ---
-          seed_fakka(){ # returns non-zero when the build is not debuggable, so nothing is faked
+          seed_fakka(){ # returns non-zero when the prefs cannot be written, so nothing is faked
             PKG=com.omegalampo.fakka
             adb shell am force-stop $PKG >/dev/null 2>&1
-            if ! adb shell "run-as $PKG sh -c 'echo RUNAS_OK'" 2>/dev/null | grep -q RUNAS_OK; then
-              say "SEED_FAILED $PKG run-as refused: the installed build is not debuggable - saved-trip screenshots skipped"
-              return 1
-            fi
             TS=$(($(date +%s)*1000 - 3600000))
             say "SEED_TS $TS (one hour ago, so the trip counts as today)"
             printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" "<map>" "    <string name=\"trips\">$TS:1000:3:3000</string>" "    <string name=\"defaultFare\">1000</string>" "    <string name=\"starts\">5</string>" "</map>" > /tmp/fakka.xml
             adb push /tmp/fakka.xml /data/local/tmp/fakka.xml >/dev/null 2>&1
-            adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat /data/local/tmp/fakka.xml > shared_prefs/fakka.xml'" 2>/dev/null
-            adb shell "run-as $PKG rm -f shared_prefs/fakka.xml.bak" 2>/dev/null
-            SZ=$(adb shell "run-as $PKG sh -c 'wc -c < shared_prefs/fakka.xml'" 2>/dev/null | tr -d '\r ')
-            if [ "${SZ:-0}" -le 0 ] || ! adb shell "run-as $PKG cat shared_prefs/fakka.xml" 2>/dev/null | grep -q 'name="trips"'; then
-              say "SEED_FAILED prefs write produced no trips (bytes=${SZ:-0}) - saved-trip screenshots skipped"
+            MODE=none
+            if adb shell "run-as $PKG sh -c 'echo RUNAS_OK'" 2>/dev/null | grep -q RUNAS_OK; then
+              MODE=runas
+            else
+              say "SEED_NOTE run-as refused for $PKG (android:debuggable is not on <application>); trying adb root"
+              adb root >/dev/null 2>&1; sleep 3
+              if adb shell id 2>/dev/null | grep -q 'uid=0'; then MODE=root; fi
+            fi
+            if [ "$MODE" = runas ]; then
+              CAT="run-as $PKG cat shared_prefs/fakka.xml"
+              adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat /data/local/tmp/fakka.xml > shared_prefs/fakka.xml'" 2>/dev/null
+              adb shell "run-as $PKG rm -f shared_prefs/fakka.xml.bak" 2>/dev/null
+            elif [ "$MODE" = root ]; then
+              D=/data/data/$PKG/shared_prefs
+              APPUID=$(adb shell stat -c '%u' /data/data/$PKG 2>/dev/null | tr -d '\r')
+              CAT="cat $D/fakka.xml"
+              adb shell "mkdir -p $D" 2>/dev/null
+              adb shell "cat /data/local/tmp/fakka.xml > $D/fakka.xml" 2>/dev/null
+              adb shell "rm -f $D/fakka.xml.bak" 2>/dev/null
+              adb shell "chown ${APPUID}:${APPUID} $D/fakka.xml" 2>/dev/null
+              adb shell "chmod 660 $D/fakka.xml" 2>/dev/null
+              adb shell "restorecon -R $D" 2>/dev/null
+              say "SEED_ROOT uid=$APPUID owner=$(adb shell stat -c '%u:%g %a' $D/fakka.xml 2>/dev/null | tr -d '\r')"
+            else
+              say "SEED_FAILED neither run-as nor adb root works for $PKG - saved-trip screenshots skipped"
               return 1
             fi
-            say "SEEDED fakka prefs bytes=$SZ"
-            adb shell "run-as $PKG cat shared_prefs/fakka.xml" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
+            SZ=$(adb shell "$CAT" 2>/dev/null | wc -c | tr -d ' ')
+            if [ "${SZ:-0}" -le 0 ] || ! adb shell "$CAT" 2>/dev/null | grep -q 'name="trips"'; then
+              say "SEED_FAILED prefs write produced no trips (mode=$MODE bytes=${SZ:-0}) - saved-trip screenshots skipped"
+              return 1
+            fi
+            adb shell am force-stop $PKG >/dev/null 2>&1
+            say "SEEDED fakka prefs mode=$MODE bytes=$SZ"
+            say "PREFS_READ_FROM $CAT"
+            adb shell "$CAT" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
+            DEVHASH=$(adb shell "$CAT" 2>/dev/null | tr -d '\r' | sha256sum | cut -d' ' -f1)
+            SRCHASH=$(sha256sum /tmp/fakka.xml | cut -d' ' -f1)
+            if [ "$DEVHASH" = "$SRCHASH" ]; then say "PREFS_MATCH yes $DEVHASH"; else say "PREFS_MATCH NO device=$DEVHASH source=$SRCHASH"; fi
           }
           width_shot(){ # <dp width> <shot name>
             DPX=$1; NAMEX=$2
