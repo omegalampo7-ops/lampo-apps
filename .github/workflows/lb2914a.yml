@@ -1,0 +1,74 @@
+name: lampbook 2914 counter
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  lb2914a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > lb2914a.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lb2914a; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/lb2914.apk 2>&1 | tee "$OUT/install.txt"
+          adb shell dumpsys package com.omegasong.lampbook 2>/dev/null | grep -E 'versionName|versionCode' | head -2 | tee "$OUT/pkg.txt"
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegasong.lampbook/com.omegasong.lampbook.Main 2>&1 | tee "$OUT/cold.txt"
+          sleep 16; shot a1-main
+          say "=== chest ==="
+          adb shell input tap 985 127; sleep 9; shot a2-chest
+          adb shell input swipe 540 1600 540 900 400; sleep 3; shot a3-chest2
+          adb shell input swipe 540 1600 540 900 400; sleep 3; shot a4-chest3
+          say "=== back, then channel/videos ==="
+          adb shell input keyevent 4; sleep 4
+          adb shell input tap 63 103; sleep 9; shot a5-videos
+          adb shell input swipe 540 1500 540 800 400; sleep 3; shot a6-videos2
+          say "=== full logcat ==="
+          adb logcat -d -v time > "$OUT/logcat-full.txt" 2>&1 || true
+          wc -l "$OUT/logcat-full.txt"
+          say "=== LBCAB ==="; grep -a "LBCAB" "$OUT/logcat-full.txt" | tail -5 | tee "$OUT/lbcab.txt"
+          say "=== console lines ==="; grep -a "CONSOLE" "$OUT/logcat-full.txt" | tail -25 | tee "$OUT/console.txt"
+          say "=== feed mentions ==="; grep -aiE "feed|treasures" "$OUT/logcat-full.txt" | tail -20 | tee "$OUT/feed.txt"
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+
+          SH
+          chmod +x lb2914a.sh && bash -n lb2914a.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lb2914a.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lb2914a
+          path: /tmp/lb2914a
+          if-no-files-found: warn
+          retention-days: 7
