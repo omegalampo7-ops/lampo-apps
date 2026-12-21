@@ -1,0 +1,394 @@
+--------- beginning of main
+12-21 00:50:16.234   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-21 00:50:16.234  5073  5073 I Gralloc4: mapper 4.x is not supported
+12-21 00:50:16.248  5073  5073 D HostConnection: createUnique: call
+12-21 00:50:16.249  5073  5073 D HostConnection: HostConnection::get() New Host Connection established 0x79b841a4e810, tid 5073
+12-21 00:50:16.255  5073  5073 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-21 00:50:16.320  1381  1399 W SQLiteLog: (28) double-quoted string literal: "1797641416320"
+12-21 00:50:16.320  1381  1399 W SQLiteLog: (28) double-quoted string literal: "1"
+--------- beginning of kernel
+12-21 00:50:16.569     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-21 00:50:16.603     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5079 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+--------- beginning of system
+12-21 00:50:16.456   498  1012 I ActivityManager: Force stopping com.omegalampo.fakka appid=10167 user=0: from pid 5087
+12-21 00:50:16.456   498  1012 I ActivityManager: Killing 4754:com.omegalampo.fakka/u0a167 (adj 0): stop com.omegalampo.fakka due to from pid 5087
+12-21 00:50:16.457   498  1012 W ActivityTaskManager: Force removing ActivityRecord{baeb69d u0 com.omegalampo.fakka/.MainActivity t9 f}}: app died, no saved state
+12-21 00:50:16.467   498  1012 I ActivityManager: Killing 4284:com.google.android.projection.gearhead:shared/u0a114 (adj 985): empty #17
+12-21 00:50:16.467   498  1012 I ActivityManager: Killing 4340:com.google.android.projection.gearhead:car/u0a114 (adj 985): empty #18
+12-21 00:50:16.471  1031  1031 D CarrierSvcBindHelper: No carrier app for: 0
+12-21 00:50:16.471   498   795 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.fakka] ], android.os.BinderProxy@99fff1)
+12-21 00:50:16.471   498   795 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.fakka] ], android.os.BinderProxy@2f397d6)
+12-21 00:50:16.472   498   932 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.fakka] ], android.os.BinderProxy@f7f0a57)
+12-21 00:50:16.474   498   647 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=41, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.fakka] ] (release request)
+12-21 00:50:16.474   498   647 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.fakka] ] (release request)
+12-21 00:50:16.474   498   647 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.fakka] ] (release request)
+12-21 00:50:16.664     0     0 I binder  : undelivered transaction 293682, process died.
+12-21 00:50:16.474   289   289 I Zygote  : Process 4754 exited due to signal 9 (Killed)
+12-21 00:50:16.484   498   531 W ActivityManager: setHasOverlayUi called on unknown pid: 4754
+12-21 00:50:16.485   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:16.487  3496  3496 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+12-21 00:50:16.489   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@a122462 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:16.501   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:16.501   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@69b89f3 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:16.503  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:16.503  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:16.503  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:16.503  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:16.503  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:16.503  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:16.504   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:16.505   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@933f6b0 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:16.505   498   539 I libprocessgroup: Successfully killed process cgroup uid 10167 pid 4754 in 44ms
+12-21 00:50:16.688     0     0 I binder  : 1381:5037 transaction failed 29189/-22, size 280-0 line 3053
+12-21 00:50:16.549   289   289 I Zygote  : Process 4284 exited due to signal 9 (Killed)
+12-21 00:50:16.549   498   539 I libprocessgroup: Successfully killed process cgroup uid 10114 pid 4284 in 44ms
+12-21 00:50:16.550   289   289 I Zygote  : Process 4340 exited due to signal 9 (Killed)
+12-21 00:50:16.557  3496  3807 I abb     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-21 00:50:16.556   498   498 W Binder:498_1C: type=1400 audit(0.0:19): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-21 00:50:16.578  3496  3496 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+12-21 00:50:16.556   498   498 W Binder:498_1C: type=1400 audit(0.0:20): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-21 00:50:16.595   498   539 I libprocessgroup: Successfully killed process cgroup uid 10114 pid 4340 in 45ms
+12-21 00:50:16.556   498   498 W Binder:498_1C: type=1400 audit(0.0:21): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-21 00:50:16.670  1985  2245 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-21 00:50:16.686  1985  2265 W LocationOracle: No location history returned by ContextManager
+12-21 00:50:16.684   498   498 W Binder:498_1C: type=1400 audit(0.0:22): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-21 00:50:16.713  1152  2924 W GCoreFlp: No location to return for getLastLocation()
+12-21 00:50:16.718  1152  2924 W GCoreFlp: No location to return for getLastLocation()
+12-21 00:50:16.793  1985  1985 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-21 00:50:16.794  1985  2253 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-21 00:50:16.803  1985  2245 I TngMinusOneSync: Syncing TNG:-1
+12-21 00:50:16.804   498   596 W RuleEvaluation: Integrity rule files are not available.
+12-21 00:50:16.805   498   554 I PackageManager: Integrity check passed for file:///data/app/vmdl1007418426.tmp
+12-21 00:50:16.813   498   554 D CompatibilityChangeReporter: Compat change id reported: 135549675; UID 10168; state: ENABLED
+12-21 00:50:16.822   498   554 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-21 00:50:16.822   498   554 D PackageManager: Clear ephemeral installer activity
+12-21 00:50:16.827   498   554 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~W-uETJQIEjzrwWjfKMLlTg==/com.omegalampo.hadouta-b4lJ8xbY60-SQZRRE-3GOA==/base.apk pkg=com.omegalampo.hadouta isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~W-uETJQIEjzrwWjfKMLlTg==/com.omegalampo.hadouta-b4lJ8xbY60-SQZRRE-3GOA==/oat classLoaderContext=PCL[]{}
+12-21 00:50:16.828   424   571 V installd: DexInv: --- BEGIN '/data/app/~~W-uETJQIEjzrwWjfKMLlTg==/com.omegalampo.hadouta-b4lJ8xbY60-SQZRRE-3GOA==/base.apk' ---
+12-21 00:50:16.861  5098  5098 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-21 00:50:16.861  5098  5098 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/~~W-uETJQIEjzrwWjfKMLlTg==/com.omegalampo.hadouta-b4lJ8xbY60-SQZRRE-3GOA== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-21 00:50:16.864  5098  5098 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-21 00:50:17.234  5098  5098 I dex2oat32: Large app, accepted running with swap.
+12-21 00:50:17.345   498   932 I ActivityManager: Killing 4371:com.google.android.setupwizard/u0a116 (adj 975): empty #17
+12-21 00:50:17.356   289   289 I Zygote  : Process 4371 exited due to signal 9 (Killed)
+12-21 00:50:17.393   498   539 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 4371 in 47ms
+12-21 00:50:17.851  5098  5098 W dex2oat32: Accessing hidden method Landroid/graphics/Bitmap;->getHardwareBuffer()Landroid/hardware/HardwareBuffer; (blacklist, linking, denied)
+12-21 00:50:18.183  5098  5098 I dex2oat32: dex2oat took 1.323s (1.868s cpu) (threads: 2) arena alloc=1816B (1816B) java alloc=28MB (29660616B) native alloc=23MB (24739888B) free=7628KB (7811184B) swap=16MB (16777216B)
+12-21 00:50:18.191   424   571 V installd: DexInv: --- END '/data/app/~~W-uETJQIEjzrwWjfKMLlTg==/com.omegalampo.hadouta-b4lJ8xbY60-SQZRRE-3GOA==/base.apk' (success) ---
+12-21 00:50:18.192   498   554 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.omegalampo.hadouta token=2 restoreSet=0
+12-21 00:50:18.193   498   554 V BackupManagerService: [UserID:0] Finishing install immediately
+12-21 00:50:18.196   424   571 E installd: Couldn't opendir /data/app/vmdl1007418426.tmp: No such file or directory
+12-21 00:50:18.196   424   571 E installd: Failed to delete /data/app/vmdl1007418426.tmp: No such file or directory
+12-21 00:50:18.196  3496  3807 I abb     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-21 00:50:18.203  1680  1680 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.omegalampo.hadouta. Reason: package android.intent.action.PACKAGE_ADDED
+12-21 00:50:18.205  1714  1714 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) }
+12-21 00:50:18.205   498   528 I RoleManagerService: Granting default roles...
+12-21 00:50:18.206   498   593 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-21 00:50:18.213   498  1147 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-21 00:50:18.214   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-21 00:50:18.214   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-21 00:50:18.214   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-21 00:50:18.214   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-21 00:50:18.214   498   537 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-21 00:50:18.224   498   498 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AJo
+12-21 00:50:18.225   498   498 V BackupManagerConstants: getFullBackupIntervalMilliseconds(...) returns 86400000
+12-21 00:50:18.225   498   498 V BackupManagerConstants: getFullBackupRequiredNetworkType(...) returns 2
+12-21 00:50:18.226   498   498 V BackupManagerConstants: getFullBackupRequireCharging(...) returns true
+12-21 00:50:18.192   498   498 W Binder:498_1C: type=1400 audit(0.0:23): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-21 00:50:18.192   498   498 I chatty  : uid=1000(system) Binder:498_3 identical 1 line
+12-21 00:50:18.192   498   498 W Binder:498_1C: type=1400 audit(0.0:25): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-21 00:50:18.263  1031  1031 D CarrierSvcBindHelper: No carrier app for: 0
+12-21 00:50:18.264  1381  5107 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-21 00:50:18.264  1381  5107 I Auth    : [SupervisedAccountIntentOperation] This operation is disabled
+12-21 00:50:18.265  1152  2524 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-21 00:50:18.268  1031  1031 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+12-21 00:50:18.270  1381  5107 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-21 00:50:18.271  1152  2524 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.omegalampo.hadouta flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-21 00:50:18.272   498  1820 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-21 00:50:18.279   498   526 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@fa32361
+12-21 00:50:18.284   498   498 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AJ0
+12-21 00:50:18.284   498   593 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-21 00:50:18.287  1381  2064 E GmsClient: unable to connect to service: com.google.android.gms.auth.key.retrieval.service.START on com.google.android.gms
+12-21 00:50:18.290  1031  1031 D CarrierSvcBindHelper: No carrier app for: 0
+12-21 00:50:18.291  1381  5107 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://XDjw-lYJrNEE7-02wr5HNdQmROS3uMqvzrI3m6jKXdae1BpqUGlIGBCY_Rn2G-9R35jk33fj7Vn4ulRB_Rfa0g==@com.omegalampo.hadouta/ was not found. Marking affiliation data as stale...
+12-21 00:50:18.294  1152  2524 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.omegalampo.hadouta flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-21 00:50:18.303  1152  5110 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-21 00:50:18.303   729  4800 I PermissionControllerServiceImpl: Updating user sensitive for uid 10168
+12-21 00:50:18.304   729  4800 I PermissionControllerServiceImpl: Updating user sensitive for uid 10168
+12-21 00:50:18.314  1152  5111 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.omegalampo.hadouta flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-21 00:50:18.324  1152  5110 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-21 00:50:18.368  1031  1048 I m.android.phon: Background concurrent copying GC freed 129742(8682KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3013KB/6027KB, paused 10us total 147.290ms
+12-21 00:50:18.378   498   531 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-21 00:50:18.378   498   932 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.omegalampo.hadouta/.MainActivity} from uid 2000
+12-21 00:50:18.386   419   419 I perfetto: ing_service_impl.cc:758 Configured tracing session 5, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-21 00:50:18.386   417   417 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=5)
+12-21 00:50:18.387   498   531 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10168; state: DISABLED
+12-21 00:50:18.387   498   538 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10168; state: ENABLED
+12-21 00:50:18.406   289   289 D Zygote  : Forked child process 5151
+12-21 00:50:18.413   417   417 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-21 00:50:18.604     0     0 W perfetto: enabled ftrace
+12-21 00:50:18.419  5151  5151 W galampo.hadout: Unexpected CPU variant for X86 using defaults: x86_64
+12-21 00:50:18.423   498   538 I ActivityManager: Start proc 5151:com.omegalampo.hadouta/u0a168 for pre-top-activity {com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+12-21 00:50:18.437  1381  2982 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36 [CONTEXT service_id=21 ]
+12-21 00:50:18.459  1381  2065 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-21 00:50:18.468  1381  2982 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30 [CONTEXT service_id=21 ]
+12-21 00:50:18.469   397   408 I adbd    : jdwp connection from 5151
+12-21 00:50:18.507  1381  2065 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-21 00:50:18.544  1381  2065 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-21 00:50:18.558  5151  5151 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:18.558  5151  5151 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:18.584   498   508 I system_server: Background concurrent copying GC freed 541258(28MB) AllocSpace objects, 147(5896KB) LOS objects, 49% free, 17MB/34MB, paused 32us total 383.968ms
+12-21 00:50:18.589   498   509 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-21 00:50:18.589   498   509 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-21 00:50:18.632  5151  5176 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-21 00:50:18.633  5151  5176 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-21 00:50:18.634  5151  5176 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-21 00:50:18.637  1381  2065 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-21 00:50:18.658  5151  5170 D HostConnection: HostConnection::get() New Host Connection established 0x7c66294616d0, tid 5170
+12-21 00:50:18.660  5151  5170 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-21 00:50:18.670   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-21 00:50:18.677  5151  5170 D EGL_emulation: eglCreateContext: 0x7c661948b440: maj 3 min 0 rcv 3
+12-21 00:50:18.681  5151  5170 D EGL_emulation: eglMakeCurrent: 0x7c661948b440: ver 3 0 (tinfo 0x7c65b94b58a0) (first time)
+12-21 00:50:18.700   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-21 00:50:18.700  5151  5170 I Gralloc4: mapper 4.x is not supported
+12-21 00:50:18.700  5151  5170 D HostConnection: createUnique: call
+12-21 00:50:18.700  5151  5170 D HostConnection: HostConnection::get() New Host Connection established 0x7c66294649d0, tid 5170
+12-21 00:50:18.723  5151  5170 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-21 00:50:19.060   498   536 D ArtManagerInternalImpl: /data/misc/iorapd/com.omegalampo.hadouta/17/com.omegalampo.hadouta.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-21 00:50:19.061   498   531 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-21 00:50:19.060  5143  5145 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-21 00:50:19.061   498   536 I ActivityTaskManager: Displayed com.omegalampo.hadouta/.MainActivity: +681ms
+12-21 00:50:19.101  5151  5151 I TetheringManager: registerTetheringEventCallback:com.omegalampo.hadouta
+12-21 00:50:19.103   498   526 D ConnectivityService: requestNetwork for uid/pid:10168/5151 NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ]
+12-21 00:50:19.103   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:19.109  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:19.109   498   643 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:19.109   498   643 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=45, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:19.115   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:19.116   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@c69d929 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:19.116  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:19.116  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:19.120  5151  5187 W FA      : Specified origin or custom app id is null. Both parameters will be ignored.
+12-21 00:50:19.122  5151  5187 I DynamiteModule: Considering local module com.google.android.gms.ads.dynamite:0 and remote module com.google.android.gms.ads.dynamite:21400
+12-21 00:50:19.122  5151  5187 I DynamiteModule: Selected remote version of com.google.android.gms.ads.dynamite, version >= 21400
+12-21 00:50:19.122  5151  5187 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-21 00:50:19.122  5151  5151 I WebViewFactory: Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-21 00:50:19.124  5151  5151 I galampo.hadout: The ClassLoaderContext is a special shared library.
+12-21 00:50:19.124  5151  5151 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-21 00:50:19.126  5151  5151 I galampo.hadout: The ClassLoaderContext is a special shared library.
+12-21 00:50:19.126  5151  5151 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-21 00:50:19.132  5151  5192 W GooglePlayServicesUtil: Google Play services out of date for com.omegalampo.hadouta.  Requires 212800000 but found 201817023
+12-21 00:50:19.133  5151  5187 I DynamiteLoaderV2: [71] AdsFdrDynamite.integ
+12-21 00:50:19.135  5151  5187 W galampo.hadout: Unsupported class loader
+12-21 00:50:19.139  5151  5194 W GooglePlayServicesUtil: Google Play services out of date for com.omegalampo.hadouta.  Requires 212800000 but found 201817023
+12-21 00:50:19.139  5151  5194 W GoogleApiManager: The service for com.google.android.gms.internal.appset.zzd is not available: ConnectionResult{statusCode=SERVICE_VERSION_UPDATE_REQUIRED, resolution=null, message=null}
+12-21 00:50:19.142  5151  5193 W DynamiteModule: Local module descriptor class for com.google.android.gms.measurement.dynamite not found.
+12-21 00:50:19.143  5151  5193 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:0 and remote module com.google.android.gms.measurement.dynamite:13
+12-21 00:50:19.143  5151  5193 I DynamiteModule: Selected remote version of com.google.android.gms.measurement.dynamite, version >= 13
+12-21 00:50:19.143  5151  5193 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-21 00:50:19.149  5151  5201 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-21 00:50:19.149   498  1747 D CompatibilityChangeReporter: Compat change id reported: 136274596; UID 10168; state: ENABLED
+12-21 00:50:19.154  5151  5151 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-21 00:50:19.154  5151  5151 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-21 00:50:19.161  5151  5187 W galampo.hadout: Unsupported class loader
+12-21 00:50:19.162   498  1747 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
+12-21 00:50:19.162   498  1747 E PackageDexUsage: Unsupported context?
+12-21 00:50:19.162  5151  5193 I DynamiteLoaderV2: [71] Measurementdynamite
+12-21 00:50:19.164  5151  5193 W galampo.hadout: Unsupported class loader
+12-21 00:50:19.166  5151  5193 W galampo.hadout: Unsupported class loader
+12-21 00:50:19.166   498  1747 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
+12-21 00:50:19.170  5151  5193 W DynamiteModule: Local module descriptor class for com.google.android.gms.measurement.dynamite not found.
+12-21 00:50:19.170  5151  5151 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.omegalampo.hadouta/cache/WebView/Crashpad: No such file or directory (2)
+12-21 00:50:19.166   498  1747 E PackageDexUsage: Unsupported context?
+12-21 00:50:19.173   498   932 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10168; state: DISABLED
+12-21 00:50:19.173   498   538 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10168; state: ENABLED
+12-21 00:50:19.176   906   906 D Zygote  : Forked child process 5205
+12-21 00:50:19.176   498   538 I ActivityManager: Start proc 5205:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.omegalampo.hadouta/org.chromium.content.app.SandboxedProcessService0:0}
+12-21 00:50:19.178  5205  5205 W ocessService0:: Unexpected CPU variant for X86 using defaults: x86_64
+12-21 00:50:19.186  5151  5221 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-21 00:50:19.187   397   408 I adbd    : jdwp connection from 5205
+12-21 00:50:19.189   498   932 D CompatibilityChangeReporter: Compat change id reported: 136274596; UID 10168; state: ENABLED
+12-21 00:50:19.194   498  1820 D ConnectivityService: requestNetwork for uid/pid:10168/5151 NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ]
+12-21 00:50:19.194   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:19.194   498   643 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:19.194   498   643 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:19.195  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:19.198  5205  5205 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:19.198  5205  5205 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:19.199   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:19.200  5205  5205 I cr_ChildProcessService: Creating new ChildProcessService pid=5205
+12-21 00:50:19.201  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:19.201  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:19.201   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@7f224ae mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:19.209   355  1084 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10168 pid=5151
+12-21 00:50:19.209   355  1084 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10168 => denied (272 us)
+12-21 00:50:19.213  4813  4892 I cr_VariationsUtils: Seed download job already scheduled
+12-21 00:50:19.216  5151  5218 W cr_media: Requires BLUETOOTH permission
+12-21 00:50:19.225  1985  2384 I PBSessionCacheImpl: Deleted sessionId[8731920138715713] from persistence.
+12-21 00:50:19.231  5205  5241 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-21 00:50:19.231  5205  5241 I cr_CachingUmaRecorder: Flushed 1 samples from 1 histograms.
+12-21 00:50:19.239  1985  2245 W SearchServiceCore: Abort, client detached.
+12-21 00:50:19.250  5151  5245 D HostConnection: HostConnection::get() New Host Connection established 0x7c662946b210, tid 5245
+12-21 00:50:19.257  5151  5245 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-21 00:50:19.270  5151  5245 D EGL_emulation: eglCreateContext: 0x7c6619508010: maj 3 min 0 rcv 3
+12-21 00:50:19.270  5151  5245 D EGL_emulation: eglMakeCurrent: 0x7c6619508010: ver 3 0 (tinfo 0x7c65b94e3d40) (first time)
+12-21 00:50:19.304  5151  5245 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-21 00:50:19.304  5151  5245 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-21 00:50:19.305  5151  5245 D EGL_emulation: eglCreateContext: 0x7c66195087a0: maj 3 min 0 rcv 3
+12-21 00:50:19.306  5151  5228 I FA      : App measurement initialized, version: 26016
+12-21 00:50:19.306  5151  5228 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-21 00:50:19.306  5151  5228 I FA      : To enable faster debug mode event logging run:
+12-21 00:50:19.306  5151  5228 I FA      :   adb shell setprop debug.firebase.analytics.app com.omegalampo.hadouta
+12-21 00:50:19.306  5151  5228 E FA      : Missing google_app_id. Firebase Analytics disabled. See https://goo.gl/NAOOOI
+12-21 00:50:19.306  5151  5228 E FA      : Uploading is not possible. App measurement disabled
+12-21 00:50:19.526  1381  2858 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-21 00:50:19.551  1381  2858 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-21 00:50:19.639  1381  1631 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms [CONTEXT service_id=21 ]
+12-21 00:50:19.644  1381  1631 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication [CONTEXT service_id=21 ]
+12-21 00:50:19.686  1381  1631 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-21 00:50:19.686  1381  1631 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-21 00:50:19.729  1381  1631 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms [CONTEXT service_id=21 ]
+12-21 00:50:19.729  1381  1631 I Icing   : Indexing done com.google.android.gms-apps [CONTEXT service_id=21 ]
+12-21 00:50:21.694  1467  1565 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-21 00:50:21.694  1467  1565 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-21 00:50:23.225   498  5259 I system_server: The ClassLoaderContext is a special shared library.
+12-21 00:50:23.257   498  5259 I chatty  : uid=1000(system) Binder:498_3 identical 23 lines
+12-21 00:50:23.258   498  5259 I system_server: The ClassLoaderContext is a special shared library.
+12-21 00:50:23.265   424   571 V installd: DexInv: --- BEGIN '/apex/com.android.os.statsd/javalib/service-statsd.jar' ---
+12-21 00:50:23.273  5260  5260 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-21 00:50:23.273  5260  5260 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-21 00:50:23.274  5260  5260 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-21 00:50:23.297  5260  5260 I dex2oat32: dex2oat took 25.324ms (22.761ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=33KB (34600B) native alloc=1006KB (1030320B) free=1501KB (1537088B)
+12-21 00:50:23.299   424   571 V installd: DexInv: --- END '/apex/com.android.os.statsd/javalib/service-statsd.jar' (success) ---
+12-21 00:50:23.301   498  5259 I system_server: The ClassLoaderContext is a special shared library.
+12-21 00:50:23.385   498  5259 I chatty  : uid=1000(system) Binder:498_3 identical 68 lines
+12-21 00:50:23.386   498  5259 I system_server: The ClassLoaderContext is a special shared library.
+12-21 00:50:23.387   417   417 I perfetto: probes_producer.cc:329  Producer stop (id=5)
+12-21 00:50:23.387   419   419 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-21 00:50:23.388   419   419 I perfetto: ng_service_impl.cc:1948 Tracing session 5 ended, total sessions:0
+12-21 00:50:23.580     0     0 W perfetto: disabled ftrace
+12-21 00:50:23.388   417   417 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-21 00:50:23.389   498  5259 I system_server: The ClassLoaderContext is a special shared library.
+12-21 00:50:23.416   498  5259 I chatty  : uid=1000(system) Binder:498_3 identical 22 lines
+12-21 00:50:23.417   498  5259 I system_server: The ClassLoaderContext is a special shared library.
+12-21 00:50:23.417   498  5259 I BackgroundDexOptService: Pinning optimized code {android}
+12-21 00:50:23.417   498  5259 D IorapForwardingService: onPackagesUpdated: android
+12-21 00:50:24.260  1467  1565 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-21 00:50:24.261  1467  1565 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-21 00:50:19.194   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:24.582   498   498 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10116; state: DISABLED
+12-21 00:50:24.582   498   538 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10116; state: ENABLED
+12-21 00:50:24.586   289   289 D Zygote  : Forked child process 5264
+12-21 00:50:24.587   498   538 I ActivityManager: Start proc 5264:com.google.android.setupwizard/u0a116 for service {com.google.android.setupwizard/com.google.android.setupwizard.logging.ClearcutLogsUploaderService}
+12-21 00:50:24.595  5264  5264 W oid.setupwizar: Unexpected CPU variant for X86 using defaults: x86_64
+12-21 00:50:24.597   397   408 I adbd    : jdwp connection from 5264
+12-21 00:50:24.606  5264  5264 I oid.setupwizar: The ClassLoaderContext is a special shared library.
+12-21 00:50:24.607  5264  5264 I oid.setupwizar: The ClassLoaderContext is a special shared library.
+12-21 00:50:24.607  5264  5264 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/SetupWizardPrebuilt/lib/x86_64:/product/priv-app/SetupWizardPrebuilt/SetupWizardPrebuilt.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-21 00:50:24.610  5264  5264 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:24.610  5264  5264 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:24.615  5264  5264 I SetupWizard: [bea] Start loading FRP status
+12-21 00:50:24.643  5264  5264 I SetupWizard: [bea] frpStatus=supported=false challengeRequired=false duration=27ms
+12-21 00:50:24.647  5264  5290 I SetupWizard: [ClearcutLogsUploaderService] User did not optin for usage reporting.
+12-21 00:50:24.647  5264  5290 I SetupWizard: [ary] Deleting metrics of sessionType = 0
+12-21 00:50:26.532   498   647 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10118 AdministratorUids: [] RequestorUid: 10118 RequestorPackageName: com.google.android.gms] ] (release request)
+12-21 00:50:26.532  1381  1381 E chromium: [ERROR:aw_browser_terminator.cc(125)] Renderer process (4995) crash detected (code -1).
+12-21 00:50:26.534   498  1734 I ActivityManager: Killing 4995:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a118i1 (adj 0): isolated not needed
+12-21 00:50:26.535   498   539 I libprocessgroup: Successfully killed process cgroup uid 99001 pid 4995 in 0ms
+12-21 00:50:26.536   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:26.537   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@5dad24f mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:26.537  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:26.537  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:26.565   906   906 I Zygote  : Process 4995 exited cleanly (0)
+12-21 00:50:26.756     0     0 I binder  : undelivered transaction 301607, process died.
+12-21 00:50:26.758     0     0 I binder  : undelivered transaction 301608, process died.
+12-21 00:50:26.760     0     0 I binder  : undelivered transaction 301609, process died.
+12-21 00:50:26.762     0     0 I binder  : undelivered transaction 301590, process died.
+12-21 00:50:28.711  3003  3746 W anbh    : [{0}] Failed to resolve name. status={1}
+12-21 00:50:28.841  1381  3323 I FontsContentProvider: Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts
+12-21 00:50:28.841  1381  3323 I FontsContentProvider: Query [Noto Color Emoji Compat] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}
+12-21 00:50:28.844  1381  1631 W FontsHttpClientDL: Download https://fonts.gstatic.com/s/a/directory017.pb failed
+12-21 00:50:28.844  1381  1631 W FontsServer: No resolver, short-circuit {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} for com.google.android.inputmethod.latin to failure
+12-21 00:50:28.845  1381  3323 I FontsContentProvider: Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=Unavailable, resolution=null}
+12-21 00:50:29.124  5151  5151 I Ads     : This request is sent from a test device.
+12-21 00:50:29.127  5151  5297 D GASS    : Clearcut logging disabled
+12-21 00:50:29.133  5151  5298 D zzawd   : File /data/user/0/com.omegalampo.hadouta/cache/1727730429792.dex not found. No need for deletion
+12-21 00:50:29.135   498  2953 D ConnectivityService: requestNetwork for uid/pid:10168/5151 NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ]
+12-21 00:50:29.135   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:29.135   498   643 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:29.135   498   643 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:29.135  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=48, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:29.136   498  1012 D ConnectivityService: requestNetwork for uid/pid:10168/5151 NetworkRequest [ TRACK_DEFAULT id=49, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ]
+12-21 00:50:29.136   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:29.136   498   643 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=49, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:29.136   498   643 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=49, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:29.137   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:29.137  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=49, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0
+12-21 00:50:29.137  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:29.137  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:29.138   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@259cddc mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:29.140   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:29.140   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@11ddee5 mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:29.144  5151  5151 W Ads     : Fail to fetch AdActivity theme
+12-21 00:50:29.144  5151  5151 I Ads     : Please set theme of AdActivity to @android:style/Theme.Translucent to enable transparent background interstitial ad.
+12-21 00:50:29.144  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:29.144  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:29.157  5151  5337 D GASS    : Clearcut logging disabled
+12-21 00:50:29.157  5151  5359 W Ads     : Invoke Firebase method getInstance error.
+12-21 00:50:29.157  5151  5359 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-21 00:50:29.169  1381  2820 W SQLiteLog: (28) double-quoted string literal: "1797641429169"
+12-21 00:50:29.169  1381  2820 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:29.176  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1797641429176"
+12-21 00:50:29.176  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:29.213  1381  5377 W SQLiteLog: (28) double-quoted string literal: "1797641429213"
+12-21 00:50:29.213  1381  5377 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:29.217   498  1734 D ConnectivityService: requestNetwork for uid/pid:10118/1381 NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10118 AdministratorUids: [] RequestorUid: 10118 RequestorPackageName: com.google.android.gms] ]
+12-21 00:50:29.217   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:29.217   498   643 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10118 AdministratorUids: [] RequestorUid: 10118 RequestorPackageName: com.google.android.gms] ] with score 0 and providerId 0
+12-21 00:50:29.217   498   643 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10118 AdministratorUids: [] RequestorUid: 10118 RequestorPackageName: com.google.android.gms] ] with score 0 and providerId 0
+12-21 00:50:29.217  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=50, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10118 AdministratorUids: [] RequestorUid: 10118 RequestorPackageName: com.google.android.gms] ] with score 0 and providerId 0
+12-21 00:50:29.218   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:29.218   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@dbfddba mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:29.218   498   647 D ConnectivityService: NetReassign [no changes]
+12-21 00:50:29.220   498  2953 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10118; state: DISABLED
+12-21 00:50:29.221   498   538 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10118; state: ENABLED
+12-21 00:50:29.225  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:29.225  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:29.230   906   906 D Zygote  : Forked child process 5386
+12-21 00:50:29.230   498   538 I ActivityManager: Start proc 5386:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i3 for  {com.google.android.gms/org.chromium.content.app.SandboxedProcessService0:1}
+12-21 00:50:29.233  1381  2982 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30 [CONTEXT service_id=21 ]
+12-21 00:50:29.233  5386  5386 W ocessService0:: Unexpected CPU variant for X86 using defaults: x86_64
+12-21 00:50:29.235  1381  1631 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-21 00:50:29.239   397   408 I adbd    : jdwp connection from 5386
+12-21 00:50:29.241  1381  1631 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-21 00:50:29.244  5386  5386 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:29.244  5386  5386 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-21 00:50:29.245  5386  5386 I cr_ChildProcessService: Creating new ChildProcessService pid=5386
+12-21 00:50:29.266  5386  5404 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-21 00:50:29.266  5386  5404 I cr_CachingUmaRecorder: Flushed 1 samples from 1 histograms.
+12-21 00:50:29.301   498   647 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=46, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10168 AdministratorUids: [] RequestorUid: 10168 RequestorPackageName: com.omegalampo.hadouta] ] (release request)
+12-21 00:50:29.302  5151  5151 E chromium: [ERROR:aw_browser_terminator.cc(125)] Renderer process (5205) crash detected (code -1).
+12-21 00:50:29.304   709   709 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-21 00:50:29.305   709   709 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@81c446b mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-21 00:50:29.306  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-21 00:50:29.306  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-21 00:50:29.315   498  1012 I ActivityManager: Killing 5205:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a168i2 (adj 0): isolated not needed
+12-21 00:50:29.316   498   539 I libprocessgroup: Successfully killed process cgroup uid 99002 pid 5205 in 0ms
+12-21 00:50:29.321   906   906 I Zygote  : Process 5205 exited cleanly (0)
+12-21 00:50:29.512     0     0 I binder  : undelivered transaction 302714, process died.
+12-21 00:50:29.513     0     0 I binder  : undelivered transaction 302715, process died.
+12-21 00:50:29.516     0     0 I binder  : undelivered transaction 302713, process died.
+12-21 00:50:30.174  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1797641430174"
+12-21 00:50:30.174  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:32.180  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1797641432180"
+12-21 00:50:32.180  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:35.187  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1797641435187"
+12-21 00:50:35.187  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:39.118   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-21 00:50:39.118  5425  5425 I Gralloc4: mapper 4.x is not supported
+12-21 00:50:39.122  5425  5425 D HostConnection: createUnique: call
+12-21 00:50:39.122  5425  5425 D HostConnection: HostConnection::get() New Host Connection established 0x7bdf1aedd4d0, tid 5425
+12-21 00:50:39.129  5425  5425 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-21 00:50:39.200  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1797641439200"
+12-21 00:50:39.200  1381  2884 W SQLiteLog: (28) double-quoted string literal: "1"
+12-21 00:50:39.273  5151  5151 I Ads     : Ad failed to load : 0
+12-21 00:50:39.487     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5448 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
