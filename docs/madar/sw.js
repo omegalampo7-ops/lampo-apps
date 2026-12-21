@@ -1,5 +1,5 @@
 /* مدار — offline cache. The game itself is one self-contained file. */
-var CACHE = "madar-v1";
+var CACHE = "madar-v2";
 var ASSETS = ["./", "./index.html"];
 
 self.addEventListener("install", function (e) {
