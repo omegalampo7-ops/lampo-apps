@@ -1,0 +1,68 @@
+name: hadouta 1312 five heights untouched
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  had1312:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > had1312.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/had1312; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          setgeo(){ adb shell wm size "1080x$1" >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; sleep 3; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/hadouta-1312.apk || say INSTALL_FAILED
+          say "=== installed package facts ==="
+          adb shell dumpsys package com.omegalampo.hadouta 2>/dev/null | grep -E 'versionName|versionCode|lastUpdateTime|firstInstallTime' | head -8 | tee "$OUT/pkg.txt"
+          for cfg in 2010:731 1760:640 1650:600 1562:568 1430:520; do
+            H=${cfg%%:*}; DP=${cfg##*:}
+            say "########## ${DP}dp = ${H}px ##########"
+            setgeo "$H"
+            adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+            adb shell am start -W -n com.omegalampo.hadouta/.MainActivity 2>&1 | tee -a "$OUT/h-coldstart.txt"
+            say "--- 15s NO TOUCH ---"
+            sleep 15; shot "z${DP}-a-untouched"
+            sleep 4;  shot "z${DP}-b-later"
+            adb shell input tap 540 100; sleep 3; shot "z${DP}-c-aftertouch"
+          done
+          adb logcat -b crash -d > "$OUT/h-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/h-crash.txt"
+          SH
+          chmod +x had1312.sh && bash -n had1312.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash had1312.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: had1312
+          path: /tmp/had1312/
+          if-no-files-found: warn
+          retention-days: 7
