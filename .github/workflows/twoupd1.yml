@@ -1,0 +1,93 @@
+name: two updates look
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  twoupd1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: signatures
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          for f in test-apks/hadouta-1.3.6-temp.apk test-apks/makhrag-1.0.26-temp.apk; do
+            echo "===== $f ====="
+            "$BT/apksigner" verify --print-certs "$f" 2>&1 | grep -v WARNING
+            sha256sum "$f"
+          done | tee /tmp/sigs.txt
+      - name: write the script
+        run: |
+          cat > twoupd1.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/twoupd1; mkdir -p "$OUT"
+          cp /tmp/sigs.txt "$OUT"/ 2>/dev/null || true
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null; say "DUMP $1 $(wc -c < "$OUT/$1.xml") bytes"; grep -o 'text="[^"]\+"' "$OUT/$1.xml" | head -40; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          setsize; sleep 2; adb shell wm size
+          say "########## HADOUTA ##########"
+          adb install -r test-apks/hadouta-1.3.6-temp.apk || say INSTALL_FAILED_H
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1
+          adb shell dumpsys package com.omegalampo.hadouta | grep -E "versionName|versionCode|targetSdk" | tee "$OUT/hadouta-pkg.txt"
+          ACT=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.omegalampo.hadouta | tail -1 | tr -d '\r'); say "ACTIVITY $ACT"
+          adb shell am start -W -n "$ACT" >/dev/null 2>&1; sleep 12
+          shot h1-home
+          dump h1
+          say "########## MAKHRAG ##########"
+          adb install -r test-apks/makhrag-1.0.26-temp.apk || say INSTALL_FAILED_M
+          adb shell pm clear com.omegalampo.makhrag >/dev/null 2>&1
+          adb shell dumpsys package com.omegalampo.makhrag | grep -E "versionName|versionCode|targetSdk" | tee "$OUT/makhrag-pkg.txt"
+          ACT2=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.omegalampo.makhrag | tail -1 | tr -d '\r'); say "ACTIVITY2 $ACT2"
+          adb shell am start -W -n "$ACT2" >/dev/null 2>&1; sleep 12
+          shot m1-home
+          dump m1
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x twoupd1.sh
+          bash -n twoupd1.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash twoupd1.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/twoupd1/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "two updates look $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when nothing captured
+        if: always()
+        run: test -n "$(ls -A /tmp/twoupd1 2>/dev/null)" || { echo NO_OUTPUT; exit 1; }
