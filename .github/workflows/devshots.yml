@@ -50,6 +50,9 @@ jobs:
             adb shell am start -n "$1/.MainActivity" --es screen "$2" >/dev/null 2>&1
             say "START $1 screen=$2"
           }
+          # NOTE: open_home force-stops first, and am force-stop silently cancels every
+          # alarm of that package. Fine for a clean screenshot, never for measuring an
+          # alarm - use a plain `am start` there.
           open_home(){ # pkg  -> launcher screen, no --es screen
             adb shell am force-stop "$1" >/dev/null 2>&1
             adb shell am start -n "$1/.MainActivity" >/dev/null 2>&1
@@ -242,46 +245,36 @@ jobs:
           adb shell dumpsys alarm 2>/dev/null | grep -i makhrag | head -10 || say "(still no makhrag alarm after the app was opened)"
           shot "makhrag-after-reboot" "default(launcher) after reboot"
 
-          # Does opening the app remove a scheduled alarm? Two identical rounds, each with
-          # the alarm state at every step and the AlarmManager/ActivityManager log around
-          # the moment the app is opened.
-          for round in 1 2; do
-            say "=== APP OPEN ALARM ROUND $round ==="
-            adb shell am force-stop $MAKHRAG >/dev/null 2>&1
-            OTS=$(($(date +%s)*1000 + 240000))
-            OID=$((OTS*1000 + 1))
-            printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" "<map>" "    <string name=\"calls\">$OID|$OTS|ماما</string>" "</map>" > /tmp/makhrag-open.xml
-            adb push /tmp/makhrag-open.xml /data/local/tmp/makhrag-open.xml >/dev/null 2>&1
-            OU=$(adb shell stat -c '%u' /data/data/$MAKHRAG 2>/dev/null | tr -d '\r')
-            adb shell "mkdir -p $MD" 2>/dev/null
-            adb shell "cat /data/local/tmp/makhrag-open.xml > $MD/makhrag.xml" 2>/dev/null
-            adb shell "rm -f $MD/makhrag.xml.bak" 2>/dev/null
-            adb shell "chown ${OU}:${OU} $MD/makhrag.xml; chmod 660 $MD/makhrag.xml" 2>/dev/null
-            adb shell "restorecon -R $MD" 2>/dev/null
-            say "ROUND$round SEED_CALL id=$OID at=$OTS (due in 4 min)"
-            open_home $MAKHRAG; sleep 4
-            say "ROUND$round ALARM AFTER FIRST OPEN:"
-            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none after first open)"
-            adb shell am force-stop $MAKHRAG >/dev/null 2>&1; sleep 2
-            say "ROUND$round ALARM AFTER FORCE-CLOSE:"
-            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none after force-close)"
-            adb logcat -c >/dev/null 2>&1 || true
-            say "ROUND$round OPENING THE APP NOW"
-            adb shell am start -n $MAKHRAG/.MainActivity >/dev/null 2>&1
-            sleep 1
-            say "ROUND$round ALARM 1s AFTER OPEN:"
-            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none 1s after open)"
-            sleep 4
-            say "ROUND$round LOGCAT (AlarmManager|ActivityManager|makhrag):"
-            adb logcat -d -v time 2>/dev/null | grep -iE 'AlarmManager|ActivityManager|makhrag' | head -120
-            say "ROUND$round PREFS AFTER OPEN:"
-            adb shell "cat $MD/makhrag.xml" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
-            say "ROUND$round ALARM 5s AFTER OPEN:"
-            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none 5s after open)"
-            sleep 2
-          done
-
-          ls -l "$OUT"
+          # setAlarmClock and setAndAllowWhileIdle do not look alike in dumpsys: one lands in
+          # the "Alarm Clock" section, the other shows a *walarm* batch line. Read both and
+          # print the `when`, or a live alarm looks missing. No force-stop anywhere here: it
+          # cancels every alarm of the package and would destroy what we are measuring.
+          dump_alarm(){ # <label>
+            say "ALARMS $1 (when lines):"
+            adb shell dumpsys alarm 2>/dev/null | grep -o 'when [0-9]* com.omegalampo.makhrag' | sort -u | sed 's/^/WHEN /'
+            say "ALARMS $1 (Alarm Clock section):"
+            adb shell dumpsys alarm 2>/dev/null | grep -i -A10 'Alarm Clock' | head -30
+            say "ALARMS $1 (walarm lines):"
+            adb shell dumpsys alarm 2>/dev/null | grep -i -A10 'walarm' | head -40
+          }
+          say "=== ALARM SURVIVAL: PLAIN START ONLY ==="
+          dump_alarm "STEP1-AFTER-BOOT"
+          say "STEP2 PLAIN START (no force-stop):"
+          adb shell am start -n $MAKHRAG/.MainActivity >/dev/null 2>&1
+          sleep 3
+          dump_alarm "STEP2-AFTER-PLAIN-START"
+          say "STEP3 PLAIN START AGAIN:"
+          adb shell am start -n $MAKHRAG/.MainActivity >/dev/null 2>&1
+          sleep 3
+          dump_alarm "STEP3-AFTER-SECOND-START"
+          say "STEP4 ONE MORE PLAIN START (user opens the app):"
+          adb shell am start -n $MAKHRAG/.MainActivity >/dev/null 2>&1
+          sleep 3
+          dump_alarm "STEP4-AFTER-THIRD-START"
+          say "STEP5 PREFS AFTER THE EXPERIMENT:"
+          adb shell "cat /data/data/$MAKHRAG/shared_prefs/makhrag.xml" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
+          say "STEP5 SEEDED_AT $MTS (the when to compare against)"
+          shot "makhrag-after-reboot" "default(launcher) after reboot"
           say DONE
           SH
           chmod +x devshots.sh
