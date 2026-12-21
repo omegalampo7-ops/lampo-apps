@@ -1,62 +1,443 @@
 --------- beginning of kernel
-12-21 15:58:55.569 I/logd    (    0): logdr: UID=2000 GID=2000 PID=2312 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-21 16:01:54.036 I/logd    (    0): logdr: UID=2000 GID=2000 PID=2306 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
 --------- beginning of system
-12-21 15:58:55.395 I/ActivityTaskManager(  507): START u0 {flg=0x10000000 cmp=com.omegasong.lampbook/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 result code=-92
+12-21 16:01:53.888 D/CompatibilityChangeReporter(  508): Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-21 16:01:53.889 W/ActivityTaskManager(  508): callingPackage for (uid=2000, pid=2315) has no WPC
+12-21 16:01:53.889 D/CompatibilityChangeReporter(  508): Compat change id reported: 244637991; UID 2000; state: ENABLED
+12-21 16:01:53.889 D/CompatibilityChangeReporter(  508): Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-21 16:01:53.889 D/CompatibilityChangeReporter(  508): Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-21 16:01:53.890 D/CompatibilityChangeReporter(  508): Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-21 16:01:53.892 D/CompatibilityChangeReporter(  508): Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-21 16:01:53.897 D/CompatibilityChangeReporter(  508): Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-21 16:01:53.898 D/CompatibilityChangeReporter(  508): Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-21 16:01:53.899 D/CompatibilityChangeReporter(  508): Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-21 16:01:53.899 V/SplashScreenExceptionList(  508): SplashScreen checking exception for package com.omegasong.lampbook (target sdk:34) -> false
+12-21 16:01:53.900 D/CompatibilityChangeReporter(  508): Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-21 16:01:53.902 V/WindowManagerShell(  800): Transition requested: android.os.BinderProxy@36cfa4e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.omegasong.lampbook/.Main } baseActivity=ComponentInfo{com.omegasong.lampbook/com.omegasong.lampbook.Main} topActivity=ComponentInfo{com.omegasong.lampbook/com.omegasong.lampbook.Main} origActivity=null realActivity=ComponentInfo{com.omegasong.lampbook/com.omegasong.lampbook.Main} numActivities=1 lastActiveTime=35944 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ffe876f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{b7dac7c com.omegasong.lampbook.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-21 16:01:53.902 I/ActivityTaskManager(  508): START u0 {flg=0x10000000 cmp=com.omegasong.lampbook/.Main} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-21 16:01:53.908 D/CompatibilityChangeReporter(  508): Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-21 16:01:53.908 D/CompatibilityChangeReporter(  508): Compat change id reported: 177438394; UID 10141; state: DISABLED
+12-21 16:01:53.908 D/CompatibilityChangeReporter(  508): Compat change id reported: 135772972; UID 10141; state: DISABLED
+12-21 16:01:53.908 D/CompatibilityChangeReporter(  508): Compat change id reported: 135754954; UID 10141; state: ENABLED
+12-21 16:01:53.910 D/CompatibilityChangeReporter(  508): Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-21 16:01:53.911 D/CompatibilityChangeReporter(  508): Compat change id reported: 143937733; UID 10141; state: ENABLED
 --------- beginning of main
-12-21 15:58:55.430 D/StatusBarIconController(  797): ignoring old pipeline callback because the new wifi icon is enabled
-12-21 15:58:55.718 D/AvrcpBrowsablePlayerConnector(  974): Received a message: msg.what=2
-12-21 15:58:55.718 V/AvrcpBrowsablePlayerConnector(  974): Timed out waiting for players
-12-21 15:58:55.718 I/AvrcpBrowsablePlayerConnector(  974): Successfully connected to 0 browsable players.
-12-21 15:58:55.718 I/MediaPlayerList(  974): init: Browsable Player list size is 0
-12-21 15:58:56.428 D/ActivityManager(  507): freezing 1453 com.android.music
-12-21 15:58:56.526 D/ActivityManager(  507): freezing 1449 com.android.sdksetup
-12-21 15:58:57.783 D/ActivityManager(  507): freezing 1670 com.android.carrierconfig
-12-21 15:58:57.813 D/CompatibilityChangeReporter( 1448): Compat change id reported: 150939131; UID 10072; state: ENABLED
-12-21 15:58:57.814 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 15:58:58.796 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
-12-21 15:58:58.811 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 15:58:58.832 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 15:58:58.848 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 15:58:58.856 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 15:58:58.865 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-21 15:59:00.055 D/ActivityManager(  507): freezing 1220 com.android.cellbroadcastreceiver
-12-21 15:59:00.063 D/ActivityManager(  507): freezing 1753 com.android.quicksearchbox
-12-21 15:59:00.133 D/ActivityManager(  507): freezing 1561 com.android.printspooler
-12-21 15:59:00.676 D/ActivityManager(  507): freezing 2189 com.android.carrierdefaultapp
-12-21 15:59:01.438 D/StatusBarIconController(  797): ignoring old pipeline callback because the new wifi icon is enabled
-12-21 15:59:01.614 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
-12-21 15:59:03.288 I/init    (    0): Sending signal 9 to service 'idmap2d' (pid 444) process group...
-12-21 15:59:03.111 W/OverlayManager(  507): service 'idmap' died
-12-21 15:59:03.294 I/libprocessgroup(    0): Successfully killed process cgroup uid 1000 pid 444 in 5ms
-12-21 15:59:03.296 I/init    (    0): Control message: Processed ctl.stop for 'idmap2d' from pid: 507 (system_server)
-12-21 15:59:03.297 I/init    (    0): Service 'idmap2d' (pid 444) received signal 9
-12-21 15:59:03.180 I/DropBoxManagerService(  507): add tag=system_app_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.358 D/OomAdjuster(  507): Not killing cached processes
-12-21 15:59:03.368 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.368 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.368 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
-12-21 15:59:03.441 W/BpBinder( 2361): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-21 15:59:03.441 W/ProcessState( 2361): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-21 15:59:03.442 W/ServiceManagerCppClient(  390): Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2361
-12-21 15:59:03.442 D/PermissionCache(  390): checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (241 us)
-12-21 15:59:03.452 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-21 15:59:03.452 I/Gralloc4( 2361): mapper 4.x is not supported
-12-21 15:59:03.628 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
-12-21 15:59:03.839 D/ActivityManager(  507): freezing 1787 com.android.externalstorage
-12-21 15:59:03.861 I/keystore2(  154): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
-12-21 15:59:04.443 D/StatusBarIconController(  797): ignoring old pipeline callback because the new wifi icon is enabled
-12-21 15:59:05.007 W/ndroid.settings( 1002): Cleared Reference was only reachable from finalizer (only reported once)
-12-21 15:59:05.032 W/putmethod.latin( 1363): Cleared Reference was only reachable from finalizer (only reported once)
-12-21 15:59:05.327 D/WifiNl80211Manager(  507): Scan result ready event
-12-21 15:59:05.327 D/WifiNative(  507): Scan result ready event
-12-21 15:59:05.414 W/GpuWork (  389): Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
-12-21 15:59:05.647 I/SdkSandboxManager(  507): Reconciling sdk data package directories for 0
-12-21 15:59:06.031 W/BpBinder( 2370): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-21 15:59:06.032 W/ProcessState( 2370): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-21 15:59:06.042 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-21 15:59:06.043 I/Gralloc4( 2370): mapper 4.x is not supported
-12-21 15:59:06.218 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-21 16:01:53.919 D/Zygote  (  327): Forked child process 2318
+12-21 16:01:53.920 I/ActivityManager(  508): Start proc 2318:com.omegasong.lampbook/u0a141 for next-top-activity {com.omegasong.lampbook/com.omegasong.lampbook.Main}
+12-21 16:01:53.923 D/SplashScreenView(  800): Build android.window.SplashScreenView{b9f567 V.E...... ......ID 0,0-0,0}
+12-21 16:01:53.923 D/SplashScreenView(  800): Icon: view: android.widget.ImageView{c9d0f14 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@6efb3bd size: 440
+12-21 16:01:53.923 D/SplashScreenView(  800): Branding: view: android.view.View{e014db2 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-21 16:01:53.934 D/CoreBackPreview(  508): Window{1c4f484 u0 Splash Screen com.omegasong.lampbook}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f79c9fa, mPriority=0, mIsAnimationCallback=false}
+12-21 16:01:53.937 I/BpBinder(  389): onLastStrongRef automatically unlinking death recipients: 
+12-21 16:01:53.974 D/EGL_emulation( 1067): app_time_stats: avg=784.99ms min=51.78ms max=3425.64ms count=5
+12-21 16:01:53.976 I/gasong.lampbook( 2318): Using CollectorTypeCC GC.
+12-21 16:01:53.983 W/gasong.lampbook( 2318): Unexpected CPU variant for x86: x86_64.
+12-21 16:01:53.983 W/gasong.lampbook( 2318): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 16:01:54.086 D/AvrcpBrowsablePlayerConnector(  982): Received a message: msg.what=2
+12-21 16:01:54.087 V/AvrcpBrowsablePlayerConnector(  982): Timed out waiting for players
+12-21 16:01:54.087 I/AvrcpBrowsablePlayerConnector(  982): Successfully connected to 0 browsable players.
+12-21 16:01:54.087 I/MediaPlayerList(  982): init: Browsable Player list size is 0
+12-21 16:01:54.099 E/gasong.lampbook( 2318): Not starting debugger since process cannot load the jdwp agent.
+12-21 16:01:54.109 V/WindowManager(  508): Sent Transition #8 createdAt=12-21 16:01:53.893 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.omegasong.lampbook/.Main } baseActivity=ComponentInfo{com.omegasong.lampbook/com.omegasong.lampbook.Main} topActivity=ComponentInfo{com.omegasong.lampbook/com.omegasong.lampbook.Main} origActivity=null realActivity=ComponentInfo{com.omegasong.lampbook/com.omegasong.lampbook.Main} numActivities=1 lastActiveTime=35944 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7858da1 Task{4f221fd #8 type=standard A=10141:com.omegasong.lampbook}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{8a8bc6 com.omegasong.lampbook.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-21 16:01:54.109 V/WindowManager(  508):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-21 16:01:54.109 V/WindowManager(  508):     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{7858da1 Task{4f221fd #8 type=standard A=10141:com.omegasong.lampbook}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x3c15bab sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{ef6210f Task{7b1f87a #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x702e963 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-21 16:01:54.111 V/WindowManagerShell(  800): onTransitionReady android.os.BinderProxy@36cfa4e: {id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6cd0d7b} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdc32cac sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@78c6798} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcbe9d75 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-21 16:01:54.111 V/WindowManagerShell(  800): Playing animation for (#8)android.os.BinderProxy@36cfa4e@0
+12-21 16:01:54.111 V/WindowManagerShell(  800):  try handler com.android.wm.shell.transition.DefaultMixedHandler@8b4b5c5
+12-21 16:01:54.111 V/WindowManagerShell(  800):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@fb19b1a
+12-21 16:01:54.111 V/WindowManagerShell(  800):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@bfd264b
+12-21 16:01:54.111 V/WindowManagerShell(  800):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@5765828
+12-21 16:01:54.112 V/ShellRecents(  800): RecentsTransitionHandler.startAnimation: no controller found
+12-21 16:01:54.112 V/WindowManagerShell(  800):  try handler com.android.wm.shell.pip.PipTransition@92fe941
+12-21 16:01:54.115 V/WindowManagerShell(  800):  try handler com.android.wm.shell.splitscreen.StageCoordinator@bbe4ee6
+12-21 16:01:54.115 V/WindowManagerShell(  800):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@7f5dc27
+12-21 16:01:54.115 V/WindowManagerShell(  800): Transition doesn't have explicit remote, search filters for match for {id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6cd0d7b} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdc32cac sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@78c6798} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcbe9d75 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-21 16:01:54.116 V/WindowManagerShell(  800):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@5e89bf1, appThread = android.app.IApplicationThread$Stub$Proxy@f403d6, debugName = QuickstepLaunchHome }}
+12-21 16:01:54.116 V/WindowManagerShell(  800):  Delegate animation for #8 to null
+12-21 16:01:54.116 V/WindowManagerShell(  800):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@4907372
+12-21 16:01:54.116 V/WindowManagerShell(  800): start default transition animation, info = {id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@6cd0d7b} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdc32cac sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@78c6798} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcbe9d75 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-21 16:01:54.116 V/WindowManagerShell(  800): loadAnimation: anim=android.view.animation.AnimationSet@bac6544 animAttr=0x13 type=OPEN isEntrance=false
+12-21 16:01:54.117 V/WindowManagerShell(  800): loadAnimation: anim=android.view.animation.AnimationSet@aac91b0 animAttr=0x12 type=OPEN isEntrance=true
+12-21 16:01:54.117 V/WindowManagerShell(  800):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@4907372
+12-21 16:01:54.129 V/WindowManagerShell(  800): Transition animation finished (aborted=false), notifying core (#8)android.os.BinderProxy@36cfa4e@0
+12-21 16:01:54.131 V/WindowManagerShell(  800): Track 0 became idle
+12-21 16:01:54.131 V/WindowManagerShell(  800): All active transition animations finished
+12-21 16:01:54.138 D/CompatibilityChangeReporter( 2318): Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-21 16:01:54.138 D/CompatibilityChangeReporter( 2318): Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-21 16:01:54.139 D/CompatibilityChangeReporter(  508): Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-21 16:01:54.142 D/nativeloader( 2318): Configuring clns-6 for other apk /data/app/~~jrUrP00hB13yJYgaXegCYg==/com.omegasong.lampbook-Myp_nsvkl8ggCWcL9CrZ5Q==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~jrUrP00hB13yJYgaXegCYg==/com.omegasong.lampbook-Myp_nsvkl8ggCWcL9CrZ5Q==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.omegasong.lampbook
+12-21 16:01:54.146 V/GraphicsEnvironment( 2318): Currently set values for:
+12-21 16:01:54.146 V/GraphicsEnvironment( 2318):   angle_gl_driver_selection_pkgs=[]
+12-21 16:01:54.146 V/GraphicsEnvironment( 2318):   angle_gl_driver_selection_values=[]
+12-21 16:01:54.146 V/GraphicsEnvironment( 2318): ANGLE GameManagerService for com.omegasong.lampbook: false
+12-21 16:01:54.146 V/GraphicsEnvironment( 2318): com.omegasong.lampbook is not listed in per-application setting
+12-21 16:01:54.146 V/GraphicsEnvironment( 2318): Neither updatable production driver nor prerelease driver is supported.
+12-21 16:01:54.147 I/ActivityManager(  508): Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2318
+12-21 16:01:54.152 V/WindowManager(  508): Finish Transition #8: created at 12-21 16:01:53.893 collect-started=0.038ms request-sent=8.986ms started=18.413ms ready=208.232ms sent=215.751ms finished=237.099ms
+12-21 16:01:54.171 I/LBTIME  ( 2318): onCreate-start t=36214
+12-21 16:01:54.180 I/WebViewFactory( 2318): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-21 16:01:54.196 D/nativeloader( 2318): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-21 16:01:54.196 D/nativeloader( 2318): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-21 16:01:54.197 D/nativeloader( 2318): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-21 16:01:54.210 I/cr_WVCFactoryProvider( 2318): Loaded version=113.0.5672.136 minSdkVersion=1 isBundle=false multiprocess=true packageId=2
+12-21 16:01:54.214 D/libEGL  ( 2318): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-21 16:01:54.219 D/libEGL  ( 2318): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-21 16:01:54.221 D/libEGL  ( 2318): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-21 16:01:54.248 I/cr_VariationsUtils( 2318): Failed reading seed file "/data/user/0/com.omegasong.lampbook/app_webview/variations_seed_new"
+12-21 16:01:54.248 I/cr_VariationsUtils( 2318): Failed reading seed file "/data/user/0/com.omegasong.lampbook/app_webview/variations_seed"
+12-21 16:01:54.249 I/cr_VariationsUtils( 2318): Requesting new seed from IVariationsSeedServer
+12-21 16:01:54.251 I/cr_LibraryLoader( 2318): Successfully loaded native library
+12-21 16:01:54.251 D/CompatibilityChangeReporter(  508): Compat change id reported: 143937733; UID 10103; state: ENABLED
+12-21 16:01:54.252 I/cr_CachingUmaRecorder( 2318): Flushed 8 samples from 8 histograms.
+12-21 16:01:54.258 D/Zygote  (  327): Forked child process 2343
+12-21 16:01:54.259 I/ActivityManager(  508): Start proc 2343:com.android.webview:webview_service/u0a103 for service {com.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-21 16:01:54.278 D/CompatibilityChangeReporter(  508): Compat change id reported: 161145287; UID 10141; state: ENABLED
+12-21 16:01:54.289 I/webview_service( 2343): Using CollectorTypeCC GC.
+12-21 16:01:54.290 W/webview_service( 2343): Unexpected CPU variant for x86: x86_64.
+12-21 16:01:54.290 W/webview_service( 2343): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 16:01:54.290 D/CompatibilityChangeReporter(  508): Compat change id reported: 135634846; UID 99000; state: DISABLED
+12-21 16:01:54.291 D/CompatibilityChangeReporter(  508): Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-21 16:01:54.296 D/CompatibilityChangeReporter( 2318): Compat change id reported: 183155436; UID 10141; state: ENABLED
+12-21 16:01:54.297 E/webview_service( 2343): Not starting debugger since process cannot load the jdwp agent.
+12-21 16:01:54.302 D/CompatibilityChangeReporter(  508): Compat change id reported: 168419799; UID 10103; state: DISABLED
+12-21 16:01:54.302 D/CompatibilityChangeReporter(  508): Compat change id reported: 273564678; UID 10103; state: DISABLED
+12-21 16:01:54.303 D/CompatibilityChangeReporter(  508): Compat change id reported: 261072174; UID 10141; state: ENABLED
+12-21 16:01:54.306 D/CompatibilityChangeReporter(  508): Compat change id reported: 265195908; UID 10103; state: ENABLED
+12-21 16:01:54.308 I/Zygote  (  940): Entering forkRepeatedly native zygote loop
+12-21 16:01:54.311 D/CompatibilityChangeReporter( 2343): Compat change id reported: 171979766; UID 10103; state: ENABLED
+12-21 16:01:54.311 D/CompatibilityChangeReporter( 2343): Compat change id reported: 242716250; UID 10103; state: ENABLED
+12-21 16:01:54.315 D/Zygote  (  940): Forked child process 2367
+12-21 16:01:54.321 D/CompatibilityChangeReporter(  508): Compat change id reported: 170503758; UID 10103; state: ENABLED
+12-21 16:01:54.323 D/CompatibilityChangeReporter( 2343): Compat change id reported: 3400644; UID 10103; state: ENABLED
+12-21 16:01:54.325 I/ocessService0:0( 2367): Using CollectorTypeCC GC.
+12-21 16:01:54.327 W/ocessService0:0( 2367): Unexpected CPU variant for x86: x86_64.
+12-21 16:01:54.327 W/ocessService0:0( 2367): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 16:01:54.331 I/ActivityManager(  508): Start proc 2367:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.omegasong.lampbook/org.chromium.content.app.SandboxedProcessService0:0}
+12-21 16:01:54.332 D/nativeloader( 2343): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-21 16:01:54.332 D/nativeloader( 2343): Configuring product-clns-6 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.webview:/product/lib64:/system/product/lib64
+12-21 16:01:54.335 D/nativeloader( 2343): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-21 16:01:54.338 D/CompatibilityChangeReporter( 2318): Compat change id reported: 214741472; UID 10141; state: ENABLED
+12-21 16:01:54.343 E/ocessService0:0( 2367): Not starting debugger since process cannot load the jdwp agent.
+12-21 16:01:54.343 D/CompatibilityChangeReporter( 2318): Compat change id reported: 171228096; UID 10141; state: ENABLED
+12-21 16:01:54.345 V/GraphicsEnvironment( 2343): Currently set values for:
+12-21 16:01:54.345 V/GraphicsEnvironment( 2343):   angle_gl_driver_selection_pkgs=[]
+12-21 16:01:54.345 V/GraphicsEnvironment( 2343):   angle_gl_driver_selection_values=[]
+12-21 16:01:54.346 V/GraphicsEnvironment( 2343): ANGLE GameManagerService for com.android.webview: false
+12-21 16:01:54.346 V/GraphicsEnvironment( 2343): com.android.webview is not listed in per-application setting
+12-21 16:01:54.346 V/GraphicsEnvironment( 2343): Neither updatable production driver nor prerelease driver is supported.
+12-21 16:01:54.352 I/cr_WebViewApkApp( 2343): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:webview_service
+12-21 16:01:54.353 D/ConnectivityService(  508): requestNetwork for uid/pid:10141/2318 activeRequest: null callbackRequest: 51 [NetworkRequest [ REQUEST id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.omegasong.lampbook UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-21 16:01:54.354 D/ConnectivityService(  508): NetReassign [52 : null → 100] [c 0] [a 0] [i 0]
+12-21 16:01:54.354 D/WifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.omegasong.lampbook UnderlyingNetworks: Null] ]
+12-21 16:01:54.355 D/UntrustedWifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.omegasong.lampbook UnderlyingNetworks: Null] ]
+12-21 16:01:54.355 D/OemPaidWifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.omegasong.lampbook UnderlyingNetworks: Null] ]
+12-21 16:01:54.355 D/MultiInternetWifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.omegasong.lampbook UnderlyingNetworks: Null] ]
+12-21 16:01:54.355 I/ActivityManager(  508): Flag disabled. Ignoring finishAttachApplication from uid: 10103. pid: 2343
+12-21 16:01:54.357 D/ConnectivityService(  508): NetReassign [no changes] [c 0] [a 0] [i 1]
+12-21 16:01:54.360 D/CompatibilityChangeReporter( 2367): Compat change id reported: 171979766; UID 99000; state: ENABLED
+12-21 16:01:54.360 D/CompatibilityChangeReporter( 2367): Compat change id reported: 242716250; UID 99000; state: ENABLED
+12-21 16:01:54.367 D/CompatibilityChangeReporter(  508): Compat change id reported: 261072174; UID 10103; state: ENABLED
+12-21 16:01:54.370 D/CompatibilityChangeReporter( 2343): Compat change id reported: 194532703; UID 10103; state: ENABLED
+12-21 16:01:54.370 D/CompatibilityChangeReporter( 2343): Compat change id reported: 253665015; UID 10103; state: ENABLED
+12-21 16:01:54.371 D/CompatibilityChangeReporter(  508): Compat change id reported: 271850009; UID 10103; state: ENABLED
+12-21 16:01:54.372 D/CompatibilityChangeReporter(  508): Compat change id reported: 253665015; UID 10103; state: ENABLED
+12-21 16:01:54.372 D/CompatibilityChangeReporter(  508): Compat change id reported: 194532703; UID 10103; state: ENABLED
+12-21 16:01:54.373 D/ConnectivityService(  508): requestNetwork for uid/pid:1000/508 asUid: 10103 activeRequest: null callbackRequest: 54 [NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10103 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-21 16:01:54.375 D/ConnectivityService(  508): NetReassign [55 : null → 100] [c 0] [a 0] [i 0]
+12-21 16:01:54.375 D/AutofillManager( 2318): Fill dialog is enabled:false, hints=[]
+12-21 16:01:54.376 D/WifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10103 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-21 16:01:54.376 D/UntrustedWifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10103 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-21 16:01:54.376 D/OemPaidWifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10103 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-21 16:01:54.376 D/MultiInternetWifiNetworkFactory(  508): got request NetworkRequest [ REQUEST id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10103 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-21 16:01:54.376 D/AutofillManagerServiceImpl(  508): Reset component for user 0:null
+12-21 16:01:54.377 D/AutofillUI(  508): destroySaveUiUiThread(): already destroyed
+12-21 16:01:54.383 D/CompatibilityChangeReporter(  508): Compat change id reported: 135634846; UID 10103; state: DISABLED
+12-21 16:01:54.383 D/CompatibilityChangeReporter(  508): Compat change id reported: 143937733; UID 10103; state: ENABLED
+12-21 16:01:54.388 I/cr_WebViewApkApp( 2367): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-21 16:01:54.389 D/Zygote  (  327): Forked child process 2397
+12-21 16:01:54.389 I/ActivityManager(  508): Start proc 2397:com.android.webview:webview_apk/u0a103 for service {com.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-21 16:01:54.391 I/ActivityManager(  508): Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 2367
+12-21 16:01:54.392 W/SystemServiceRegistry( 2367): No service published for: virtualdevice
+12-21 16:01:54.392 I/cr_ChildProcessService( 2367): Creating new ChildProcessService pid=2367
+12-21 16:01:54.578 E/SELinux (    0): avc:  denied  { find } for pid=2367 uid=99000 name=content_capture scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:content_capture_service:s0 tclass=service_manager permissive=0
+12-21 16:01:54.402 I/LBTIME  ( 2318): webview-created t=36445
+12-21 16:01:54.404 D/CompatibilityChangeReporter( 2318): Compat change id reported: 210923482; UID 10141; state: ENABLED
+12-21 16:01:54.407 D/TrafficStats( 2318): tagSocket(128) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:54.407 I/LBCON   ( 2318): LOCALSERVER port=39359
+12-21 16:01:54.407 I/LBTIME  ( 2318): about-to-loadUrl t=36450
+12-21 16:01:54.412 I/iew:webview_apk( 2397): Using CollectorTypeCC GC.
+12-21 16:01:54.412 W/iew:webview_apk( 2397): Unexpected CPU variant for x86: x86_64.
+12-21 16:01:54.412 W/iew:webview_apk( 2397): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-21 16:01:54.415 E/iew:webview_apk( 2397): Not starting debugger since process cannot load the jdwp agent.
+12-21 16:01:54.424 I/cr_LibraryLoader( 2367): Successfully loaded native library
+12-21 16:01:54.424 I/cr_CachingUmaRecorder( 2367): Flushed 2 samples from 2 histograms.
+12-21 16:01:54.425 D/CompatibilityChangeReporter( 2318): Compat change id reported: 160794467; UID 10141; state: ENABLED
+12-21 16:01:54.427 W/SystemServiceRegistry( 2367): No service published for: uimode
+12-21 16:01:54.437 W/cr_media( 2318): BLUETOOTH_CONNECT permission is missing.
+12-21 16:01:54.439 D/CompatibilityChangeReporter(  508): Compat change id reported: 171306433; UID 10141; state: ENABLED
+12-21 16:01:54.442 W/cr_media( 2318): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-21 16:01:54.449 D/CompatibilityChangeReporter( 2397): Compat change id reported: 171979766; UID 10103; state: ENABLED
+12-21 16:01:54.449 D/CompatibilityChangeReporter( 2397): Compat change id reported: 242716250; UID 10103; state: ENABLED
+12-21 16:01:54.450 I/resolv  (  326): GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-21 16:01:54.451 I/resolv  (  326): res_nmkquery: (QUERY, IN, AAAA)
+12-21 16:01:54.452 D/CompatibilityChangeReporter( 2318): Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-21 16:01:54.452 W/OpenGLRenderer( 2318): Unknown dataspace 0
+12-21 16:01:54.454 I/resolv  (  326): res_nmkquery: (QUERY, IN, A)
+12-21 16:01:54.456 I/resolv  (  326): res_nsend: used send_dg 155 terrno: 0
+12-21 16:01:54.456 I/resolv  (  326): doQuery: rcode=0, ancount=4, return value=155
+12-21 16:01:54.460 D/CompatibilityChangeReporter( 2397): Compat change id reported: 3400644; UID 10103; state: ENABLED
+12-21 16:01:54.463 D/nativeloader( 2397): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-21 16:01:54.463 D/nativeloader( 2397): Configuring product-clns-6 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.webview:/product/lib64:/system/product/lib64
+12-21 16:01:54.464 D/nativeloader( 2397): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-21 16:01:54.474 I/resolv  (  326): res_nsend: used send_dg 107 terrno: 0
+12-21 16:01:54.474 I/resolv  (  326): doQuery: rcode=0, ancount=4, return value=107
+12-21 16:01:54.475 D/TrafficStats( 2318): tagSocket(149) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:54.487 D/CompatibilityChangeReporter( 2318): Compat change id reported: 193247900; UID 10141; state: ENABLED
+12-21 16:01:54.488 D/CoreBackPreview(  508): Window{91a97f7 u0 com.omegasong.lampbook/com.omegasong.lampbook.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d268eef, mPriority=0, mIsAnimationCallback=false}
+12-21 16:01:54.494 V/GraphicsEnvironment( 2397): Currently set values for:
+12-21 16:01:54.495 V/GraphicsEnvironment( 2397):   angle_gl_driver_selection_pkgs=[]
+12-21 16:01:54.504 V/GraphicsEnvironment( 2397):   angle_gl_driver_selection_values=[]
+12-21 16:01:54.505 V/GraphicsEnvironment( 2397): ANGLE GameManagerService for com.android.webview: false
+12-21 16:01:54.506 V/GraphicsEnvironment( 2397): com.android.webview is not listed in per-application setting
+12-21 16:01:54.506 V/GraphicsEnvironment( 2397): Neither updatable production driver nor prerelease driver is supported.
+12-21 16:01:54.507 W/ServiceManagerCppClient(  389): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=2318
+12-21 16:01:54.507 W/ServiceManagerCppClient(  389): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-21 16:01:54.507 D/PermissionCache(  389): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (649 us)
+12-21 16:01:54.507 D/PermissionCache(  389): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (816 us)
+12-21 16:01:54.507 W/ServiceManagerCppClient(  389): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-21 16:01:54.507 D/PermissionCache(  389): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (461 us)
+12-21 16:01:54.508 W/ServiceManagerCppClient(  389): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-21 16:01:54.508 D/PermissionCache(  389): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (597 us)
+12-21 16:01:54.509 W/ServiceManagerCppClient(  389): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=2318
+12-21 16:01:54.509 D/PermissionCache(  389): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (2091 us)
+12-21 16:01:54.518 I/cr_WebViewApkApp( 2397): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:webview_apk
+12-21 16:01:54.528 W/OpenGLRenderer( 2318): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-21 16:01:54.540 I/ActivityManager(  508): Flag disabled. Ignoring finishAttachApplication from uid: 10103. pid: 2397
+12-21 16:01:54.540 I/cr_VariationsUtils( 2343): Scheduling seed download job
+12-21 16:01:54.558 I/cr_VariationsUtils( 2343): Downloading new seed
+12-21 16:01:54.564 D/TrafficStats( 2318): tagSocket(170) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:54.564 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-21 16:01:54.565 I/Gralloc4( 2318): mapper 4.x is not supported
+12-21 16:01:54.742 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-21 16:01:54.570 I/resolv  (  326): GetAddrInfoHandler::run: {100 100 100 983140 10103 0}
+12-21 16:01:54.571 I/resolv  (  326): res_nmkquery: (QUERY, IN, AAAA)
+12-21 16:01:54.579 I/resolv  (  326): res_nsend: used send_dg 159 terrno: 0
+12-21 16:01:54.579 I/resolv  (  326): res_nmkquery: (QUERY, IN, A)
+12-21 16:01:54.580 I/resolv  (  326): doQuery: rcode=0, ancount=4, return value=159
+12-21 16:01:54.590 I/resolv  (  326): res_nsend: used send_dg 143 terrno: 0
+12-21 16:01:54.590 I/resolv  (  326): doQuery: rcode=0, ancount=6, return value=143
+12-21 16:01:54.597 I/cr_LibraryLoader( 2397): Successfully loaded native library
+12-21 16:01:54.598 D/TrafficStats( 2343): tagSocket(63) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:54.601 I/DropBoxManagerService(  508): add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-21 16:01:54.616 W/chromium( 2318): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-21 16:01:54.627 I/resolv  (  326): GetAddrInfoHandler::run: {100 100 100 983140 10103 0}
+12-21 16:01:54.627 I/resolv  (  326): res_nmkquery: (QUERY, IN, AAAA)
+12-21 16:01:54.628 I/resolv  (  326): res_nmkquery: (QUERY, IN, A)
+12-21 16:01:54.634 I/resolv  (  326): res_nsend: used send_dg 151 terrno: 0
+12-21 16:01:54.634 I/resolv  (  326): doQuery: rcode=0, ancount=4, return value=151
+12-21 16:01:54.646 I/LBCON   ( 2318): FEEDREFRESH ok bytes=34750
+12-21 16:01:54.663 I/resolv  (  326): res_nsend: used send_dg 135 terrno: 0
+12-21 16:01:54.663 I/resolv  (  326): doQuery: rcode=0, ancount=6, return value=135
+12-21 16:01:54.664 D/TrafficStats( 2397): tagSocket(73) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:54.670 I/DropBoxManagerService(  508): add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-21 16:01:54.675 I/cr_VariationsSeedFetch( 2343): Fetched first run seed in 111 ms
+12-21 16:01:54.916 W/ServiceManagerCppClient(  508): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-21 16:01:54.916 D/PermissionCache(  508): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (457 us)
+12-21 16:01:54.916 W/ServiceManagerCppClient(  508): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-21 16:01:54.917 D/PermissionCache(  508): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (531 us)
+12-21 16:01:54.917 W/ServiceManagerCppClient(  508): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-21 16:01:54.917 D/PermissionCache(  508): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (183 us)
+12-21 16:01:54.919 D/ActivityManager(  508): freezing 1517 com.android.music
+12-21 16:01:54.952 I/ActivityTaskManager(  508): Displayed com.omegasong.lampbook/.Main for user 0: +1s61ms
+12-21 16:01:54.981 W/WindowOnBackDispatcher(  800): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5e68103
+12-21 16:01:54.985 D/CoreBackPreview(  508): Window{1c4f484 u0 Splash Screen com.omegasong.lampbook EXITING}: Setting back callback null
+12-21 16:01:54.986 W/InputManager-JNI(  508): Input channel object '1c4f484 Splash Screen com.omegasong.lampbook (client)' was disposed without first being removed with the input manager!
+12-21 16:01:54.990 I/ImeTracker( 1067): com.android.launcher3:60ac48d0: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-21 16:01:54.991 I/ImeTracker(  508): com.android.launcher3:60ac48d0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-21 16:01:55.073 D/ActivityManager(  508): freezing 1468 com.android.sdksetup
+12-21 16:01:55.244 I/LBCON   ( 2318): Allow attribute will take precedence over 'allowfullscreen'. @120 http://127.0.0.1:39359/index.html
+12-21 16:01:55.255 D/CompatibilityChangeReporter(  508): Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-21 16:01:55.255 I/ImeTracker(  508): com.omegasong.lampbook:64213d53: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-21 16:01:55.255 I/ImeTracker(  508): com.omegasong.lampbook:64213d53: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-21 16:01:55.264 I/OpenGLRenderer( 2318): Davey! duration=733ms; Flags=0, FrameTimelineVsyncId=3810, IntendedVsync=36537641157, Vsync=36970974473, InputEventId=0, HandleInputStart=36987079358, AnimationStart=36987080170, PerformTraversalsStart=36987125143, DrawStart=36987243665, FrameDeadline=37004307805, FrameInterval=36986933303, FrameStartTime=16666666, SyncQueued=36987456933, SyncStart=36987521941, IssueDrawCommandsStart=36987899395, SwapBuffers=37164721638, FrameCompleted=37271100314, DequeueBufferDuration=4003, QueueBufferDuration=172410, GpuCompleted=37271100314, SwapBuffersCompleted=37265081131, DisplayPresentTime=0, CommandSubmissionCompleted=37164721638, 
+12-21 16:01:55.270 D/TrafficStats( 2318): tagSocket(203) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.271 D/TrafficStats( 2318): tagSocket(195) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.271 D/TrafficStats( 2318): tagSocket(194) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.272 D/TrafficStats( 2318): tagSocket(210) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.293 D/TrafficStats( 2318): tagSocket(213) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.295 D/TrafficStats( 2318): tagSocket(219) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.335 D/TrafficStats( 2318): tagSocket(195) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.336 D/TrafficStats( 2318): tagSocket(206) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.337 D/TrafficStats( 2318): tagSocket(219) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.339 D/TrafficStats( 2318): tagSocket(189) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.341 D/TrafficStats( 2318): tagSocket(188) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.353 D/TrafficStats( 2318): tagSocket(206) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.354 D/TrafficStats( 2318): tagSocket(192) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.361 D/TrafficStats( 2318): tagSocket(189) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.375 D/TrafficStats( 2318): tagSocket(210) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.388 D/TrafficStats( 2318): tagSocket(215) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.391 D/TrafficStats( 2318): tagSocket(203) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.399 D/TrafficStats( 2318): tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.402 D/TrafficStats( 2318): tagSocket(195) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:55.459 D/CompatibilityChangeReporter( 1458): Compat change id reported: 150939131; UID 10071; state: ENABLED
+12-21 16:01:55.459 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-21 16:01:55.525 I/LBCON   ( 2318): BLOCKED api.rss2json.com
+12-21 16:01:55.528 I/LBCON   ( 2318): BLOCKED raw.githubusercontent.com
+12-21 16:01:56.402 I/netd    (  326): tetherGetStats() -> {[]} <0.46ms>
+12-21 16:01:56.405 I/netd    (  326): bandwidthSetGlobalAlert(2097152) <0.15ms>
+12-21 16:01:56.418 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 16:01:56.905 E/TaskPersister(  508): File error accessing recents directory (directory doesn't exist?).
+12-21 16:01:56.937 D/DhcpClient(  957): Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 , gateways [/10.0.2.2], lease time 86400, domain null
+12-21 16:01:56.940 D/DhcpClient(  957): Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 , lease time 86400
+12-21 16:01:57.187 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 16:01:57.190 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 16:01:57.278 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-21 16:01:57.489 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 16:01:57.599 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 16:01:57.601 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 16:01:57.644 D/EGL_emulation( 2318): app_time_stats: avg=542.57ms min=18.39ms max=2277.51ms count=5
+12-21 16:01:57.646 I/LBCON   ( 2318): Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation @1 http://127.0.0.1:39359/js/three.min.js
+12-21 16:01:57.647 I/LBTIME  ( 2318): LBTIME js-first t=39689
+12-21 16:01:57.647 I/LBCON   ( 2318): [MODE] perf @563 http://127.0.0.1:39359/js/app.js
+12-21 16:01:57.647 I/LBCON   ( 2318): LBCAB got=0 vis=13 keys=0 sample=[] want=["ach-candle-moon","ach-europa-ocean"] @3865 http://127.0.0.1:39359/js/app.js
+12-21 16:01:57.656 D/TrafficStats( 2318): tagSocket(192) with statsTag=0xffffffff, statsUid=-1
+12-21 16:01:57.666 I/Choreographer( 2318): Skipped 132 frames!  The application may be doing too much work on its main thread.
+12-21 16:01:57.711 I/resolv  (  326): GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-21 16:01:57.716 I/resolv  (  326): GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-21 16:01:57.717 I/resolv  (  326): res_nmkquery: (QUERY, IN, AAAA)
+12-21 16:01:57.718 I/resolv  (  326): res_nmkquery: (QUERY, IN, A)
+12-21 16:01:57.720 I/resolv  (  326): res_nmkquery: (QUERY, IN, A)
+12-21 16:01:57.721 I/resolv  (  326): res_nmkquery: (QUERY, IN, AAAA)
+12-21 16:01:57.724 I/resolv  (  326): res_nsend: used send_dg 273 terrno: 0
+12-21 16:01:57.724 I/resolv  (  326): doQuery: rcode=0, ancount=8, return value=273
+12-21 16:01:57.725 I/resolv  (  326): res_nsend: used send_dg 157 terrno: 0
+12-21 16:01:57.725 I/resolv  (  326): doQuery: rcode=0, ancount=8, return value=157
+12-21 16:01:57.727 I/resolv  (  326): res_nsend: used send_dg 177 terrno: 0
+12-21 16:01:57.727 I/resolv  (  326): doQuery: rcode=0, ancount=8, return value=177
+12-21 16:01:57.735 I/resolv  (  326): res_nsend: used send_dg 253 terrno: 0
+12-21 16:01:57.735 I/resolv  (  326): doQuery: rcode=0, ancount=8, return value=253
+12-21 16:01:57.749 D/ActivityManager(  508): freezing 1268 com.android.cellbroadcastreceiver
+12-21 16:01:57.801 I/OpenGLRenderer( 2318): Davey! duration=2233ms; Flags=0, FrameTimelineVsyncId=4029, IntendedVsync=37470974453, Vsync=37470974453, InputEventId=0, HandleInputStart=37471151330, AnimationStart=37471151783, PerformTraversalsStart=37471414645, DrawStart=37471443501, FrameDeadline=37487641119, FrameInterval=37471149136, FrameStartTime=16666666, SyncQueued=37472373941, SyncStart=37472389855, IssueDrawCommandsStart=37472410207, SwapBuffers=39672992286, FrameCompleted=39704466240, DequeueBufferDuration=3982, QueueBufferDuration=290426, GpuCompleted=39704466240, SwapBuffersCompleted=39687336765, DisplayPresentTime=0, CommandSubmissionCompleted=39672992286, 
+12-21 16:01:57.819 I/LBCON   ( 2318): Access to fetch at 'https://api.rss2json.com/v1/api.json?count=50&rss_url=https%3A%2F%2Fwww.youtube.com%2Ffeeds%2Fvideos.xml%3Fchannel_id%3DUCy_z3vKMnY2cr0rd94JVSKw' from origin 'http://127.0.0.1:39359' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled. @0 http://127.0.0.1:39359/index.html
+12-21 16:01:57.819 I/LBCON   ( 2318): Access to fetch at 'https://raw.githubusercontent.com/omegalampo7-ops/lampbook-feed/main/treasures.json?t=1797861715527' from origin 'http://127.0.0.1:39359' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled. @0 http://127.0.0.1:39359/index.html
+12-21 16:01:57.819 I/LBCON   ( 2318): Access to fetch at 'https://raw.githubusercontent.com/omegalampo7-ops/lampbook-feed/main/apps.json?t=1797861715529' from origin 'http://127.0.0.1:39359' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled. @0 http://127.0.0.1:39359/index.html
+12-21 16:01:57.821 I/MediaFocusControl(  508): requestAudioFocus() from uid/pid 10141/2318 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@48c7b8dorg.chromium.content.browser.AudioFocusDelegate@983c142 callingPack=com.omegasong.lampbook req=1 flags=0x0 sdk=34
+12-21 16:01:57.822 I/AAudio  ( 2318): AAudioStreamBuilder_openStream() called ----------------------------------------
+12-21 16:01:57.822 I/AudioStreamBuilder( 2318): rate   =  44100, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+12-21 16:01:57.823 I/AudioStreamBuilder( 2318): device =      0, sessionId = -1, perfMode = 11, callback: ON with frames = 4360
+12-21 16:01:57.823 I/AudioStreamBuilder( 2318): usage  =      1, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-21 16:01:57.823 I/AudioStreamBuilder( 2318): privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+12-21 16:01:57.823 D/AudioStreamBuilder( 2318): build() MMAP not used because AAUDIO_PERFORMANCE_MODE_LOW_LATENCY not requested.
+12-21 16:01:57.823 D/gasong.lampbook( 2318): PlayerBase::PlayerBase()
+12-21 16:01:57.826 I/AudioService.FadeOutManager(  508): unfadeOutUid() uid:10141
+12-21 16:01:57.826 D/AudioStreamTrack( 2318): open(), request notificationFrames = 0, frameCount = 0
+12-21 16:01:57.850 W/AudioFlinger(  385): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-21 16:01:57.850 D/AudioFlinger(  385): Client defaulted notificationFrames to 2006 for frameCount 4012
+12-21 16:01:57.853 D/AF::TrackHandle(  385): OpPlayAudio: track:55 usage:1 not muted
+12-21 16:01:57.861 D/AudioStreamTrack( 2318): open() flags changed from 0x00000008 to 0x00000000
+12-21 16:01:57.861 D/AudioStreamTrack( 2318): open() perfMode changed from 11 to 10
+12-21 16:01:57.861 D/AAudioStream( 2318): setState(s#1) from 0 to 2
+12-21 16:01:57.862 I/AAudio  ( 2318): AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+12-21 16:01:57.863 D/AAudio  ( 2318): AAudioStream_requestStart(s#1) called --------------
+12-21 16:01:57.864 D/AAudioStream( 2318): setState(s#1) from 2 to 3
+12-21 16:01:57.866 D/audioserver(  385): FGS Logger Transaction failed
+12-21 16:01:57.866 D/audioserver(  385): -129
+12-21 16:01:57.869 D/CompatibilityChangeReporter(  508): Compat change id reported: 171306433; UID 1000; state: ENABLED
+12-21 16:01:57.869 D/AudioStreamLegacy( 2318): onAudioDeviceUpdate(deviceId = 2)
+12-21 16:01:57.869 D/AAudio  ( 2318): AAudioStream_requestStart(s#1) returned 0 ---------
+12-21 16:01:57.870 D/CompatibilityChangeReporter(  508): Compat change id reported: 218533173; UID 1000; state: ENABLED
+12-21 16:01:57.879 D/AAudioStream( 2318): setState(s#1) from 3 to 4
+12-21 16:01:57.966 D/AudioFlinger(  385): mixer(0x71c15b072930) throttle end: throttle time(37)
+12-21 16:01:58.349 D/ActivityManager(  508): freezing 1990 com.android.carrierdefaultapp
+12-21 16:01:58.509 W/GpuWork (  388): Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+12-21 16:01:58.765 D/ActivityManager(  508): freezing 1723 com.android.quicksearchbox
+12-21 16:01:58.814 D/ActivityManager(  508): freezing 1558 com.android.printspooler
+12-21 16:01:59.347 I/OpenGLRenderer( 2318): Davey! duration=2335ms; Flags=0, FrameTimelineVsyncId=4043, IntendedVsync=37504307785, Vsync=39704307697, InputEventId=0, HandleInputStart=39745090733, AnimationStart=39745091853, PerformTraversalsStart=39755638920, DrawStart=39755669586, FrameDeadline=39904307689, FrameInterval=39709238566, FrameStartTime=16666666, SyncQueued=39755871898, SyncStart=39859444366, IssueDrawCommandsStart=39866229914, SwapBuffers=39913367586, FrameCompleted=39943530773, DequeueBufferDuration=5327, QueueBufferDuration=1239375, GpuCompleted=39943374709, SwapBuffersCompleted=39943530773, DisplayPresentTime=72057628414509170, CommandSubmissionCompleted=39913367586, 
+12-21 16:01:59.363 D/EGL_emulation( 2318): app_time_stats: avg=572.79ms min=84.02ms max=1462.29ms count=3
+12-21 16:01:59.368 I/Choreographer( 2318): Skipped 87 frames!  The application may be doing too much work on its main thread.
+12-21 16:01:59.702 I/OpenGLRenderer( 2318): Davey! duration=1611ms; Flags=0, FrameTimelineVsyncId=4065, IntendedVsync=39770974361, Vsync=39887641023, InputEventId=0, HandleInputStart=39901567355, AnimationStart=39901568516, PerformTraversalsStart=39903035264, DrawStart=39903212340, FrameDeadline=39970974353, FrameInterval=39898219772, FrameStartTime=16666666, SyncQueued=39904626592, SyncStart=39943578694, IssueDrawCommandsStart=39944787198, SwapBuffers=41390835714, FrameCompleted=41421180837, DequeueBufferDuration=3986, QueueBufferDuration=320792, GpuCompleted=41421180837, SwapBuffersCompleted=41405891566, DisplayPresentTime=0, CommandSubmissionCompleted=41390835714, 
+12-21 16:02:00.188 I/init    (    0): Sending signal 9 to service 'idmap2d' (pid 446) process group...
+12-21 16:02:00.010 W/OverlayManager(  508): service 'idmap' died
+12-21 16:02:00.195 I/libprocessgroup(    0): Successfully killed process cgroup uid 1000 pid 446 in 5ms
+12-21 16:02:00.197 I/init    (    0): Control message: Processed ctl.stop for 'idmap2d' from pid: 508 (system_server)
+12-21 16:02:00.199 I/init    (    0): Service 'idmap2d' (pid 446) received signal 9
+12-21 16:02:00.418 I/DropBoxManagerService(  508): add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:00.472 I/OpenGLRenderer( 2318): Davey! duration=1873ms; Flags=0, FrameTimelineVsyncId=4088, IntendedVsync=39954307687, Vsync=41404307629, InputEventId=0, HandleInputStart=41413745699, AnimationStart=41413746383, PerformTraversalsStart=41415518019, DrawStart=41415549171, FrameDeadline=41787640947, FrameInterval=41410504914, FrameStartTime=16666666, SyncQueued=41418969960, SyncStart=41764435239, IssueDrawCommandsStart=41764489486, SwapBuffers=42135690963, FrameCompleted=42173076432, DequeueBufferDuration=4331, QueueBufferDuration=259893, GpuCompleted=42173076432, SwapBuffersCompleted=42156035980, DisplayPresentTime=0, CommandSubmissionCompleted=42135690963, 
+12-21 16:02:00.498 D/EGL_emulation( 2318): app_time_stats: avg=378.40ms min=358.41ms max=391.69ms count=3
+12-21 16:02:00.844 I/OpenGLRenderer( 2318): Davey! duration=770ms; Flags=0, FrameTimelineVsyncId=4103, IntendedVsync=41420974295, Vsync=41754307615, InputEventId=0, HandleInputStart=41771093074, AnimationStart=41771093764, PerformTraversalsStart=41791555180, DrawStart=41791595377, FrameDeadline=42204307597, FrameInterval=41770514890, FrameStartTime=16666666, SyncQueued=41792848279, SyncStart=42156090959, IssueDrawCommandsStart=42158149009, SwapBuffers=42515630630, FrameCompleted=42555024557, DequeueBufferDuration=9023, QueueBufferDuration=259520, GpuCompleted=42555024557, SwapBuffersCompleted=42541961127, DisplayPresentTime=0, CommandSubmissionCompleted=42515630630, 
+12-21 16:02:00.936 D/AudioFlinger(  385): mixer(0x71c15b072930) throttle end: throttle time(4)
+12-21 16:02:01.232 I/OpenGLRenderer( 2318): Davey! duration=734ms; Flags=0, FrameTimelineVsyncId=4118, IntendedVsync=41804307613, Vsync=42154307599, InputEventId=0, HandleInputStart=42158214402, AnimationStart=42158215093, PerformTraversalsStart=42159109033, DrawStart=42159142017, FrameDeadline=42587640915, FrameInterval=42158060110, FrameStartTime=16666666, SyncQueued=42159308989, SyncStart=42542004980, IssueDrawCommandsStart=42542345358, SwapBuffers=42887624262, FrameCompleted=42921862043, DequeueBufferDuration=3921, QueueBufferDuration=294416, GpuCompleted=42921862043, SwapBuffersCompleted=42911954470, DisplayPresentTime=72057628414509195, CommandSubmissionCompleted=42887624262, 
+12-21 16:02:01.626 I/OpenGLRenderer( 2318): Davey! duration=782ms; Flags=0, FrameTimelineVsyncId=4133, IntendedVsync=42170974265, Vsync=42537640917, InputEventId=0, HandleInputStart=42543190609, AnimationStart=42543191219, PerformTraversalsStart=42544538339, DrawStart=42544567772, FrameDeadline=42954307567, FrameInterval=42542299285, FrameStartTime=16666666, SyncQueued=42544755824, SyncStart=42912044573, IssueDrawCommandsStart=42912109721, SwapBuffers=43274739346, FrameCompleted=43321148396, DequeueBufferDuration=4021, QueueBufferDuration=369867, GpuCompleted=43321148396, SwapBuffersCompleted=43304965129, DisplayPresentTime=0, CommandSubmissionCompleted=43274739346, 
+12-21 16:02:01.649 D/EGL_emulation( 2318): app_time_stats: avg=383.53ms min=370.29ms max=392.98ms count=3
+12-21 16:02:01.802 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.802 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.802 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.803 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.803 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.803 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.803 I/DropBoxManagerService(  508): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 16:02:01.806 D/OomAdjuster(  508): Not killing cached processes
+12-21 16:02:01.998 I/OpenGLRenderer( 2318): Davey! duration=763ms; Flags=0, FrameTimelineVsyncId=4148, IntendedVsync=42554307583, Vsync=42904307569, InputEventId=0, HandleInputStart=42915299966, AnimationStart=42915300573, PerformTraversalsStart=42918543493, DrawStart=42918582889, FrameDeadline=43354307551, FrameInterval=42914452297, FrameStartTime=16666666, SyncQueued=42918811171, SyncStart=43305072326, IssueDrawCommandsStart=43305156224, SwapBuffers=43669255992, FrameCompleted=43704550095, DequeueBufferDuration=3991, QueueBufferDuration=214875, GpuCompleted=43704550095, SwapBuffersCompleted=43692390972, DisplayPresentTime=72904454231884001, CommandSubmissionCompleted=43669255992, 
+12-21 16:02:02.202 I/ProvidersCache( 1458): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-21 16:02:02.252 W/ndroid.settings( 1002): Cleared Reference was only reachable from finalizer (only reported once)
+12-21 16:02:02.284 I/keystore2(  155): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-21 16:02:02.381 I/OpenGLRenderer( 2318): Davey! duration=763ms; Flags=0, FrameTimelineVsyncId=4163, IntendedVsync=42920974235, Vsync=43304307553, InputEventId=0, HandleInputStart=43305638910, AnimationStart=43305639393, PerformTraversalsStart=43306473860, DrawStart=43306507714, FrameDeadline=43737640869, FrameInterval=43305543067, FrameStartTime=16666666, SyncQueued=43306711158, SyncStart=43692449611, IssueDrawCommandsStart=43692494917, SwapBuffers=44040584447, FrameCompleted=44070268317, DequeueBufferDuration=3911, QueueBufferDuration=307585, GpuCompleted=44070200071, SwapBuffersCompleted=44070268317, DisplayPresentTime=0, CommandSubmissionCompleted=44040584447, 
+12-21 16:02:02.482 D/ActivityManager(  508): freezing 1822 com.android.externalstorage
+12-21 16:02:02.774 I/OpenGLRenderer( 2318): Davey! duration=749ms; Flags=0, FrameTimelineVsyncId=4178, IntendedVsync=43320974219, Vsync=43687640871, InputEventId=0, HandleInputStart=43693838584, AnimationStart=43693839168, PerformTraversalsStart=43694535380, DrawStart=43694568197, FrameDeadline=44087640855, FrameInterval=43693727624, FrameStartTime=16666666, SyncQueued=43694778547, SyncStart=44070355178, IssueDrawCommandsStart=44070421509, SwapBuffers=44424432305, FrameCompleted=44445981549, DequeueBufferDuration=3717, QueueBufferDuration=276756, GpuCompleted=44445216417, SwapBuffersCompleted=44445981549, DisplayPresentTime=0, CommandSubmissionCompleted=44424432305, 
+12-21 16:02:02.797 D/EGL_emulation( 2318): app_time_stats: avg=382.50ms min=375.01ms max=394.63ms count=3
+12-21 16:02:03.135 W/BpBinder( 2536): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-21 16:02:03.140 W/ProcessState( 2536): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-21 16:02:03.151 I/OpenGLRenderer( 2318): Davey! duration=771ms; Flags=0, FrameTimelineVsyncId=4193, IntendedVsync=43704307537, Vsync=44070974189, InputEventId=0, HandleInputStart=44072830715, AnimationStart=44072831349, PerformTraversalsStart=44081502198, DrawStart=44081558792, FrameDeadline=44470974173, FrameInterval=44071034748, FrameStartTime=16666666, SyncQueued=44082200797, SyncStart=44446045244, IssueDrawCommandsStart=44446196202, SwapBuffers=44816626232, FrameCompleted=44840005468, DequeueBufferDuration=4236, QueueBufferDuration=571881, GpuCompleted=44839851244, SwapBuffersCompleted=44840005468, DisplayPresentTime=72057628414509593, CommandSubmissionCompleted=44816626232, 
+12-21 16:02:03.154 W/ServiceManagerCppClient(  389): Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2536
+12-21 16:02:03.154 D/PermissionCache(  389): checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (406 us)
+12-21 16:02:03.185 W/putmethod.latin( 1374): Cleared Reference was only reachable from finalizer (only reported once)
+12-21 16:02:03.223 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-21 16:02:03.400 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-21 16:02:03.223 I/Gralloc4( 2536): mapper 4.x is not supported
+12-21 16:02:03.325 D/ActivityManager(  508): sync unfroze 1822 com.android.externalstorage for 10
+12-21 16:02:03.510 D/AudioFlinger(  385): mixer(0x71c15b072930) throttle end: throttle time(59)
+12-21 16:02:03.510 D/WifiNl80211Manager(  508): Scan result ready event
+12-21 16:02:03.510 D/WifiNative(  508): Scan result ready event
+12-21 16:02:03.515 D/WificondScannerImpl(  508): Filtering out 1 scan results.
+12-21 16:02:03.577 I/OpenGLRenderer( 2318): Davey! duration=795ms; Flags=0, FrameTimelineVsyncId=4208, IntendedVsync=44087640855, Vsync=44437640841, InputEventId=0, HandleInputStart=44446784229, AnimationStart=44446784988, PerformTraversalsStart=44447502985, DrawStart=44447531826, FrameDeadline=44870974157, FrameInterval=44446489728, FrameStartTime=16666666, SyncQueued=44452361296, SyncStart=44840088667, IssueDrawCommandsStart=44840138764, SwapBuffers=45194441890, FrameCompleted=45271269829, DequeueBufferDuration=3401, QueueBufferDuration=170550, GpuCompleted=45271269829, SwapBuffersCompleted=45238250476, DisplayPresentTime=0, CommandSubmissionCompleted=45194441890, 
+12-21 16:02:03.582 D/AudioFlinger(  385): mixer(0x71c15b072930) throttle end: throttle time(30)
+12-21 16:02:03.703 I/SdkSandboxManager(  508): Reconciling sdk data package directories for 0
+12-21 16:02:03.964 I/OpenGLRenderer( 2318): Davey! duration=787ms; Flags=0, FrameTimelineVsyncId=4223, IntendedVsync=44454307507, Vsync=44837640825, InputEventId=0, HandleInputStart=44841217405, AnimationStart=44841217975, PerformTraversalsStart=44841824471, DrawStart=44841855681, FrameDeadline=45304307473, FrameInterval=44841061601, FrameStartTime=16666666, SyncQueued=44842019480, SyncStart=45238303658, IssueDrawCommandsStart=45238341391, SwapBuffers=45577438343, FrameCompleted=45637883835, DequeueBufferDuration=4034, QueueBufferDuration=684752, GpuCompleted=45637883835, SwapBuffersCompleted=45631483105, DisplayPresentTime=72904454231491076, CommandSubmissionCompleted=45577438343, 
+12-21 16:02:03.986 D/EGL_emulation( 2318): app_time_stats: avg=396.38ms min=393.12ms max=398.24ms count=3
+12-21 16:02:04.032 I/gasong.lampbook( 2318): Background concurrent copying GC freed 59225(2607KB) AllocSpace objects, 98(16MB) LOS objects, 49% free, 2757KB/5514KB, paused 42us,26.103ms total 44.524ms
+12-21 16:02:04.340 I/OpenGLRenderer( 2318): Davey! duration=792ms; Flags=0, FrameTimelineVsyncId=4238, IntendedVsync=44854307491, Vsync=45237640809, InputEventId=0, HandleInputStart=45239893511, AnimationStart=45239894097, PerformTraversalsStart=45240545009, DrawStart=45240575724, FrameDeadline=45670974125, FrameInterval=45239065639, FrameStartTime=16666666, SyncQueued=45240758722, SyncStart=45631947144, IssueDrawCommandsStart=45632093332, SwapBuffers=46002322375, FrameCompleted=46037836638, DequeueBufferDuration=4814, QueueBufferDuration=530389, GpuCompleted=46037836638, SwapBuffersCompleted=46029238645, DisplayPresentTime=0, CommandSubmissionCompleted=46002322375, 
+12-21 16:02:04.746 I/OpenGLRenderer( 2318): Davey! duration=788ms; Flags=0, FrameTimelineVsyncId=4252, IntendedVsync=45254307475, Vsync=45637640793, InputEventId=0, HandleInputStart=45652065161, AnimationStart=45652066033, PerformTraversalsStart=45667769559, DrawStart=45667799915, FrameDeadline=46070974109, FrameInterval=45645182312, FrameStartTime=16666666, SyncQueued=45668018181, SyncStart=46029315526, IssueDrawCommandsStart=46031852861, SwapBuffers=46383027458, FrameCompleted=46403642094, DequeueBufferDuration=4172, QueueBufferDuration=414220, GpuCompleted=46403540075, SwapBuffersCompleted=46403642094, DisplayPresentTime=0, CommandSubmissionCompleted=46383027458, 
+12-21 16:02:05.168 I/OpenGLRenderer( 2318): Davey! duration=773ms; Flags=0, FrameTimelineVsyncId=4268, IntendedVsync=45670974125, Vsync=46020974111, InputEventId=0, HandleInputStart=46030239998, AnimationStart=46030240506, PerformTraversalsStart=46030978436, DrawStart=46031009062, FrameDeadline=46420974095, FrameInterval=46030110449, FrameStartTime=16666666, SyncQueued=46031173800, SyncStart=46403716522, IssueDrawCommandsStart=46404235561, SwapBuffers=46789216050, FrameCompleted=46816963072, DequeueBufferDuration=5323, QueueBufferDuration=3080623, GpuCompleted=46816889605, SwapBuffersCompleted=46816963072, DisplayPresentTime=72057628414509766, CommandSubmissionCompleted=46789216050, 
+12-21 16:02:05.193 D/EGL_emulation( 2318): app_time_stats: avg=402.34ms min=374.36ms max=419.32ms count=3
+12-21 16:02:05.269 D/ActivityManager(  508): freezing 2397 com.android.webview:webview_apk
+12-21 16:02:05.620 I/OpenGLRenderer( 2318): Davey! duration=789ms; Flags=0, FrameTimelineVsyncId=4283, IntendedVsync=46037640777, Vsync=46387640763, InputEventId=0, HandleInputStart=46404162686, AnimationStart=46404163269, PerformTraversalsStart=46405114922, DrawStart=46405144116, FrameDeadline=46837640745, FrameInterval=46404056058, FrameStartTime=16666666, SyncQueued=46405352734, SyncStart=46817018758, IssueDrawCommandsStart=46817060985, SwapBuffers=47211537418, FrameCompleted=47238510485, DequeueBufferDuration=7927, QueueBufferDuration=405335, GpuCompleted=47238510485, SwapBuffersCompleted=47236781168, DisplayPresentTime=0, CommandSubmissionCompleted=47211537418, 
+12-21 16:02:05.709 D/AudioFlinger(  385): mixer(0x71c15b072930) throttle end: throttle time(5)
+12-21 16:02:06.041 I/OpenGLRenderer( 2318): Davey! duration=866ms; Flags=0, FrameTimelineVsyncId=4298, IntendedVsync=46420974095, Vsync=46804307413, InputEventId=0, HandleInputStart=46817398170, AnimationStart=46817398657, PerformTraversalsStart=46818000547, DrawStart=46818031411, FrameDeadline=47270974061, FrameInterval=46817310529, FrameStartTime=16666666, SyncQueued=46818199937, SyncStart=47236848316, IssueDrawCommandsStart=47239404582, SwapBuffers=47663279907, FrameCompleted=47705797463, DequeueBufferDuration=3964, QueueBufferDuration=226041, GpuCompleted=47705797463, SwapBuffersCompleted=47691235485, DisplayPresentTime=72904454231819038, CommandSubmissionCompleted=47663279907, 
+12-21 16:02:06.182 I/LBCON   ( 2318): LAMPBOOK_TEXTEST {"r":255,"g":255,"b":255,"a":255} @425 http://127.0.0.1:39359/js/app.js
+12-21 16:02:06.182 I/LBCON   ( 2318): LAMPBOOK_TEXTEST_RESULT textures_ok @430 http://127.0.0.1:39359/js/app.js
+12-21 16:02:06.182 I/LBCON   ( 2318): LBCON PHASE start calls=1 tris=2 t=11756 @2419 http://127.0.0.1:39359/js/app.js
+12-21 16:02:06.182 I/Choreographer( 2318): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-21 16:02:06.219 W/BpBinder( 2546): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-21 16:02:06.220 W/ProcessState( 2546): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-21 16:02:06.253 D/AudioFlinger(  385): mixer(0x71c15b072930) throttle end: throttle time(1)
+12-21 16:02:06.576 I/OpenGLRenderer( 2318): Davey! duration=964ms; Flags=0, FrameTimelineVsyncId=4313, IntendedVsync=46820974079, Vsync=47220974063, InputEventId=0, HandleInputStart=47237197780, AnimationStart=47237198271, PerformTraversalsStart=47238530172, DrawStart=47238561333, FrameDeadline=47737640709, FrameInterval=47237099446, FrameStartTime=16666666, SyncQueued=47238762375, SyncStart=47691294246, IssueDrawCommandsStart=47691619266, SwapBuffers=48083657208, FrameCompleted=48237883356, DequeueBufferDuration=3223, QueueBufferDuration=178598, GpuCompleted=48237883356, SwapBuffersCompleted=48224687665, DisplayPresentTime=0, CommandSubmissionCompleted=48083657208, 
+12-21 16:02:06.583 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-21 16:02:06.757 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-21 16:02:06.586 I/Gralloc4( 2546): mapper 4.x is not supported
+12-21 16:02:06.604 D/EGL_emulation( 2318): app_time_stats: avg=470.06ms min=422.28ms max=533.45ms count=3
+12-21 16:02:06.618 I/OpenGLRenderer( 2318): Davey! duration=861ms; Flags=0, FrameTimelineVsyncId=4329, IntendedVsync=47254307395, Vsync=47687640711, InputEventId=0, HandleInputStart=47691719449, AnimationStart=47691719980, PerformTraversalsStart=47692577280, DrawStart=47692608019, FrameDeadline=48270974021, FrameInterval=47691582188, FrameStartTime=16666666, SyncQueued=47692807766, SyncStart=48224738683, IssueDrawCommandsStart=48224771665, SwapBuffers=48609232162, FrameCompleted=48647393479, DequeueBufferDuration=8051, QueueBufferDuration=1118389, GpuCompleted=48646924877, SwapBuffersCompleted=48647393479, DisplayPresentTime=0, CommandSubmissionCompleted=48609232162, 
+12-21 16:02:06.870 D/StatusBarIconController(  800): ignoring old pipeline callback because the new wifi icon is enabled
+12-21 16:02:06.896 D/OomAdjuster(  508): Not killing cached processes

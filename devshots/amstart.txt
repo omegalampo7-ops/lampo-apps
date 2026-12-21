@@ -1,3 +1,7 @@
-Starting: Intent { cmp=com.omegasong.lampbook/.MainActivity }
-Error type 3
-Error: Activity class {com.omegasong.lampbook/com.omegasong.lampbook.MainActivity} does not exist.
+Starting: Intent { cmp=com.omegasong.lampbook/.Main }
+Status: ok
+LaunchState: COLD
+Activity: com.omegasong.lampbook/.Main
+TotalTime: 1061
+WaitTime: 1067
+Complete
