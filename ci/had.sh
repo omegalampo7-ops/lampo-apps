@@ -82,7 +82,9 @@ say "PICKER2_LABELS $(labels "$OUT/picker2.xml")"
 tapel "$OUT/picker2.xml" 'text="SAVE"' n7-save || tapel "$OUT/picker2.xml" 'container_save' n7-save2 || { say "COORD_TAP5 924 2163"; adb shell input tap 924 2163; }
 sleep 8; focus; shot g5-after-save2
 say "FILES_AFTER_REEXPORT $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
-say "BACKUP_TEXT2 $(adb shell 'cat /sdcard/Download/hadouta-backup.json 2>/dev/null' | tr '\n' ' ')"
+say "TEXT_ORIG $(adb shell 'cat /sdcard/Download/hadouta-backup.json 2>/dev/null' | tr '\n' ' ')"
+say "TEXT_NEW $(adb shell 'cat "/sdcard/Download/hadouta-backup (1).json" 2>/dev/null' | tr '\n' ' ')"
+say "SIZE_NEW $(adb shell 'wc -c "/sdcard/Download/hadouta-backup (1).json" 2>/dev/null' | tr -d '\r')"
 i=0
 while [ $i -lt 2 ]; do
   i=$((i+1))
