@@ -1,4 +1,4 @@
-name: underhold2 game test
+name: underhold 021 retest
 on:
   workflow_dispatch:
 permissions:
@@ -6,9 +6,9 @@ permissions:
 env:
   TZ: Africa/Cairo
 jobs:
-  underhold2:
+  uh021:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - name: enable kvm
@@ -18,10 +18,10 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: write the script
         run: |
-          cat > underhold22.sh <<'SH'
+          cat > uh021.sh <<'SH'
           #!/usr/bin/env bash
           set -uo pipefail
-          OUT=/tmp/underhold22; mkdir -p "$OUT"
+          OUT=/tmp/uh021; mkdir -p "$OUT"
           say(){ echo "$*"; }
           shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
           adb shell settings put global sysui_demo_allowed 1
@@ -30,40 +30,41 @@ jobs:
           adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
           adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
           sleep 2
-          say "=== install over the old one (no uninstall) ==="
-          adb install -r test-apks/underhold22.apk 2>&1 | tee "$OUT/install.txt"
-          adb shell dumpsys package com.omegasong.underhold2 2>/dev/null | grep -E 'versionName|versionCode' | head -2 | tee "$OUT/pkg.txt"
+          say "=== old build present? ==="
+          adb shell pm list packages | grep omegasong || say NO_PKG
+          say "=== install 0.21 over it (no uninstall) ==="
+          adb install -r test-apks/uh021.apk 2>&1 | tee "$OUT/install.txt"
+          adb shell dumpsys package com.omegasong.underhold 2>/dev/null | grep -E 'versionName|versionCode' | head -2 | tee "$OUT/pkg.txt"
           say "=== requested permissions ==="
-          adb shell dumpsys package com.omegasong.underhold2 2>/dev/null | sed -n '/requested permissions/,/install permissions/p' | head -10 | tee "$OUT/perms.txt"
+          adb shell dumpsys package com.omegasong.underhold 2>/dev/null | sed -n '/requested permissions/,/install permissions/p' | head -12 | tee "$OUT/perms.txt"
           adb logcat -c
-          adb shell am start -W -n com.omegasong.underhold2/.Main 2>&1 | tee "$OUT/cold.txt"
+          adb shell am start -W -n com.omegasong.underhold/.Main 2>&1 | tee "$OUT/cold.txt"
           sleep 3; shot v1-t3
           sleep 3; shot v2-t6
-          sleep 3; shot v3-t9
-          say "=== play: walk ==="
+          sleep 4; shot v3-t10
+          say "=== play ==="
           adb shell input swipe 900 1000 300 1000 500; sleep 2; shot v4-walk
           adb shell input swipe 300 1000 900 1000 500; sleep 2; shot v5-walk2
-          say "=== dig / jump ==="
-          adb shell input tap 1600 1000; sleep 2; shot v6-dig
-          adb shell input tap 400 1000; sleep 2; shot v7-jump
-          adb shell input swipe 900 1500 900 900 300; sleep 2; shot v8-up
-          say "=== menu ==="
-          adb shell input tap 1000 120; sleep 3; shot v9-menu
-          adb shell input tap 540 900; sleep 3; shot v10-after
-          say "=== orientation + focus ==="
+          adb shell input tap 1600 1000; sleep 3; shot v6-tap
+          adb shell input swipe 540 1400 540 800 300; sleep 3; shot v7-up
+          adb shell input tap 1000 120; sleep 3; shot v8-menu
+          adb shell input tap 540 900; sleep 3; shot v9-after
+          say "=== focus + orientation ==="
           adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -2 | tee "$OUT/focus.txt"
-          adb shell dumpsys input 2>/dev/null | grep -iE "SurfaceOrientation|orientation" | head -3 | tee -a "$OUT/focus.txt"
+          adb shell dumpsys input 2>/dev/null | grep -iE "SurfaceOrientation" | head -2 | tee -a "$OUT/focus.txt"
           say "=== FULL logcat ==="
           adb logcat -d -v time > "$OUT/logcat-full.txt" 2>&1 || true
           wc -l "$OUT/logcat-full.txt"
-          say "=== UHCON lines ==="
-          grep -aE "UHCON|UHJS|LOCALSERVER" "$OUT/logcat-full.txt" | head -30 | tee "$OUT/uhcon.txt"
-          say "=== webview / net errors ==="
+          say "=== UHCON / LOCALSERVER ==="
+          grep -aE "UHCON|UHJS|LOCALSERVER" "$OUT/logcat-full.txt" | head -40 | tee "$OUT/uhcon.txt"
+          say "=== net errors ==="
           grep -aiE "ERR_|net::|EACCES|SocketException|cleartext" "$OUT/logcat-full.txt" | head -20 | tee "$OUT/neterr.txt"
           adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
           say "=== crash buffer ==="; cat "$OUT/crash.txt"
+          say "=== sizes ==="; md5sum "$OUT"/v*.png
+
           SH
-          chmod +x underhold22.sh && bash -n underhold22.sh && echo SCRIPT_SYNTAX_OK
+          chmod +x uh021.sh && bash -n uh021.sh && echo SCRIPT_SYNTAX_OK
       - name: emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -72,12 +73,12 @@ jobs:
           arch: x86_64
           profile: Nexus 5
           disable-animations: true
-          script: bash underhold2.sh
+          script: bash uh021.sh
       - name: upload shots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: underhold2
-          path: /tmp/underhold2/
+          name: uh021
+          path: /tmp/uh021
           if-no-files-found: warn
           retention-days: 7
