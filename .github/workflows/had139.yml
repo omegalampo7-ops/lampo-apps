@@ -1,0 +1,89 @@
+name: hadouta 139 final
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TZ: Africa/Cairo
+jobs:
+  had139:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > had139.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/had139; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/hadouta-139.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb logcat -v time > "$OUT/logcat.txt" &
+          LP=$!
+          adb shell am start -W -n com.omegalampo.hadouta/.MainActivity 2>&1 | tee "$OUT/coldstart.txt"
+          sleep 24
+          shot n0-p1
+          say "=== forward to p4 ==="
+          adb shell input tap 475 1285; sleep 4; shot n1-p2
+          adb shell input tap 475 1285; sleep 4; shot n2-p3
+          adb shell input tap 475 1285; sleep 4; shot n3-p4
+          adb shell input tap 475 1285; sleep 4; shot n4-p4-next-noop
+          say "=== back ==="
+          adb shell input tap 846 1285; sleep 4; shot n5-back-p3
+          adb shell input tap 846 1285; sleep 4; shot n6-back-p2
+          adb shell input tap 846 1285; sleep 4; shot n7-back-p1
+          adb shell input tap 846 1285; sleep 3; shot n8-p1-prev-noop
+          say "=== story to the end ==="
+          adb shell input tap 190 540; sleep 6; shot n9-story
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            case $((i % 4)) in
+              1) Y=1210;; 2) Y=1290;; 3) Y=1400;; 0) Y=1470;;
+            esac
+            adb shell input tap 540 $Y; sleep 4; shot "n10-step$i"
+          done
+          kill $LP 2>/dev/null || true
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x had139.sh && bash -n had139.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash had139.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/had139/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "hadouta 139 final $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/had139 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
