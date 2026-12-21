@@ -1,0 +1,78 @@
+name: hadouta 139 nav
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  hadnav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > hadnav.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/hadnav; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/hadouta-139.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.hadouta/.MainActivity 2>&1 | tee "$OUT/v-coldstart.txt"
+          sleep 26
+          shot v0-p1
+          say "=== forward ==="
+          adb shell input tap 475 1300; sleep 4; shot v1
+          adb shell input tap 475 1300; sleep 4; shot v2
+          adb shell input tap 475 1300; sleep 4; shot v3
+          adb shell input tap 475 1300; sleep 4; shot v4
+          adb shell input tap 475 1300; sleep 4; shot v5
+          say "=== previous at three heights ==="
+          adb shell input tap 846 1300; sleep 4; shot v6-prev1300
+          adb shell input tap 846 1400; sleep 4; shot v7-prev1400
+          adb shell input tap 846 1200; sleep 4; shot v8-prev1200
+          adb shell input tap 846 1300; sleep 4; shot v9-prev1300b
+          say "=== story to end ==="
+          adb shell input tap 190 540; sleep 6; shot v10-story
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            case $((i % 6)) in
+              1) Y=1180;; 2) Y=1260;; 3) Y=1340;; 4) Y=1420;; 5) Y=1500;; 0) Y=1580;;
+            esac
+            adb shell input tap 540 $Y; sleep 4; shot "v11-step$i"
+          done
+          adb logcat -b crash -d > "$OUT/v-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/v-crash.txt"
+          SH
+          chmod +x hadnav.sh && bash -n hadnav.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash hadnav.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hadnav
+          path: /tmp/hadnav/
+          if-no-files-found: warn
+          retention-days: 7
