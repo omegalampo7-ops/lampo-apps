@@ -2,26 +2,26 @@ APK_BYTES 9546559
 APK_SHA dcb4b052f9982941
 APK_VER 1.2.7
 APK_GMS 1
-SHOT a0-fresh 114462
+SHOT a0-fresh 115011
 STEP new-story
-SHOT c1-title-dialog 103410
-SHOT c2-typed 140521
-SHOT c3-after-ok 102695
+SHOT c1-title-dialog 103940
+SHOT c2-typed 140670
+SHOT c3-after-ok 102841
 STEP first-scene
-SHOT c4-scene-typed 138890
-SHOT c5-after-scene-ok 86430
-  mCurrentFocus=Window{5eccf66 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT c6-home 597242
-MD5_FRESH 2d89984c3068eb0d819a007c96cb31a4
-MD5_HOME 38a80f51caeb316a9f39d00e2116dc87
+SHOT c4-scene-typed 138965
+SHOT c5-after-scene-ok 86598
+  mCurrentFocus=Window{3f09f3b u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT c6-home 596351
+MD5_FRESH b1dc098371fb5fa76fa5ee714c9aa0eb
+MD5_HOME 787900061634b5107d33533609c51f51
 STEP force-stop
-SHOT d1-reopen 110867
-MD5_REOPEN a1d091faf4e782f1353f23d8885a29d1
+SHOT d1-reopen 111031
+MD5_REOPEN 64bc64734ff55c90b77a5f727b8f70a5
 STEP about
-SHOT e1-about 168826
+SHOT e1-about 169058
 STEP export
-SHOT e2-picker 63612
-  mCurrentFocus=Window{534cb54 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
+SHOT e2-picker 63730
+  mCurrentFocus=Window{15c99a3 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
 DUMP /tmp/shots/picker.xml 17385
 PICKER_LABELS Downloads|FILES IN DOWNLOADS|No items|SAVE|hadouta-backup.json|
 PICKER_NODES_BEGIN
@@ -29,26 +29,28 @@ PICKER_NODES_END
 NOMATCH n3-save
 NOMATCH n3-save2
 COORD_TAP 924 2163
-  mCurrentFocus=Window{541a0f8 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT e3-after-save 168826
+  mCurrentFocus=Window{c5ffa u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT e3-after-save 169058
 SAVED_OK
-FILES_AFTER_EXPORT total 8;-rw------- 1 u0_a162 u0_a162 452 2026-12-21 01:05 hadouta-backup.json;
-BACKUP_TEXT {"app":"hadouta","format":1,"data":{"tales":"[\"{\\\"id\\\":\\\"u1797815079558\\\",\\\"title\\\":\\\"MYSTORY77\\\",\\\"hook\\\":\\\"حكايتك انت\\\",\\\"style\\\":\\\"night\\\",\\\"start\\\":\\\"s1\\\",\\\"scenes\\\":[{\\\"id\\\":\\\"s1\\\",\\\"text\\\":\\\"SCENE_ONE_LINE\\\",\\\"character\\\":\\\"\\\",\\\"image\\\":\\\"\\\",\\\"audio\\\":\\\"\\\",\\\"ending\\\":false,\\\"endingName\\\":\\\"\\\",\\\"choices\\\":[],\\\"targets\\\":[]}]}\"]"}}
-BACKUP_HEX 0000000   {   "   a   p   p   "   :   "   h   a   d   o   u   t   a   "|0000016   ,   "   f   o   r   m   a   t   "   :   1   ,   "   d   a   t|0000032   a   "   :   {   "   t   a   l   e   s   "   :   "   [   \   "|0000048   {   \   \   \   "   i   d   \   \   \   "   :   \   \   \   "|0000064   u   1   7   9   7   8   1   5   0   7   9   5   5   8   \   \|0000080   \   "   ,   \   \   \   "   t   i   t   l   e   \   \   \   "|
-SHOT f0-after-clear 114438
+FILES_AFTER_EXPORT total 8;-rw------- 1 u0_a166 u0_a166 452 2026-12-21 01:59 hadouta-backup.json;
+BACKUP_TEXT {"app":"hadouta","format":1,"data":{"tales":"[\"{\\\"id\\\":\\\"u1797818351847\\\",\\\"title\\\":\\\"MYSTORY77\\\",\\\"hook\\\":\\\"حكايتك انت\\\",\\\"style\\\":\\\"night\\\",\\\"start\\\":\\\"s1\\\",\\\"scenes\\\":[{\\\"id\\\":\\\"s1\\\",\\\"text\\\":\\\"SCENE_ONE_LINE\\\",\\\"character\\\":\\\"\\\",\\\"image\\\":\\\"\\\",\\\"audio\\\":\\\"\\\",\\\"ending\\\":false,\\\"endingName\\\":\\\"\\\",\\\"choices\\\":[],\\\"targets\\\":[]}]}\"]"}}
+BACKUP_HEX 0000000   {   "   a   p   p   "   :   "   h   a   d   o   u   t   a   "|0000016   ,   "   f   o   r   m   a   t   "   :   1   ,   "   d   a   t|0000032   a   "   :   {   "   t   a   l   e   s   "   :   "   [   \   "|0000048   {   \   \   \   "   i   d   \   \   \   "   :   \   \   \   "|0000064   u   1   7   9   7   8   1   8   3   5   1   8   4   7   \   \|0000080   \   "   ,   \   \   \   "   t   i   t   l   e   \   \   \   "|
+SHOT f0-after-clear 114367
 STEP import-about
-SHOT f1-about 168826
-  mCurrentFocus=Window{29deb30 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT f1-about 168728
+  mCurrentFocus=Window{6367614 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
 STEP import-tap
-SHOT f3-import-picker 168826
-  mCurrentFocus=Window{29deb30 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-DUMP /tmp/shots/import.xml 2464
-IMPORT_LABELS 
+SHOT f3-import-picker 72448
+  mCurrentFocus=Window{7c8e4f0 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
+MD5_ABOUT 0777e65140fcee4c232861212ae0632e
+MD5_AFTERIMPORTTAP 2da18ca11c926e5bebc3b1c2d154ec9b
+DUMP /tmp/shots/import.xml 22279
+IMPORT_LABELS 1:59 AM|452 B|Audio|Documents|Downloads|FILES IN DOWNLOADS|Images|Videos|hadouta-backup.json|
 IMPORT_NODES_BEGIN
 IMPORT_NODES_END
-NOMATCH n6-file
-NOMATCH n6-json
-SHOT f4-after-import 168826
-  mCurrentFocus=Window{29deb30 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+TAP n6-file 462 828 from 396,762,528,894
+SHOT f4-after-import 72448
+  mCurrentFocus=Window{7c8e4f0 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
+LOGCAT_APP 12-21 01:59:56.016  6517  6517 I TetheringManager: registerTetheringEventCallback:com.omegalampo.hadouta|12-21 01:59:56.018   501  2322 D ConnectivityService: requestNetwork for uid/pid:10167/6517 NetworkRequest [ TRACK_DEFAULT id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ]|12-21 01:59:56.018   501   668 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 01:59:56.018   501   668 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 01:59:56.018  1072  1072 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 01:59:56.038  6517  6572 W GooglePlayServicesUtil: Google Play services out of date for com.omegalampo.hadouta.  Requires 212800000 but found 201817023|12-21 01:59:56.059  6517  6574 W GooglePlayServicesUtil: Google Play services out of date for com.omegalampo.hadouta.  Requires 212800000 but found 201817023|12-21 01:59:56.090  6517  6517 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.omegalampo.hadouta/cache/WebView/Crashpad: No such file or directory (2)|12-21 01:59:56.105   501  2322 D ConnectivityService: requestNetwork for uid/pid:10167/6517 NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ]|12-21 01:59:56.105   501   668 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 01:59:56.105   501   668 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 01:59:56.105  1072  1072 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 01:59:56.105   501   544 I ActivityManager: Start proc 6604:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.omegalampo.hadouta/org.chromium.content.app.SandboxedProcessService0:0}|12-21 01:59:56.230  6517  6584 I FA      :   adb shell setprop debug.firebase.analytics.app com.omegalampo.hadouta|12-21 02:00:06.065  6517  6665 D zzawd   : File /data/user/0/com.omegalampo.hadouta/cache/1727730429792.dex not found. No need for deletion|12-21 02:00:06.068   501  1923 D ConnectivityService: requestNetwork for uid/pid:10167/6517 NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ]|12-21 02:00:06.068   501   668 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 02:00:06.068   501   668 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 02:00:06.068  1072  1072 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 02:00:06.070   501  1923 D ConnectivityService: requestNetwork for uid/pid:10167/6517 NetworkRequest [ TRACK_DEFAULT id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ]|12-21 02:00:06.071   501   668 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 02:00:06.071   501   668 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 02:00:06.081  1072  1072 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] with score 0 and providerId 0|12-21 02:00:06.181   501   672 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.omegalampo.hadouta] ] (release request)|12-21 02:00:11.059  6343  6343 D Documents: shouldRestrictStorageAccessFramework = true, packageName = com.omegalampo.hadouta|
 FATAL 0
 DONE
