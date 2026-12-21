@@ -1,0 +1,69 @@
+name: recon shots amper fakka hadouta makhrag
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  shots4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > shots4.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/shots4; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          recon(){
+            TAG=$1; APK=$2; PKG=$3
+            say "########## $TAG ($PKG)"
+            adb install -r "$APK" 2>&1 | tail -2
+            adb shell pm clear "$PKG" >/dev/null 2>&1
+            adb shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tail -1 | tee "$OUT/$TAG-activity.txt"
+            adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tail -1)" 2>&1 | tail -3
+            sleep 12; shot "$TAG-1"
+            adb shell input swipe 540 1400 540 600 400; sleep 3; shot "$TAG-2"
+            adb shell input swipe 540 1400 540 600 400; sleep 3; shot "$TAG-3"
+            adb shell dumpsys window 2>/dev/null | grep mCurrentFocus | head -1
+          }
+          recon amper   test-apks/amper-1.0.0-8c880a7f.apk com.omegalampo.amper
+          recon fakka   test-apks/fakka-1.1.27-final.apk  com.omegalampo.fakka
+          recon hadouta test-apks/hadouta-1313.apk        com.omegalampo.hadouta
+          recon makhrag test-apks/makhrag-1.0.27-temp.apk com.omegalampo.makhrag
+          say "=== md5 ==="; md5sum "$OUT"/*.png
+
+          SH
+          chmod +x shots4.sh && bash -n shots4.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash shots4.sh
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots4
+          path: /tmp/shots4
+          if-no-files-found: warn
+          retention-days: 7
