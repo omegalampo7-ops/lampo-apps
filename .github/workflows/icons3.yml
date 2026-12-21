@@ -1,4 +1,4 @@
-name: launcher icon screenshots
+name: egypt diag and qassem real numbers
 on:
   workflow_dispatch:
 permissions:
@@ -8,7 +8,7 @@ env:
 jobs:
   icons3:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 26
     steps:
       - uses: actions/checkout@v4
       - name: enable kvm
@@ -16,6 +16,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: fetch egypt apk
+        run: curl -sL --max-time 300 -o /tmp/eg.apk "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk" && ls -la /tmp/eg.apk
       - name: write the script
         run: |
           cat > icons3.sh <<'SH'
@@ -30,20 +32,38 @@ jobs:
           adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
           adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
           sleep 2
-          for pair in "huntbot:test-apks/huntbot.apk:com.omega.huntbot" "screencheck:test-apks/screencheck.apk:com.omega.screencheck" "sanaye3:test-apks/sanaye3.apk:com.omegalampo.sanaye3" "melodia:test-apks/melodia.apk:com.melodia.app"; do
-            N=${pair%%:*}; R=${pair#*:}; APK=${R%%:*}; PKG=${R#*:}
-            say "=== $N ($PKG) ==="
-            adb install -r "$APK" >/dev/null 2>&1 || say INSTALL_FAILED
-            say "--- dumpsys icon line ---"
-            adb shell dumpsys package "$PKG" 2>/dev/null | grep -iE "icon|roundIcon|logo" | head -5 | tee "$OUT/${N}-icon.txt"
-            adb shell input keyevent 3 >/dev/null 2>&1; sleep 3
-            shot "${N}-home"
-            adb shell input swipe 540 1750 540 600 250; sleep 3; shot "${N}-drawer1"
-            adb shell input swipe 540 1750 540 600 250; sleep 3; shot "${N}-drawer2"
-            adb shell input swipe 540 1750 540 600 250; sleep 3; shot "${N}-drawer3"
-          done
-          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
-          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "########## EGYPT GUIDE diagnostics"
+          adb logcat -c
+          adb install -r /tmp/eg.apk 2>&1 | tail -3 | tee "$OUT/eg-install.txt"
+          adb shell pm list packages | grep -i egypt | tee "$OUT/eg-pkgs.txt"
+          adb shell am start -W -n com.egyptguide.app/com.egyptguide.MainActivity 2>&1 | tee "$OUT/eg-start.txt"
+          sleep 12; shot eg-start
+          adb shell dumpsys window 2>/dev/null | grep mCurrentFocus | head -2 | tee "$OUT/eg-focus.txt"
+          adb logcat -d -v time > "$OUT/eg-logcat.txt" 2>&1 || true
+          grep -aE "AndroidRuntime|FATAL|egyptguide|Exception" "$OUT/eg-logcat.txt" | head -60 | tee "$OUT/eg-errors.txt"
+          adb logcat -b crash -d > "$OUT/eg-crash.txt" 2>&1 || true
+          say "=== eg crash ==="; cat "$OUT/eg-crash.txt"
+          say "########## QASSEM with real numbers"
+          adb install -r test-apks/qassem104.apk >/dev/null 2>&1 || say QS_INSTALL_FAIL
+          adb shell pm clear com.qassem.fatoura >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.qassem.fatoura/com.qassem.fatoura.MainActivity 2>&1 | tail -2
+          sleep 14; shot qs-a-initial
+          adb shell input swipe 540 700 540 1500 500; sleep 3; shot qs-b-top
+          adb shell input swipe 540 700 540 1500 500; sleep 3; shot qs-c-top2
+          say "=== amount 500 ==="
+          adb shell input tap 540 760; sleep 2
+          adb shell input text "500"; sleep 3
+          adb shell input keyevent 4; sleep 2; shot qs-d-amount
+          say "=== 3 people + 12% ==="
+          adb shell input tap 631 507; sleep 2; shot qs-e-plus
+          adb shell input tap 383 750; sleep 3; shot qs-f-pct
+          adb shell input swipe 540 1400 540 600 500; sleep 3; shot qs-g-scroll
+          adb shell input swipe 540 1400 540 600 500; sleep 3; shot qs-h-scroll2
+          adb shell input swipe 540 1400 540 900 500; sleep 3; shot qs-i-final
+          adb logcat -b crash -d > "$OUT/qs-crash.txt" 2>&1 || true
+          say "=== qs crash ==="; cat "$OUT/qs-crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/*.png
+
           SH
           chmod +x icons3.sh && bash -n icons3.sh && echo SCRIPT_SYNTAX_OK
       - name: emulator
@@ -55,11 +75,11 @@ jobs:
           profile: Nexus 5
           disable-animations: true
           script: bash icons3.sh
-      - name: upload shots
+      - name: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: icons3
-          path: /tmp/icons3/
+          path: /tmp/icons3
           if-no-files-found: warn
           retention-days: 7
