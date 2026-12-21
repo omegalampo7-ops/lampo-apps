@@ -64,7 +64,9 @@ say "MD5_ABOUT $(md5sum "$OUT/f1-about.png" | cut -d" " -f1)"; say "MD5_AFTERIMP
 dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
-tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json || { say "COORD_TAP4 540 620"; adb shell input tap 540 620; }
+tapel "$OUT/import.xml" 'text="hadouta-backup' n6-title || tapel "$OUT/import.xml" 'android:id/title' n6-title2 || { say "COORD_TAP4 350 1271"; adb shell input tap 350 1271; }
+sleep 2; focus
+say "FOCUS_AFTER_PICK $(adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r')"
 say "STEP back-from-picker"; adb shell input keyevent 4; sleep 4; shot g1-home-after-import; focus
 dumpui "$OUT/app6.xml"
 say "APP6_LABELS $(labels "$OUT/app6.xml")"
