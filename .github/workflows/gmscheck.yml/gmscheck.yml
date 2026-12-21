@@ -1,0 +1,81 @@
+name: GMS check
+
+# Installs the published APKs on an image WITH Google Play services, with the network switched off
+# first so a real AdMob id can never receive a request from an emulator (invalid traffic).
+# For each app it records whether the app was the resumed activity and keeps the logcat, so a
+# startup crash is visible instead of guessed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run emulator with Play services
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            set -x
+            OUT=gms/$GITHUB_RUN_ID
+            mkdir -p $OUT
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell settings put global airplane_mode_on 1
+            adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true
+            adb shell settings put global sysui_demo_allowed 1
+            adb shell am broadcast -a com.android.systemui.demo -e command enter
+            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+            adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+            adb shell pm list packages | grep com.google.android.gms | tee $OUT/gms_present.txt
+            for spec in "fakka-1.1.16.apk com.omegalampo.fakka" "hadouta-1.2.7.apk com.omegalampo.hadouta" "makhrag-1.0.20.apk com.omegalampo.makhrag"; do
+              set -- $spec
+              APK=$1
+              PKG=$2
+              adb install -r apps/$APK
+              adb logcat -c
+              adb shell am start -W -n $PKG/.MainActivity || true
+              sleep 20
+              adb exec-out screencap -p > $OUT/$PKG.png
+              adb logcat -d > $OUT/$PKG.logcat
+              grep -m5 -E 'FATAL EXCEPTION|GooglePlayServicesMissingManifestValueException|Unable to start activity' $OUT/$PKG.logcat > $OUT/$PKG.fatal || true
+              if adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "$PKG/"; then
+                echo "RESUMED $PKG" | tee -a $OUT/summary.txt
+              else
+                echo "NOT_RESUMED $PKG" | tee -a $OUT/summary.txt
+              fi
+              adb shell am force-stop $PKG
+            done
+            cat $OUT/summary.txt
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gms
+          path: gms/${{ github.run_id }}
+          if-no-files-found: warn
+      - name: Commit the results
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          git add gms
+          git commit -m "GMS check, run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git pull --rebase --autostash || true
+          git push || echo "push failed"
