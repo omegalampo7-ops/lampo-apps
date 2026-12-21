@@ -32,8 +32,7 @@ jobs:
           disable-animations: true
           script: |
             set -x
-            OUT=shots/$GITHUB_RUN_ID
-            mkdir -p $OUT
+            mkdir -p shots/$GITHUB_RUN_ID
             adb root
             sleep 3
             adb shell "echo '127.0.0.1 googleads.g.doubleclick.net' >> /etc/hosts"
@@ -52,8 +51,8 @@ jobs:
             adb shell am start -W -n com.omegalampo.fakka/.MainActivity
             sleep 15
             adb shell dumpsys activity activities | grep -m1 mResumedActivity
-            adb exec-out screencap -p > $OUT/fakka-1.png
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.fakka/" && echo ok > $OUT/fakka.ok || echo bad > $OUT/fakka.bad
+            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/fakka-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.fakka/" && echo ok > shots/$GITHUB_RUN_ID/fakka.ok || echo bad > shots/$GITHUB_RUN_ID/fakka.bad
             adb shell pidof com.omegalampo.fakka || echo "fakka not running"
             adb logcat -d | grep -iE "fatal|androidruntime.*fakka" | tail -20
             adb shell am force-stop com.omegalampo.fakka
@@ -61,8 +60,8 @@ jobs:
             adb shell am start -W -n com.omegalampo.hadouta/.MainActivity
             sleep 15
             adb shell dumpsys activity activities | grep -m1 mResumedActivity
-            adb exec-out screencap -p > $OUT/hadouta-1.png
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.hadouta/" && echo ok > $OUT/hadouta.ok || echo bad > $OUT/hadouta.bad
+            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/hadouta-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.hadouta/" && echo ok > shots/$GITHUB_RUN_ID/hadouta.ok || echo bad > shots/$GITHUB_RUN_ID/hadouta.bad
             adb shell pidof com.omegalampo.hadouta || echo "hadouta not running"
             adb logcat -d | grep -iE "fatal|androidruntime.*hadouta" | tail -20
             adb shell am force-stop com.omegalampo.hadouta
@@ -70,22 +69,22 @@ jobs:
             adb shell am start -W -n com.omegalampo.makhrag/.MainActivity
             sleep 15
             adb shell dumpsys activity activities | grep -m1 mResumedActivity
-            adb exec-out screencap -p > $OUT/makhrag-1.png
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.makhrag/" && echo ok > $OUT/makhrag.ok || echo bad > $OUT/makhrag.bad
+            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/makhrag-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.makhrag/" && echo ok > shots/$GITHUB_RUN_ID/makhrag.ok || echo bad > shots/$GITHUB_RUN_ID/makhrag.bad
             adb shell input tap 540 820
             sleep 4
-            adb exec-out screencap -p > $OUT/makhrag-2.png
+            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/makhrag-2.png
             adb shell am force-stop com.omegalampo.makhrag
             adb install -r apps/lampo-note-1.0.30.apk
             adb shell am start -W -n com.lampo.note/.MainActivity
             sleep 15
             adb shell dumpsys activity activities | grep -m1 mResumedActivity
-            adb exec-out screencap -p > $OUT/lampo-note-1.png
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.lampo.note/" && echo ok > $OUT/lampo-note.ok || echo bad > $OUT/lampo-note.bad
+            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/lampo-note-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.lampo.note/" && echo ok > shots/$GITHUB_RUN_ID/lampo-note.ok || echo bad > shots/$GITHUB_RUN_ID/lampo-note.bad
             adb shell am force-stop com.lampo.note
-            ls -l $OUT
-            cat $OUT/*.ok $OUT/*.bad
-            test -z "$(ls $OUT/*.bad 2>/dev/null)" || exit 1
+            ls -l shots/$GITHUB_RUN_ID
+            cat shots/$GITHUB_RUN_ID/*.ok shots/$GITHUB_RUN_ID/*.bad
+            test -z "$(ls shots/$GITHUB_RUN_ID/*.bad 2>/dev/null)" || exit 1
       - name: Keep the shots as an artifact
         if: always()
         uses: actions/upload-artifact@v4
