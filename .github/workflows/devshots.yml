@@ -41,12 +41,18 @@ jobs:
           set -uo pipefail
           OUT=/tmp/ds; mkdir -p "$OUT"
           say(){ echo "$*"; }
-          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          # shot <file> <requested screen>  -> the log always names the screen that was asked for
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 screen=$2 ($(wc -c < "$OUT/$1.png") bytes)"; }
           focus(){ adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | tr -d '\r' | head -1; }
           open_screen(){ # pkg screen
             adb shell am force-stop "$1" >/dev/null 2>&1
             adb shell am start -n "$1/.MainActivity" --es screen "$2" >/dev/null 2>&1
-            say "START $1 $2"
+            say "START $1 screen=$2"
+          }
+          open_home(){ # pkg  -> launcher screen, no --es screen
+            adb shell am force-stop "$1" >/dev/null 2>&1
+            adb shell am start -n "$1/.MainActivity" >/dev/null 2>&1
+            say "START $1 screen=default(launcher)"
           }
 
           FAKKA=com.omegalampo.fakka
@@ -63,25 +69,30 @@ jobs:
             say "$p $(adb shell dumpsys package $p 2>/dev/null | grep -m1 versionName | tr -d '\r')"
           done
 
+          # default (launcher) screen first: the most important one
+          open_home $FAKKA;   sleep 6; focus; shot "fakka-home"   "default(launcher)"
+          open_home $HADOUTA; sleep 6; focus; shot "hadouta-home" "default(launcher)"
+          open_home $MAKHRAG; sleep 6; focus; shot "makhrag-home" "default(launcher)"
+
           for s in about keypad; do
             open_screen $FAKKA $s
             sleep 6
             focus
-            shot "fakka-$s"
+            shot "fakka-$s" "$s"
           done
 
           for s in about reader; do
             open_screen $HADOUTA $s
             sleep 6
             focus
-            shot "hadouta-$s"
+            shot "hadouta-$s" "$s"
           done
 
           for s in about keypad; do
             open_screen $MAKHRAG $s
             sleep 6
             focus
-            shot "makhrag-$s"
+            shot "makhrag-$s" "$s"
           done
 
           # ring: the app schedules a fake call 5s in, so the notification shows at ~7s
@@ -89,10 +100,36 @@ jobs:
           open_screen $MAKHRAG ring
           sleep 7
           focus
-          shot "makhrag-ring-notif"
+          shot "makhrag-ring-notif" "ring"
           sleep 5
           focus
-          shot "makhrag-ring-call"
+          shot "makhrag-ring-call" "ring"
+
+          # restart test: a ring scheduled before the reboot must still be there after it
+          say "--- restart test: schedule ring, reboot, reopen ---"
+          open_screen $MAKHRAG ring
+          sleep 10
+          say "ALARM BEFORE REBOOT (grep makhrag):"
+          adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(no makhrag lines before reboot)"
+          say "ALARM BEFORE REBOOT (total dumpsys lines): $(adb shell dumpsys alarm 2>/dev/null | grep -c .)"
+          say "REBOOT now"
+          adb reboot
+          adb wait-for-device
+          bc=""
+          for i in $(seq 1 90); do
+            bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$bc" = "1" ] && { say "BOOT_COMPLETED=1 after $((i*2))s"; break; }
+            sleep 2
+          done
+          [ "$bc" = "1" ] || say "BOOT_COMPLETED_TIMEOUT last=$bc"
+          sleep 3
+          say "ALARM AFTER BOOT (grep makhrag):"
+          adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(no makhrag lines after boot)"
+          say "ALARM AFTER BOOT (total dumpsys lines): $(adb shell dumpsys alarm 2>/dev/null | grep -c .)"
+          open_home $MAKHRAG
+          sleep 8
+          focus
+          shot "makhrag-after-reboot" "default(launcher) after reboot"
 
           ls -l "$OUT"
           say DONE
