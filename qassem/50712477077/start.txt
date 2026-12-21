@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.qassem.fatoura/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.qassem.fatoura/.MainActivity
+TotalTime: 972
+WaitTime: 999
+Complete
