@@ -12,6 +12,8 @@ public class App {
         void haptic();
         /** Ask the user for a line of text; cb runs with the result (null = cancelled). */
         void askText(String title, String initial, TextCb cb);
+        /** Same, but an empty answer is refused: the dialog stays open and shows `hint` in red. */
+        void askTextRequired(String title, String initial, String hint, TextCb cb);
         /** Let the user pick a picture from the phone for this scene. */
         void pickImage(String sceneId);
         /** Let the user pick a sound clip from the phone for this scene. */
@@ -223,9 +225,9 @@ public class App {
     // ------------------------------------------------------------------ editor
     private void newTale() {
         if (host == null) return;
-        host.askText("اسم الحكاية", "", name -> {
+        host.askTextRequired("اسم الحكاية", "", "اكتب اسم للحكاية", name -> {
             if (name == null || name.trim().isEmpty()) return;
-            host.askText("أول مشهد", "", text -> {
+            host.askTextRequired("أول مشهد", "", "اكتب نص أول مشهد", text -> {
                 if (text == null || text.trim().isEmpty()) return;
                 Tale t = new Tale();
                 t.id = "u" + System.currentTimeMillis();
@@ -269,7 +271,7 @@ public class App {
 
     private void addScene() {
         if (editing == null || host == null) return;
-        host.askText("المشهد الجديد", "", text -> {
+        host.askTextRequired("المشهد الجديد", "", "اكتب نص المشهد", text -> {
             if (text == null || text.trim().isEmpty()) return;
             Tale.Scene s = new Tale.Scene();
             s.id = editing.newSceneId();
@@ -318,7 +320,7 @@ public class App {
         Tale.Scene s = editCurrent();
         if (s == null || host == null) return;
         if (s.choices.size() >= 4) return;
-        host.askText("نص الاختيار", "", text -> {
+        host.askTextRequired("نص الاختيار", "", "اكتب نص الاختيار", text -> {
             if (text == null || text.trim().isEmpty()) return;
             pendingChoiceLabel = text.trim();
             screen = PICK;
@@ -357,7 +359,7 @@ public class App {
     private void setTargetNew() {
         Tale.Scene s = editCurrent();
         if (s == null || host == null || pendingChoiceLabel == null) return;
-        host.askText("المشهد الجديد", "", text -> {
+        host.askTextRequired("المشهد الجديد", "", "اكتب نص المشهد", text -> {
             if (text == null || text.trim().isEmpty()) return;
             Tale.Scene n = new Tale.Scene();
             n.id = editing.newSceneId();
@@ -375,9 +377,9 @@ public class App {
     private void setTargetNewEnding() {
         Tale.Scene s = editCurrent();
         if (s == null || host == null || pendingChoiceLabel == null) return;
-        host.askText("اسم النهاية", "", name -> {
+        host.askTextRequired("اسم النهاية", "", "اكتب اسم النهاية", name -> {
             if (name == null || name.trim().isEmpty()) return;
-            host.askText("نص النهاية", "", text -> {
+            host.askTextRequired("نص النهاية", "", "اكتب نص النهاية", text -> {
                 if (text == null || text.trim().isEmpty()) return;
                 Tale.Scene n = new Tale.Scene();
                 n.id = editing.newSceneId();
@@ -402,7 +404,7 @@ public class App {
             s.ending = false;
             s.endingName = "";
         } else if (host != null) {
-            host.askText("اسم النهاية", s.endingName, name -> {
+            host.askTextRequired("اسم النهاية", s.endingName, "اكتب اسم النهاية", name -> {
                 if (name == null || name.trim().isEmpty()) return;
                 s.ending = true;
                 s.endingName = name.trim();

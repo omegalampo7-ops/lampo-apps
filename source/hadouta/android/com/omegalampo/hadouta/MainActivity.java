@@ -11,6 +11,7 @@ import android.util.Log;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.LinearLayout;
 
@@ -19,6 +20,7 @@ import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -121,6 +123,15 @@ public class MainActivity extends Activity implements App.Host {
     }
 
     @Override public void askText(String title, String initial, App.TextCb cb) {
+        askTextRequired(title, initial, null, cb);
+    }
+
+    /**
+     * The one text dialog. With a hint, an empty answer is refused instead of being swallowed:
+     * the dialog stays open and the hint shows in red under the field, so «تم» on an empty box
+     * never looks like the app ignored the tap.
+     */
+    @Override public void askTextRequired(String title, String initial, String hint, App.TextCb cb) {
         runOnUiThread(() -> {
             EditText e = new EditText(this);
             e.setText(initial == null ? "" : initial);
@@ -128,12 +139,41 @@ public class MainActivity extends Activity implements App.Host {
             e.setGravity(Gravity.RIGHT);
             e.setTextDirection(View.TEXT_DIRECTION_RTL);
             e.setMinLines(2);
-            new AlertDialog.Builder(this)
+
+            LinearLayout box = new LinearLayout(this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.addView(e, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            TextView err = new TextView(this);
+            err.setText(hint == null ? "" : hint);
+            err.setTextColor(0xFFD32F2F);
+            err.setTextSize(13f);
+            err.setGravity(Gravity.RIGHT);
+            err.setTextDirection(View.TEXT_DIRECTION_RTL);
+            err.setVisibility(View.GONE);
+            LinearLayout.LayoutParams errLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            int side = Math.round(16 * getResources().getDisplayMetrics().density);
+            errLp.setMargins(side, Math.round(4 * getResources().getDisplayMetrics().density), side, 0);
+            box.addView(err, errLp);
+
+            AlertDialog d = new AlertDialog.Builder(this)
                     .setTitle(title)
-                    .setView(e)
-                    .setPositiveButton("تم", (d, w) -> cb.on(e.getText().toString()))
-                    .setNegativeButton("إلغاء", (d, w) -> cb.on(null))
-                    .show();
+                    .setView(box)
+                    .setPositiveButton("تم", null)
+                    .setNegativeButton("إلغاء", (dl, w) -> cb.on(null))
+                    .create();
+            d.setOnShowListener(ignored -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String text = e.getText().toString();
+                if (hint != null && text.trim().isEmpty()) {
+                    err.setVisibility(View.VISIBLE);
+                    return;
+                }
+                d.dismiss();
+                cb.on(text);
+            }));
+            d.show();
         });
     }
 
