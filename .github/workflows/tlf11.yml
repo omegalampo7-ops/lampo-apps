@@ -1,0 +1,90 @@
+name: tlf 1.1 retest with the corrected start button
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  tlf11:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > tlf11.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/tlf11; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes) $(python3 -c "
+          from PIL import Image;print(Image.open('$OUT/$1.png').size)" 2>/dev/null)"; }
+          focus(){ adb shell dumpsys window 2>/dev/null | grep -o 'mCurrentFocus=Window{[^}]*}' | head -1; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/tlf10.apk 2>&1 | tail -2 | tee "$OUT/install.txt"
+          adb shell pm clear com.omegalampo.lastfrontier >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2
+          sleep 12; shot f1-title
+          say "=== Start playing at the button centre found in the 1.1 title shot (887,690) ==="
+          adb shell input tap 887 690; sleep 9; shot f2-game
+          sleep 3; shot f3-game2
+          say "=== move right ==="
+          adb shell input swipe 700 700 1500 700 3000; sleep 3; shot f4-moved
+          say "=== dig three times at 960,880 ==="
+          for i in 1 2 3; do adb shell input tap 960 880; sleep 2; shot f5-dig$i; done
+          say "=== open the bag ==="
+          adb shell input tap 1541 82; sleep 4; shot f8-bag-before
+          say "=== BACK with the bag open (should close the bag, not exit) ==="
+          adb shell input keyevent 4; sleep 3; shot f9-after-back
+          focus | tee "$OUT/focus1.txt"
+          say "=== BACK again with the bag closed (should ask the exit question) ==="
+          adb shell input keyevent 4; sleep 3; shot f10-after-back2
+          focus | tee "$OUT/focus2.txt"
+          sleep 2; shot f11-after-back3
+          focus | tee "$OUT/focus3.txt"
+          say "=== full restart: force-stop then relaunch ==="
+          adb shell am force-stop com.omegalampo.lastfrontier; sleep 5
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2
+          sleep 12; shot f12-relaunch-title
+          say "=== tap the same button spot on the relaunch title (Continue or Start playing) ==="
+          adb shell input tap 887 690; sleep 9; shot f13-relaunch-game
+          sleep 3; shot f14-relaunch-game2
+          say "=== bag after relaunch ==="
+          adb shell input tap 1541 82; sleep 4; shot f15-bag-after
+          adb logcat -d -v time > "$OUT/logcat-full.txt" 2>&1 || true
+          grep -aE "UHCON" "$OUT/logcat-full.txt" | head -10 | tee "$OUT/uhcon.txt"
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/*.png
+
+          SH
+          chmod +x tlf11.sh && bash -n tlf11.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash tlf11.sh
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlf11
+          path: /tmp/tlf11
+          if-no-files-found: warn
+          retention-days: 7
