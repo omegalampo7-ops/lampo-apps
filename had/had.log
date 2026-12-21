@@ -1,12 +1,61 @@
-SHOT n1-after-ok 102665
-SHOT n2-home 99723
-SHOT n3-picker 63512
-SHOT n4-after-save 63512
+APK_SHA 087f3976d86a3786
+SHOT n1-after-ok 103506
+SHOT n2-home 101048
+APP1_LABELS 
+DUMP /tmp/shots/app1.xml 2464
+APP1_LABELS 
+APP1_NODES_BEGIN
+APP1_NODES_END
+NOMATCH n2-about
+TAP_OK n2-about 540 2097
+DUMP /tmp/shots/app2.xml 2464
+APP2_LABELS 
+APP2_NODES_BEGIN
+APP2_NODES_END
+NOMATCH n2-export
+TAP_FAILED n2-export 754 1786
+  mCurrentFocus=Window{ace9971 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+DUMP /tmp/shots/picker.xml 2464
+PICKER_LABELS 
+PICKER_NODES_BEGIN
+PICKER_NODES_END
+NOMATCH n3-save
+NOMATCH n3-save2
+  mCurrentFocus=Window{ace9971 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT n4-after-save 169615
+  mCurrentFocus=Window{ace9971 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT n4b-after-enter 169615
+FALLBACK_TAP 924 2163
+  mCurrentFocus=Window{ace9971 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+  mCurrentFocus=Window{ace9971 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT n4c-after-fallback 169615
+SAVE_FAILED all
 FILES_AFTER_EXPORT total 0;
-SHOT n5-after-clear 99534
+FIND_AFTER_EXPORT 
+BACKUP_TEXT 
+BACKUP_HEX 0000000|
+SHOT n5-after-clear 100490
 FILES_AFTER_CLEAR total 0;
-SHOT n6-import-picker 168807
-SHOT n7-after-import 168807
-  mCurrentFocus=Window{e666d0 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+DUMP /tmp/shots/app3.xml 2464
+APP3_LABELS 
+NOMATCH n5-about
+TAP_OK n5-about 540 2097
+DUMP /tmp/shots/app4.xml 2464
+APP4_LABELS 
+APP4_NODES_BEGIN
+APP4_NODES_END
+NOMATCH n5-import
+TAP_FAILED n5-import 754 1920
+  mCurrentFocus=Window{bfd4a88 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT n6-import-picker 169615
+DUMP /tmp/shots/import.xml 2464
+IMPORT_LABELS 
+IMPORT_NODES_BEGIN
+IMPORT_NODES_END
+NOMATCH n6-file
+NOMATCH n6-json
+SHOT n7-after-import 170220
+  mCurrentFocus=Window{bfd4a88 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+LOGCAT_IO 12-21 00:35:41.544  1174  1174 W IntentOperation: Failed to get Chimera config:com.google.android.chimera.config.InvalidConfigException: java.io.FileNotFoundException: /data/user_de/0/com.google.android.gms/app_chimera/current_config.fb: open failed: ENOENT (No such file or directory)|12-21 00:35:42.561  1302  1576 W DataFileManager: java.io.FileNotFoundException: /data/user/0/com.google.android.inputmethod.latin/files/data_file_manager.pb: open failed: ENOENT (No such file or directory)|12-21 00:35:44.251   495   495 W AppWidgetServiceImpl: Failed to read state: java.io.FileNotFoundException: /data/system/users/0/appwidgets.xml: open failed: ENOENT (No such file or directory)|12-21 00:35:51.513  1174  2683 W Auth    : java.io.IOException: Couldn't create ClientAuthInfo|12-21 00:35:52.579  2777  2803 E BugleRcsEngine: [47] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)|12-21 00:35:52.886  1174  1196 W Auth    : java.io.IOException: Couldn't create ClientAuthInfo|12-21 00:35:53.346  2777  3147 E BugleRcsEngine: [92] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)|12-21 00:35:55.304  2777  2864 W Bugle   : java.io.IOException: AUTHENTICATION_FAILED|12-21 00:35:55.305  2777  2840 W Bugle   : java.io.IOException: AUTHENTICATION_FAILED|12-21 00:35:55.703  1810  2619 W MDM     : Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.|12-21 00:35:55.739  1810  3438 E constellation: java.io.IOException: AUTHENTICATION_FAILED|12-21 00:36:05.903  2777  3120 E BugleRcsEngine: [86] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)|12-21 00:36:06.391  1810  3437 W MDM     : Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.|12-21 00:36:10.028  1810  3438 W MDM     : Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.|12-21 00:36:11.420  1467  3798 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android|12-21 00:36:11.434  1467  3798 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media|12-21 00:36:12.358   714  5330 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.google.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)|12-21 00:36:12.985  2777  2813 E BugleRcsEngine: [48] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)|12-21 00:36:13.385  1174  1536 W Auth    : java.io.IOException: Couldn't create ClientAuthInfo|12-21 00:36:13.492  1174  1196 W Auth    : java.io.IOException: Couldn't create ClientAuthInfo|
 FATAL 0
 DONE
