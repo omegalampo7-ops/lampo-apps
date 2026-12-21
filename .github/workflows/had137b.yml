@@ -1,0 +1,84 @@
+name: hadouta 137 walk
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TZ: Africa/Cairo
+jobs:
+  had137b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > had137b.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/had137b; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/hadouta-1.3.7-temp.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb logcat -v time > "$OUT/logcat.txt" &
+          LP=$!
+          adb shell am start -W -n com.omegalampo.hadouta/.MainActivity 2>&1 | tee "$OUT/coldstart.txt"
+          sleep 25
+          shot h0-home-p1
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml > "$OUT/ui-home.xml" 2>/dev/null; say "ui=$(wc -c < "$OUT/ui-home.xml" 2>/dev/null)"
+          say "=== library pages ==="
+          adb shell input tap 475 1285; sleep 4; shot h1-p2
+          adb shell input tap 475 1285; sleep 4; shot h2-p3
+          adb shell input tap 475 1285; sleep 4; shot h3-p4
+          adb shell input tap 475 1285; sleep 4; shot h4-p4-again
+          adb shell input tap 846 1285; sleep 4; shot h5-back-p3
+          adb shell input tap 846 1285; sleep 3; adb shell input tap 846 1285; sleep 4; shot h6-back-p1
+          say "=== story walk ==="
+          adb shell input tap 190 800; sleep 6; shot h7-story-start
+          for i in 1 2 3 4 5 6 7; do
+            adb shell input tap 540 1290; sleep 5; shot "h8-step$i"
+          done
+          kill $LP 2>/dev/null || true
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x had137b.sh && bash -n had137b.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash had137b.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/had137b/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "hadouta 137 walk $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/had137b 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
