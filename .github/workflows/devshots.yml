@@ -73,6 +73,45 @@ jobs:
             say "VERSION $p $VN versionCode=$VC"
           done
 
+          # --- saved-trip state for fakka: seed the prefs, then shoot the card at two widths ---
+          seed_fakka(){ # returns non-zero when the build is not debuggable, so nothing is faked
+            PKG=com.omegalampo.fakka
+            adb shell am force-stop $PKG >/dev/null 2>&1
+            if ! adb shell "run-as $PKG sh -c 'echo RUNAS_OK'" 2>/dev/null | grep -q RUNAS_OK; then
+              say "SEED_FAILED $PKG run-as refused: the installed build is not debuggable - saved-trip screenshots skipped"
+              return 1
+            fi
+            TS=$(($(date +%s)*1000 - 3600000))
+            say "SEED_TS $TS (one hour ago, so the trip counts as today)"
+            printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" "<map>" "    <string name=\"trips\">$TS:1000:3:3000</string>" "    <string name=\"defaultFare\">1000</string>" "    <string name=\"starts\">5</string>" "</map>" > /tmp/fakka.xml
+            adb push /tmp/fakka.xml /data/local/tmp/fakka.xml >/dev/null 2>&1
+            adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs; cat /data/local/tmp/fakka.xml > shared_prefs/fakka.xml'" 2>/dev/null
+            adb shell "run-as $PKG rm -f shared_prefs/fakka.xml.bak" 2>/dev/null
+            SZ=$(adb shell "run-as $PKG sh -c 'wc -c < shared_prefs/fakka.xml'" 2>/dev/null | tr -d '\r ')
+            if [ "${SZ:-0}" -le 0 ] || ! adb shell "run-as $PKG cat shared_prefs/fakka.xml" 2>/dev/null | grep -q 'name="trips"'; then
+              say "SEED_FAILED prefs write produced no trips (bytes=${SZ:-0}) - saved-trip screenshots skipped"
+              return 1
+            fi
+            say "SEEDED fakka prefs bytes=$SZ"
+            adb shell "run-as $PKG cat shared_prefs/fakka.xml" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
+          }
+          width_shot(){ # <dp width> <shot name>
+            DPX=$1; NAMEX=$2
+            PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | sed 's/x.*//')
+            DENS=$(awk -v p="$PX" -v d="$DPX" 'BEGIN{printf "%d", (p/d)*160}')
+            adb shell wm density "$DENS" >/dev/null 2>&1
+            sleep 3
+            open_home $FAKKA; sleep 7; focus
+            say "WIDTH ${DPX}dp density=$DENS size=$(adb shell wm size | tr -d '\r' | sed 's/.*: //') densitynow=$(adb shell wm density | tr -d '\r' | sed 's/.*: //')"
+            shot "$NAMEX" "default(launcher) @${DPX}dp"
+            adb shell wm density reset >/dev/null 2>&1
+            sleep 2
+          }
+          if seed_fakka; then
+            width_shot 480 fakka-trip-480
+            width_shot 520 fakka-trip-520
+          fi
+
           # default (launcher) screen first: the most important one
           open_home $FAKKA;   sleep 6; focus; shot "fakka-home"   "default(launcher)"
           open_home $HADOUTA; sleep 6; focus; shot "hadouta-home" "default(launcher)"
