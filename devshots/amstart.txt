@@ -2,6 +2,6 @@ Starting: Intent { cmp=com.omegasong.lampbook/.Main }
 Status: ok
 LaunchState: COLD
 Activity: com.omegasong.lampbook/.Main
-TotalTime: 1061
-WaitTime: 1067
+TotalTime: 932
+WaitTime: 941
 Complete
