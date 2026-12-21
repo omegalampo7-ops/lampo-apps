@@ -1,0 +1,89 @@
+name: hadouta 137 look
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  had137:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: signature
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs test-apks/hadouta-1.3.7-temp.apk 2>&1 | grep -v WARNING | tee /tmp/sig137.txt
+          sha256sum test-apks/hadouta-1.3.7-temp.apk | tee -a /tmp/sig137.txt
+      - name: write the script
+        run: |
+          cat > had137.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/had137; mkdir -p "$OUT"
+          cp /tmp/sig137.txt "$OUT"/ 2>/dev/null || true
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 $(date +%H:%M:%S.%N) ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb shell wm size 1080x2340; adb shell wm density 440
+          adb install -r test-apks/hadouta-1.3.7-temp.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell dumpsys package com.omegalampo.hadouta | grep -E "versionName|versionCode|targetSdk|DEBUGGABLE|flags" | tee "$OUT/pkg.txt"
+          HA=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.omegalampo.hadouta | tail -1 | tr -d '\r'); say "HADOUTA $HA"
+          say "=== cold start ==="
+          adb shell am force-stop com.omegalampo.hadouta; sleep 2
+          adb logcat -c
+          adb shell am start -W -n "$HA" 2>&1 | tee "$OUT/coldstart.txt"
+          sleep 12
+          shot c0-home
+          say "=== open the story (اقرا) ==="
+          adb shell input tap 190 542; sleep 5; shot c1-reader
+          adb shell input swipe 540 1600 540 900 300; sleep 2; shot c2-reader-scrolled
+          say "=== tap low centre three times ==="
+          adb shell input tap 540 1900; sleep 4; shot c3
+          adb shell input tap 540 1900; sleep 4; shot c4
+          adb shell input tap 540 1900; sleep 4; shot c5
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x had137.sh
+          bash -n had137.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash had137.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/had137/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "hadouta 137 look $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when nothing captured
+        if: always()
+        run: test -n "$(ls -A /tmp/had137 2>/dev/null)" || { echo NO_OUTPUT; exit 1; }
