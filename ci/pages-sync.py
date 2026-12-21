@@ -22,6 +22,7 @@ import os
 import re
 import struct
 import sys
+import urllib.request
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -184,6 +185,23 @@ def build_table(facts, today):
 
 def apk_links(html):
     return sorted(set(re.findall(r"apps/([A-Za-z0-9._-]+\.apk)", html)))
+
+
+def link_facts(url):
+    """What the public link actually answers: status, final URL, byte length."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "pages-sync/1"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            length = r.headers.get("Content-Length")
+            return r.status, r.geturl(), int(length) if length else None
+    except urllib.error.HTTPError as e:
+        return e.code, url, None
+    except Exception as e:  # noqa: BLE001 - any network failure is a failed check
+        return 0, str(e), None
+
+
+def download_links(html):
+    return re.findall(r'<a class="dl"[^>]*href="([^"]+)"', html)
 
 
 def missing_files(html):
@@ -366,6 +384,28 @@ def main():
         missing = missing_files(open(page, encoding="utf-8").read())
         if missing:
             errors.append((page_name, missing))
+
+    # the file being in the repo is not proof that the link works: ask the link
+    if "--no-net" not in sys.argv:
+        for page_name in sorted(os.listdir(PAGES_DIR)):
+            if not page_name.endswith(".html"):
+                continue
+            html = open(os.path.join(PAGES_DIR, page_name), encoding="utf-8").read()
+            for url in download_links(html):
+                name = url.rsplit("/", 1)[-1]
+                if not name.endswith(".apk"):
+                    continue
+                local = os.path.join(APPS_DIR, name)
+                status, final, length = link_facts(url)
+                if not os.path.exists(local):
+                    continue
+                if status != 200:
+                    errors.append((page_name, ["%s answers %s" % (url, status or final)]))
+                elif length is not None and length != os.path.getsize(local):
+                    errors.append((page_name, ["%s serves %s bytes, apps/%s is %s bytes" % (
+                        url, length, name, os.path.getsize(local))]))
+                else:
+                    print("LINK %-14s %-28s -> 200 %s bytes" % (page_name[:-5], name, length))
 
     if errors:
         for page_name, missing in errors:
