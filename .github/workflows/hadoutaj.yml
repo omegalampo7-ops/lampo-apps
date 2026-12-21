@@ -1,0 +1,91 @@
+name: hadouta 134 red hint
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  hadoutaj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > hadoutaj.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/hadoutaj; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb install -r test-apks/hadouta-1.3.4-temp.apk || say INSTALL_FAILED
+          adb shell dumpsys package com.omegalampo.hadouta | grep -m2 -E 'versionName|versionCode'
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
+          sleep 14
+          say "=== about first: version must read 1.3.4 ==="
+          tapxy 537 1496 about 3
+          shot v1-about
+          say "=== back to home from about ==="
+          tapxy 896 208 about-back 3
+          shot v2-home
+          say "=== new tale, leave the name empty, press تم ==="
+          tapxy 537 1312 new-tale 3
+          shot v3-dialog-empty
+          tapxy 872 1087 ok-empty 3
+          shot v4-red-name
+          say "=== type a name, the dialog must move on to أول مشهد ==="
+          adb shell input text "T1"; sleep 2
+          tapxy 872 1087 ok-typed 3
+          shot v5-first-scene-dialog
+          say "=== press تم on the empty first-scene box ==="
+          tapxy 872 1087 ok-empty-scene 3
+          shot v6-red-first-scene
+          say "=== type the scene text and save ==="
+          adb shell input text "S1"; sleep 2
+          tapxy 872 1087 ok-scene 4
+          shot v7-editor
+          SH
+          chmod +x hadoutaj.sh
+          bash -n hadoutaj.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash hadoutaj.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/hadoutaj/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "hadouta 1.3.4 red hint $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/hadoutaj 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
