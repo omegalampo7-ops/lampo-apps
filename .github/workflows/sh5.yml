@@ -1,0 +1,81 @@
+name: store shots round 5
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  sh5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > sh5.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/sh5; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          say "########## DISCOVER"
+          adb install -r test-apks/discover.apk >/dev/null 2>&1 || say DIS_INSTALL_FAIL
+          adb shell pm clear com.lampo.discoverdisease >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.lampo.discoverdisease/com.lampo.discoverdisease.MainActivity 2>&1 | tail -2
+          sleep 15
+          adb shell input tap 860 1613; sleep 5
+          adb shell input tap 400 1314; sleep 2
+          adb shell input tap 612 1314; sleep 3
+          adb shell input swipe 540 1500 540 1100 500; sleep 3; shot b1-after-swipe
+          adb shell input tap 540 1500; sleep 6; shot b2-result
+          adb shell input tap 540 1600; sleep 6; shot b3-result2
+          adb shell input swipe 540 1500 540 900 500; sleep 3; shot b4-result3
+          say "########## MELODIA"
+          adb install -r test-apks/melodia.apk >/dev/null 2>&1 || say MEL_INSTALL_FAIL
+          adb shell pm clear com.melodia.app >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.melodia.app/com.melodia.MainActivity 2>&1 | tail -2
+          sleep 8
+          adb shell input tap 540 545; sleep 2
+          adb shell input text "Amr%sDiab"; sleep 3
+          adb shell input tap 540 745; sleep 15
+          adb shell input keyevent 4; sleep 3; shot c1-results
+          adb shell input tap 1000 1150; sleep 7; shot c2-tap1
+          adb shell input keyevent 4; sleep 3
+          adb shell input tap 1000 1310; sleep 7; shot c3-tap2
+          adb shell input keyevent 4; sleep 3
+          adb shell input swipe 540 1400 540 1000 500; sleep 3; shot c4-scroll
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/b*.png "$OUT"/c*.png
+
+          SH
+          chmod +x sh5.sh && bash -n sh5.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash sh5.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh5
+          path: /tmp/sh5
+          if-no-files-found: warn
+          retention-days: 7
