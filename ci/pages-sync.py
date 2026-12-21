@@ -187,6 +187,7 @@ def apk_links(html):
 
 
 def missing_files(html):
+    html = re.sub(r"<!--.*?-->", "", html, flags=re.S)
     return [name for name in apk_links(html) if not os.path.exists(os.path.join(APPS_DIR, name))]
 
 
@@ -211,16 +212,19 @@ def sync_app_page(page_path, facts, today):
     slug = facts["slug"]
 
     out = restore_page(out)
+    # a hand-written "update in progress" paragraph goes away once the APK is back
+    out = re.sub(r"<p[^>]*>(?:(?!</p>).)*?" + re.escape(PENDING_TEXT) + r"(?:(?!</p>).)*?</p>",
+                 "", out, count=1, flags=re.S)
     out = re.sub(r"apps/%s-[0-9][0-9.]*\.apk" % re.escape(slug), "apps/" + facts["file"], out)
     out = re.sub(r"<code>%s-[0-9][0-9.]*\.apk</code>" % re.escape(slug),
                  "<code>" + facts["file"] + "</code>", out)
     out = re.sub(r"<table>.*?</table>", lambda m: with_notes(build_table(facts, today), notes),
                  out, count=1, flags=re.S)
 
-    out = re.sub(r"(<div class=\"meta\">الإصدار )[%s][%s.٫]*" % (AR_NUM, AR_NUM),
-                 lambda m: m.group(1) + ar(facts["versionName"]), out, count=1)
-    out = re.sub(r"(<div class=\"meta\">[^<]*?· )[%s][%s.٫]*( ميجا)" % (AR_NUM, AR_NUM),
-                 lambda m: m.group(1) + mb(facts["size"]) + m.group(2), out, count=1)
+    out = re.sub(r'(<div class="meta">)[^<]*(</div>)',
+                 lambda m: m.group(1) + "الإصدار %s · %s ميجا · أندرويد ٧ وأحدث · آخر تحديث %s" % (
+                     ar(facts["versionName"]), mb(facts["size"]), today) + m.group(2),
+                 out, count=1)
     out = re.sub(r"(تحميل [^<(]*?)[%s][%s.٫]*( \(APK · )[%s][%s.٫]*( ميجا\))" % (AR_NUM, AR_NUM, AR_NUM, AR_NUM),
                  lambda m: m.group(1) + ar(facts["versionName"]) + m.group(2) + mb(facts["size"]) + m.group(3),
                  out)
@@ -249,6 +253,11 @@ def mark_pending(page_path):
     page comes back by itself the day the APK does.
     """
     src = open(page_path, encoding="utf-8").read()
+    # already paused: the link sits in the comment and the notice is in place
+    if PENDING_PARA in src:
+        return src, src
+    if not apk_links(re.sub(r"<!--.*?-->", "", src, flags=re.S)) and PENDING_TEXT in src:
+        return src, src
     base = restore_page(src)
     link = re.search(r'<p><a class="dl".*?</a></p>', base, flags=re.S)
     meta = re.search(r'<div class="meta">[^<]*</div>', base)
