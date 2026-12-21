@@ -1,0 +1,72 @@
+name: store icons extract
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  icons1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > icons1.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/icons1; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          sleep 2
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 2>/dev/null | tail -1)
+          AAPT1=$(ls $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
+          say "AAPT2=$AAPT AAPT=$AAPT1"
+          for f in note1030 fakka-1.1.27-final hadouta-1313 makhrag-1.0.27-temp amper-1.0.0-release; do
+            say "########## $f"
+            adb install -r "test-apks/$f.apk" 2>&1 | tail -2 | tee "$OUT/$f-install.txt"
+            PKG=$( "$AAPT" dump badging "test-apks/$f.apk" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1 )
+            if [ -z "$PKG" ]; then PKG=$( "$AAPT1" dump badging "test-apks/$f.apk" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1 ); fi
+            say "PKG=$PKG"
+            { "$AAPT" dump badging "test-apks/$f.apk" 2>/dev/null || "$AAPT1" dump badging "test-apks/$f.apk" 2>/dev/null; } | grep -E "^(package:|application-label|application-icon|application:)" | tee "$OUT/$f-badging.txt"
+            if [ -n "$PKG" ]; then
+              P=$(adb shell pm path "$PKG" 2>/dev/null | sed -n "s/^package://p" | head -1 | tr -d "\r")
+              say "DEVICE PATH=$P"
+              if [ -n "$P" ]; then adb pull "$P" "$OUT/$PKG.apk" 2>&1 | tail -1; fi
+            fi
+          done
+          say "########## drawer screenshot"
+          adb shell input keyevent 3; sleep 3
+          adb shell input swipe 540 1500 540 400 400; sleep 3; shot drawer1
+          adb shell input swipe 540 1500 540 500 400; sleep 3; shot drawer2
+          ls -la "$OUT"
+
+          SH
+          chmod +x icons1.sh && bash -n icons1.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash icons1.sh
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icons1
+          path: /tmp/icons1
+          if-no-files-found: warn
+          retention-days: 7
