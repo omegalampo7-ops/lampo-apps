@@ -1,0 +1,69 @@
+name: fakka 1128 keypad with banner and ui dump
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  fak128f:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > fak128f.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fak128f; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui-$1.xml" >/dev/null 2>&1; say "DUMP $1"; grep -oE 'text="[^"]*"|bounds="[^"]*"' "$OUT/ui-$1.xml" 2>/dev/null | paste - - 2>/dev/null | grep -v 'text=""' | head -40; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/fakka-1128.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.fakka/.MainActivity 2>&1 | tee "$OUT/v-coldstart.txt"
+          sleep 22; shot v0-boot
+          adb shell input tap 82 200; sleep 4; shot v1-main
+          dump main
+          say "=== about (banner-corrected 319,1890) ==="
+          adb shell input tap 319 1890; sleep 6; shot v2-about
+          dump about
+          adb shell input tap 982 188; sleep 5; shot v3-back
+          dump back
+          say "=== keypad ==="
+          adb shell input tap 795 991; sleep 7; shot v4-keypad
+          dump keypad
+          adb logcat -b crash -d > "$OUT/v-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/v-crash.txt"
+          SH
+          chmod +x fak128f.sh && bash -n fak128f.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fak128f.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fak128f
+          path: /tmp/fak128f/
+          if-no-files-found: warn
+          retention-days: 7

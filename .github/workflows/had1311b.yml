@@ -1,0 +1,67 @@
+name: hadouta 1311 nav taps and banner wait
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  had1311b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > had1311b.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/had1311b; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/hadouta-1311.apk || say INSTALL_FAILED
+          adb shell wm size 1080x2010 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; sleep 3
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.hadouta/.MainActivity 2>&1 | tee "$OUT/n-coldstart.txt"
+          say "--- 30s untouched, watching for a banner ---"
+          sleep 15; shot n0-15s
+          sleep 15; shot n1-30s
+          say "=== nav taps at 731dp: next (475,1388) / prev (842,1388) ==="
+          adb shell input tap 475 1388; sleep 4; shot n2-page2
+          adb shell input tap 475 1388; sleep 4; shot n3-page3
+          adb shell input tap 475 1388; sleep 4; shot n4-page4
+          adb shell input tap 475 1388; sleep 4; shot n5-page4-again
+          adb shell input tap 842 1388; sleep 4; shot n6-prev
+          adb shell input tap 842 1388; sleep 4; shot n7-prev2
+          adb logcat -b crash -d > "$OUT/n-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/n-crash.txt"
+          SH
+          chmod +x had1311b.sh && bash -n had1311b.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash had1311b.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: had1311b
+          path: /tmp/had1311b/
+          if-no-files-found: warn
+          retention-days: 7
