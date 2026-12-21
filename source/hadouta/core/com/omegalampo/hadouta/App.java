@@ -34,6 +34,8 @@ public class App {
     public boolean haptics = true;
 
     public int screen = HOME;
+    /** versionName read once from PackageManager (set by MainActivity). */
+    public String version = "";
     public final List<Tale> library = new ArrayList<>();
     public final Set<String> found = new HashSet<>();
 

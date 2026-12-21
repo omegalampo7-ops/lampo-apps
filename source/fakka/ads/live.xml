@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- REAL ids for fakka. Only this file goes into the published build. -->
-<resources>
-    <string name="admob_app_id" translatable="false">ca-app-pub-9364958832360252~1393964256</string>
-    <string name="banner_unit_id" translatable="false">ca-app-pub-9364958832360252/9056831850</string>
-</resources>

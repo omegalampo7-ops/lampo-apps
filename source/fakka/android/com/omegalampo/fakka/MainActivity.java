@@ -41,6 +41,16 @@ public class MainActivity extends Activity implements App.Host {
         }
         app = new App(new PrefsStore(getSharedPreferences("fakka", MODE_PRIVATE)));
         app.host = this;
+
+        // TEMP test hook (temp branch only, never shipped): open a screen from the launch intent.
+        String want = getIntent() == null ? null : getIntent().getStringExtra("screen");
+        if ("about".equals(want)) app.screen = App.ABOUT;
+        else if ("keypad".equals(want)) { app.setFare(1000); app.startTrip(); app.openSeatKeypad(0); }
+        try {
+            app.version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            app.version = "";
+        }
         view = new MainView(this, app);
 
         // The game area keeps the whole screen; the banner sits under it and never covers a control.

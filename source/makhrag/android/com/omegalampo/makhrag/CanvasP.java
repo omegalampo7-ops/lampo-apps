@@ -18,7 +18,7 @@ public class CanvasP implements P {
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Typeface reg, semi, bold;
     private final RectF r = new RectF();
-    private final float w, h;
+    private float w, h;
 
     public CanvasP(Canvas canvas, float density, float width, float height, AssetManager assets) {
         this.c = canvas; this.d = density; this.w = width; this.h = height;
@@ -33,6 +33,9 @@ public class CanvasP implements P {
     /** Re-bind to the Canvas of the current frame: Android hands onDraw a fresh
      *  Canvas per frame, so a cached reference paints into a dead target. */
     public void attach(Canvas canvas) { this.c = canvas; }
+    /** The view shrinks when the banner joins the layout after the first frame,
+     *  so the design height has to follow the real view height, not the first one. */
+    public void resize(float width, float height) { this.w = width; this.h = height; }
 
     private Typeface tf(int weight) { return weight == 2 ? bold : (weight == 1 ? semi : reg); }
 

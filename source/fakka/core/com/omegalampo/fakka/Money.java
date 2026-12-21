@@ -10,7 +10,7 @@ public final class Money {
 
     private Money() {}
 
-    /** "10" / "7.5" / "12.25" — Latin digits.
+    /** "10" / "7.5" / "12.25" - Latin digits.
      *  Arabic-Indic ١ is a bare stroke and ٠ a bare dot, so at display size a number reads as
      *  scattered marks; every amount in the app uses one system, and it is this one. */
     public static String fmt(int piasters) { return fmtLatin(piasters); }
@@ -48,7 +48,7 @@ public final class Money {
                 } else if (n <= 3) {
                     for (int i = 0; i < n; i++) parts.add(one);
                 } else {
-                    parts.add(App.digits(Integer.toString(n)) + "×" + one);
+                    parts.add(App.digits(Integer.toString(n)) + "x" + one);
                 }
             }
         }

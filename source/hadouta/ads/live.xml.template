@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- REAL ids. Only this file goes into a published build. Fill from the AdMob console. -->
-<resources>
-    <string name="admob_app_id" translatable="false">REPLACE_WITH_REAL_APP_ID</string>
-    <string name="banner_unit_id" translatable="false">REPLACE_WITH_REAL_BANNER_UNIT</string>
-</resources>

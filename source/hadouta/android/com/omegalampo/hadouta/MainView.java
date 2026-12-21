@@ -24,6 +24,7 @@ public class MainView extends View {
         if (painter == null) {
             painter = new CanvasP(canvas, density, w, h, getContext().getAssets());
         } else {
+            painter.resize(w, h);
             painter.attach(canvas);
         }
         Draw.render(app, painter);

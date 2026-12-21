@@ -118,7 +118,7 @@ public final class Draw {
         }
 
         float cy = 292;
-        String[] quick = {"بعد دقيقة", "بعد 5 دقايق", "بعد 10 دقايق", "بعد نص ساعة"};
+        String[] quick = {App.digits("بعد دقيقة"), App.digits("بعد 5 دقايق"), App.digits("بعد 10 دقايق"), App.digits("بعد نص ساعة")};
         int[] mins = {1, 5, 10, 30};
         float cw = (right - left - 3 * 8) / 4f;
         for (int i = 0; i < 4; i++) {
@@ -174,7 +174,7 @@ public final class Draw {
                 Theme.CARD, Theme.CARD, Theme.TXT, true);
 
         label(p, "امتى ترن؟", right, 300, 13, Theme.DIM, 2);
-        String[] qs = {"دقيقة", "5 دقايق", "10 دقايق", "نص ساعة"};
+        String[] qs = {App.digits("دقيقة"), App.digits("5 دقايق"), App.digits("10 دقايق"), App.digits("نص ساعة")};
         int[] mins = {1, 5, 10, 30};
         float cw = (right - left - 3 * 8) / 4f;
         long now = a.now();
@@ -521,31 +521,33 @@ public final class Draw {
 
         card(p, left, 84, right, 190, Theme.CARD);
         p.text("مخرج", right - 18, 122, 24, Theme.BOLD, Theme.TXT, 2);
-        label(p, "الإصدار 1.0.20", right - 18, 148, 12, Theme.DIM, 2);
+        if (a.version != null && a.version.length() > 0)
+            label(p, "الإصدار " + App.digits(a.version), right - 18, 148, 12, Theme.DIM, 2);
         label(p, "مكالمة محاكاة في الوقت اللي تحدده.", right - 18, 174, 13, Theme.DIM, 2);
 
-        float cy = 224;
+        // The address sits at H-16, so nothing may print below H-44: the body is
+        // cut line-by-line before it can reach the address, never printed over it.
+        // The block is centred between the top card and the address, so a tall screen
+        // does not leave one big hole under the text.
+        float bodyTop = 190, bodyLimit = p.H() - 30;   // centre between the card and the address's ink
+        float step = 20;
         String[] body = {
-            "مخرج مش تطبيق مكالمات. مبيستخدمش الشريحة،",
-            "ومبيقراش جهات الاتصال ولا سجل المكالمات.",
-            "هو بيعرض شاشة مكالمة واردة في الوقت اللي تختاره.",
-            "الإنترنت للإعلان بس، وهو اللي بيخلي التطبيق مجاني.",
-            "عشان يشتغل صح: لازم التطبيق يكون متسطّب والإشعارات",
-            "مفتوحة. لو الإشعارات مقفولة، المكالمة هتظهر أول ما",
-            "تفتح التطبيق بعد ميعادها.",
-            "",
-            "حقوق النشر 2026 Lampo Apps",
-            "التطبيق واسمه وتصميمه وكوده ملك Lampo Apps.",
+            "حقوق النشر 2026 لامبو آبس",
+            "التطبيق واسمه وتصميمه وكوده ملك لامبو آبس.",
             "ممنوع نسخ التطبيق أو توزيعه من غير إذن مكتوب.",
-            "",
-            "الخصوصية: مفيش حساب، مفيش إنترنت، ومفيش أي بيانات",
-            "بتطلع بره الجهاز."
+            "باستخدامك التطبيق انت موافق على الشروط.",
+            "مفيش حساب ومفيش إنترنت، وكل حاجة بتتخزن على تليفونك.",
+            "لازم الإشعارات تفضل مفتوحة عشان المكالمة تظهر."
         };
+        float blockH = (body.length - 1) * step + 15;
+        float centreBot = p.H() - 26;
+        float cy = bodyTop + Math.max(0f, (centreBot - bodyTop - blockH) / 2f) + 11;
         for (String s : body) {
-            if (!s.isEmpty()) label(p, s, right, cy, 12, Theme.DIM, 2);
-            cy += 21;
+            if (cy + 4 > bodyLimit) break;
+            label(p, s, right, cy, 12, Theme.DIM, 2);
+            cy += step;
         }
-        label(p, "omegalampo7@gmail.com", right, p.H() - 40, 12, Theme.DIM, 2);
+        p.textSys("omegalampo7@gmail.com", right, p.H() - 16, 12, Theme.REG, Theme.DIM, 2);
     }
 
     // ---------- settings ----------

@@ -59,7 +59,19 @@ public class MainActivity extends Activity implements App.Host {
         }
         app = new App(new PrefsStore(getSharedPreferences("makhrag", MODE_PRIVATE)));
         app.host = this;
+        try {
+            app.version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            app.version = "";
+        }
         app.loadRingtones();
+
+        // TEMP test hook (temp branch only, never shipped): open a screen or fire a ring from the launch intent.
+        String want = getIntent() == null ? null : getIntent().getStringExtra("screen");
+        if ("about".equals(want)) app.screen = App.ABOUT;
+        else if ("incall".equals(want)) { app.screen = App.INCALL; app.panel = 0; }
+        else if ("keypad".equals(want)) { app.screen = App.INCALL; app.panel = 1; }
+        else if ("ring".equals(want)) app.scheduleNew("ماما", System.currentTimeMillis() + 5000);
         view = new MainView(this, app);
 
         // The banner sits under the app area and is hidden on the fake-call screens:

@@ -71,6 +71,8 @@ public class App {
 
     // ---- state ----
     public int screen = HOME;
+    /** versionName read once from PackageManager (set by MainActivity). */
+    public String version = "";
     public int fare = 1000;
     public int defaultFare = 1000;
     public int passengers = 0;

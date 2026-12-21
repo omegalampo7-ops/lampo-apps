@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Google's official TEST ids. Used by every dev/test build. Never shipped. -->
-<resources>
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="banner_unit_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
-</resources>

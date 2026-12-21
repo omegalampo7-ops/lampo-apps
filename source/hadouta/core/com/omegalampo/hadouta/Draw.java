@@ -119,11 +119,11 @@ public final class Draw {
         // one tale leaves half the screen empty: say something useful there instead of nothing
         if (a.library.size() == 1) {
             p.text("عندك حكاية واحدة.", w / 2f, y + 42, 14, Theme.SEMI, Theme.DIM, 1);
-            p.text("اضغط «حكاية جديدة» وتكتب واحدة تانية.", w / 2f, y + 66, 12, Theme.REG, Theme.DIM, 1);
+            p.text("اضغط 'حكاية جديدة' وتكتب واحدة تانية.", w / 2f, y + 66, 12, Theme.REG, Theme.DIM, 1);
             int scenes = 0, opened = 0;
             for (Tale t : a.library) { scenes += t.scenes.size(); opened += a.foundCount(t); }
             String count = App.digits(Integer.toString(scenes)) + " مشهد"
-                    + " · " + (opened == 0 ? "لسه مافتحتش نهاية"
+                    + " - " + (opened == 0 ? "لسه مافتحتش نهاية"
                                             : App.digits(Integer.toString(opened)) + " نهاية فتحتها");
             p.text(count, w / 2f, y + 94, 12, Theme.SEMI, Theme.ACCENT, 1);
             btn(a, p, "newtale", w / 2f - 108, y + 114, w / 2f + 108, y + 158, "ابدأ حكاية جديدة", 13,
@@ -353,17 +353,18 @@ public final class Draw {
 
         card(p, left, 82, right, 170);
         p.text("حدوتة", right - 16, 118, 22, Theme.BOLD, Theme.TXT, 2);
-        p.text("الإصدار 1.2.7", right - 16, 144, 11, Theme.REG, Theme.DIM, 2);
+        if (a.version != null && a.version.length() > 0)
+            p.text("الإصدار " + App.digits(a.version), right - 16, 144, 11, Theme.REG, Theme.DIM, 2);
         p.text("مصنع حكايات: انت اللي بتكتبها.", right - 16, 160, 11, Theme.REG, Theme.DIM, 2);
 
         float y = para(p, "حدوتة بيسيبك تالف حكايتك: تكتب المشهد، تضيف اختيارات، وكل اختيار يودي لمشهد انت كاتبه. الحكايات بتتحفظ على تليفونك.",
                 right, 196, 12, Theme.REG, Theme.DIM, right - left, 21);
         y = para(p, "الخصوصية: مفيش حساب، وحكاياتك بتتحفظ على تليفونك. الإنترنت بيتستخدم للإعلان بس.",
                 right, y + 12, 12, Theme.REG, Theme.DIM, right - left, 21);
-        y = para(p, "الحقوق: التطبيق واسمه وتصميمه وكوده ملك Lampo Apps. ممنوع نسخ التطبيق أو تعديله أو توزيعه من غير إذن مكتوب. باستخدامك التطبيق انت موافق على الشروط دي.",
+        y = para(p, "الحقوق: التطبيق واسمه وتصميمه وكوده ملك لامبو آبس. ممنوع نسخ التطبيق أو تعديله أو توزيعه من غير إذن مكتوب. باستخدامك التطبيق انت موافق على الشروط دي.",
                 right, y + 12, 12, Theme.REG, Theme.DIM, right - left, 21);
         btn(a, p, "export", right - 200, p.H() - 150, right, p.H() - 106, "صدّر نسخة احتياطية", 12, Theme.CARD, Theme.TXT);
         btn(a, p, "import", right - 200, p.H() - 100, right, p.H() - 56, "استورد نسخة", 12, Theme.CARD, Theme.TXT);
-        p.text("حقوق النشر 2026 Lampo Apps", right, p.H() - 26, 11, Theme.REG, Theme.DIM, 2);
+        p.text("حقوق النشر 2026 لامبو آبس", right, p.H() - 26, 11, Theme.REG, Theme.DIM, 2);
     }
 }

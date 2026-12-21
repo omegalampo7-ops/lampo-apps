@@ -355,7 +355,8 @@ public final class Draw {
 
         card(p, left, 76, right, 208, Theme.CARD);
         p.text("فكة", right - 18, 122, 26, Theme.BOLD, Theme.TXT, 2);
-        label(p, "الإصدار ١.١.١٦", right - 18, 146, 12, Theme.DIM, 2);
+        if (a.version != null && a.version.length() > 0)
+            label(p, "الإصدار " + App.digits(a.version), right - 18, 146, 12, Theme.DIM, 2);
         label(p, "تطبيق حساب أجرة الميكروباص", right - 18, 172, 13, Theme.TXT, 2);
         label(p, "بياناتك على تليفونك بس، والإعلانات هي اللي بتحتاج إنترنت", right - 18, 194, 12,
                 Theme.DIM, 2);
@@ -369,27 +370,37 @@ public final class Draw {
         p.circle(tl + (a.haptics ? tw - 13 : 13), y + 18 + th / 2f, 10, 0xFF0A0E10);
         hot(a, "haptics", left, y, right, y + 62);
 
-        float cy = 322;
+        // The banner takes ~50dp off the bottom, so the buttons and the address are
+        // pinned to the bottom edge and the body gets only the space above them.
+        // A line that would land under a button is dropped whole: nothing prints
+        // over a button or over the address, and no line is cut in half.
+        // The block sits 12dp higher than H-116/H-64 because the address's ink starts
+        // ~10dp above its baseline: at H-64+H-20 the last button's bottom edge would
+        // sit inside the address. This keeps a 6dp gap and 44dp buttons.
+        float exportTop = p.H() - 128, exportBot = exportTop + 44;
+        float importTop = p.H() - 76, importBot = importTop + 44;
+        float bodyTop = 296, bodyLimit = p.H() - 140;
+        float step = 16;
+
         String[] body = {
-            "حقوق النشر 2026 Lampo Apps",
-            "التطبيق واسمه وتصميمه وكوده ملك Lampo Apps. ممنوع نسخ",
+            "حقوق النشر 2026 لامبو آبس",
+            "التطبيق واسمه وتصميمه وكوده ملك لامبو آبس. ممنوع نسخ",
             "التطبيق أو تعديله أو توزيعه من غير إذن مكتوب.",
-            "",
-            "باستخدامك التطبيق انت موافق على الشروط دي. التطبيق",
-            "أداة حساب بس، وانت المسؤول عن الأرقام اللي بتدخلها.",
-            "",
-            "الخصوصية: كل حاجة بتتخزن على تليفونك. مفيش حساب،",
-            "مفيش إنترنت، ومفيش أي بيانات بتطلع بره الجهاز."
+            "باستخدامك التطبيق انت موافق على الشروط.",
+            "مفيش حساب ومفيش إنترنت، وكل حاجة بتتخزن على تليفونك."
         };
+        // Centre the block in the space between the top card and the buttons, so a
+        // tall screen does not leave one big hole under the text.
+        float blockH = (body.length - 1) * step + 15;
+        float cy = bodyTop + Math.max(0f, (bodyLimit - bodyTop - blockH) / 2f) + 11;
         for (String s : body) {
-            if (!s.isEmpty()) label(p, s, right, cy, 12, Theme.DIM, 2);
-            cy += 20;
+            if (cy + 4 > bodyLimit) break;
+            label(p, s, right, cy, 12, Theme.DIM, 2);
+            cy += step;
         }
-        cy += 10;
-        btn(p, a, "export", left + 14, cy, right - 14, cy + 44, "صدّر نسخة احتياطية", 13, Theme.CARD2, Theme.CARD2, Theme.TXT, true);
-        cy += 52;
-        btn(p, a, "import", left + 14, cy, right - 14, cy + 44, "استورد نسخة", 13, Theme.CARD2, Theme.CARD2, Theme.TXT, true);
-        label(p, "omegalampo7@gmail.com", right, p.H() - 40, 12, Theme.DIM, 2);
+        btn(p, a, "export", left + 14, exportTop, right - 14, exportBot, "صدّر نسخة احتياطية", 13, Theme.CARD2, Theme.CARD2, Theme.TXT, true);
+        btn(p, a, "import", left + 14, importTop, right - 14, importBot, "استورد نسخة", 13, Theme.CARD2, Theme.CARD2, Theme.TXT, true);
+        p.textSys("omegalampo7@gmail.com", right, p.H() - 16, 12, Theme.REG, Theme.DIM, 2);
     }
 
     // ---------- keypad ----------

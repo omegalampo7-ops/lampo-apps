@@ -57,6 +57,8 @@ public class App {
 
     // ---- state ----
     public int screen = HOME;
+    /** versionName read once from PackageManager (set by MainActivity). */
+    public String version = "";
     public final List<Call> calls = new ArrayList<>();
     public String newName = "ماما";
     public long newAt = 0;

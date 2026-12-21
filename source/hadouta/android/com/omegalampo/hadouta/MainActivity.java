@@ -51,6 +51,16 @@ public class MainActivity extends Activity implements App.Host {
         if (Build.VERSION.SDK_INT >= 30) win.setDecorFitsSystemWindows(true);
         app = new App(new PrefsStore(getSharedPreferences("hadouta", MODE_PRIVATE)));
         app.host = this;
+
+        // TEMP test hook (temp branch only, never shipped): open a screen from the launch intent.
+        String want = getIntent() == null ? null : getIntent().getStringExtra("screen");
+        if ("about".equals(want)) app.screen = App.ABOUT;
+        else if ("reader".equals(want)) app.open(0);
+        try {
+            app.version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            app.version = "";
+        }
         view = new MainView(this, app);
 
         // Banner under the app area, hidden while reading a tale so the story keeps the screen.
