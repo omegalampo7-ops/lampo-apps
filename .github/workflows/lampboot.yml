@@ -1,0 +1,93 @@
+name: lampbook boot verify
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  lampboot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: signature before install
+        run: |
+          set -o pipefail
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          echo "BUILD TOOLS $BT"
+          "$BT/apksigner" verify --print-certs test-apks/LampBook-boot.apk 2>&1 | tee /tmp/apksigner.txt
+          sha256sum test-apks/LampBook-boot.apk | tee /tmp/sha.txt
+      - name: write the script
+        run: |
+          cat > lampboot.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lampboot; mkdir -p "$OUT"
+          cp /tmp/apksigner.txt /tmp/sha.txt "$OUT"/ 2>/dev/null || true
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes) $(adb shell wm size)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb shell wm size 1080x2340; adb shell wm density 440; sleep 3
+          adb shell wm size
+          adb install -r test-apks/LampBook-boot.apk || say INSTALL_FAILED
+          say "=== package facts ==="
+          adb shell dumpsys package com.omegasong.lampbook | grep -E "versionName|versionCode|signatures" | tee "$OUT/package.txt"
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb logcat -v time > "$OUT/logcat.txt" &
+          LOGCAT_PID=$!
+          adb shell am start -W -n com.omegasong.lampbook/.MainActivity 2>&1 | tee "$OUT/amstart.txt"
+          sleep 8
+          shot t1-tabs
+          sleep 2
+          shot t2-tabs-later
+          kill $LOGCAT_PID 2>/dev/null || true
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== BOOTTIME lines ==="
+          grep -a "BOOTTIME" "$OUT/logcat.txt" | tee "$OUT/boottime.txt" || say NO_BOOTTIME
+          say "=== LBCON errors ==="
+          grep -a "LBCON" "$OUT/logcat.txt" | tee "$OUT/lbcon.txt" || say NO_LBCON
+          say "=== crash buffer ==="
+          cat "$OUT/crash.txt"
+          SH
+          chmod +x lampboot.sh
+          bash -n lampboot.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lampboot.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/lampboot/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "lampbook boot run $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/lampboot 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
