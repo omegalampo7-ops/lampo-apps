@@ -1,37 +1,76 @@
-name: lbtabs
+name: lampbook tabs sphere chest
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+env:
+  TZ: Africa/Cairo
 jobs:
   lbtabs:
     runs-on: ubuntu-latest
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
-      - name: Enable KVM
+      - name: enable kvm
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Download APKs
+      - name: write the script
         run: |
-          curl -fsSL -o /tmp/old.apk "https://raw.githubusercontent.com/omegalampo7-ops/egypt-guide/main/LampBook-2.9.9-boot.apk"
-          curl -fsSL -o /tmp/new.apk "https://raw.githubusercontent.com/omegalampo7-ops/lampo-apps/main/apps/lampbook-tabs-test.apk"
-      - name: Run emulator
+          cat > lbtabs.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lbtabs; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/LampBook-tabsfix.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/t-coldstart.txt"
+          sleep 22
+          shot t0-home
+          say "=== tabs ==="
+          adb shell input tap 1000 340; sleep 4; shot t1-tab-first
+          adb shell input tap 540 340; sleep 4; shot t2-tab-mid
+          adb shell input tap 300 340; sleep 4; shot t3-tab-other
+          say "=== sphere taps ==="
+          adb shell input tap 324 1018; sleep 8; shot t4-sphere-mercury
+          adb shell input keyevent 3; sleep 3; adb shell am start -n com.omegasong.lampbook/.Main >/dev/null 2>&1; sleep 6; shot t5-back-app
+          adb shell input tap 562 1390; sleep 8; shot t6-sphere-earth
+          adb shell input keyevent 3; sleep 3; adb shell am start -n com.omegasong.lampbook/.Main >/dev/null 2>&1; sleep 6
+          say "=== chest ==="
+          adb shell input tap 991 144; sleep 8; shot t7-chest
+          adb shell input swipe 540 2000 540 900 500; sleep 3; shot t8-chest-s1
+          adb shell input swipe 540 2000 540 900 500; sleep 3; shot t9-chest-s2
+          adb shell input swipe 540 2000 540 900 500; sleep 3; shot t10-chest-s3
+          adb shell input swipe 540 2000 540 900 500; sleep 3; shot t11-chest-s4
+          adb shell input swipe 540 2000 540 900 500; sleep 3; shot t12-chest-s5
+          adb logcat -b crash -d > "$OUT/t-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/t-crash.txt"
+          SH
+          chmod +x lbtabs.sh && bash -n lbtabs.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
-          target: google_apis
+          api-level: 34
+          target: default
           arch: x86_64
-          profile: pixel_5
+          profile: Nexus 5
           disable-animations: true
-          script: bash ci/lbtabs.sh
-      - name: Commit
+          script: bash lbtabs.sh
+      - name: upload shots
         if: always()
-        run: |
-          git config user.name "lampo-bot"
-          git config user.email "lampo-bot@users.noreply.github.com"
-          mkdir -p lbtabs && cp -r /tmp/shots/* lbtabs/ 2>/dev/null || true
-          git add -A lbtabs
-          git commit -m "LampBook tab strip before/after" || echo "nothing to commit"
-          git push || echo "push failed"
+        uses: actions/upload-artifact@v4
+        with:
+          name: lbtabs
+          path: /tmp/lbtabs/
+          if-no-files-found: warn
+          retention-days: 7
