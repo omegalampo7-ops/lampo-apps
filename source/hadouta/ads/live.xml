@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- REAL ids for hadouta. Only this file goes into the published build. -->
+<resources>
+    <string name="admob_app_id" translatable="false">ca-app-pub-9364958832360252~2158407705</string>
+    <string name="banner_unit_id" translatable="false">ca-app-pub-9364958832360252/3148055742</string>
+</resources>
