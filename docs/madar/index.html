@@ -152,7 +152,7 @@
   "use strict";
 
   var cv = document.getElementById("c");
-  var ctx = cv.getContext("2d", { alpha:false });
+  var ctx = cv.getContext("2d", { alpha:true });
 
   // ---------- geometry (all radii are fractions of S = playfield unit) ----------
   var F = {
@@ -220,7 +220,7 @@
   function resize(){
     var oldS=S;
     W=window.innerWidth; H=window.innerHeight;
-    DPR=Math.min(window.devicePixelRatio||1,2);
+    DPR=Math.min(window.devicePixelRatio||1,1.5);
     cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
     cv.style.width=W+"px"; cv.style.height=H+"px";
     ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -256,6 +256,7 @@
     g.globalAlpha=1;
     g.globalCompositeOperation="source-over";
     bgCanvas=c;
+    try{ cv.style.backgroundImage = "url("+c.toDataURL("image/jpeg",0.82)+")"; cv.style.backgroundSize="100% 100%"; }catch(e){}
   }
 
   function buildHole(){
@@ -502,7 +503,9 @@
     ctx.save();
     ctx.translate(cx,cy);
     ctx.rotate(time*0.10);
+    ctx.imageSmoothingEnabled=false;
     ctx.drawImage(holeCanvas, -hs/2, -hs/2, hs, hs);
+    ctx.imageSmoothingEnabled=true;
     ctx.restore();
     // the hole brightens as the satellite gets close
     if(state==="play"||state==="dying"){
@@ -598,15 +601,14 @@
 
   function render(time){
     ctx.setTransform(DPR,0,0,DPR,0,0);
-    ctx.fillStyle="#04060e";
-    ctx.fillRect(0,0,W,H);
+    ctx.clearRect(0,0,W,H);
 
     if(shake>0){
       var m=shake*6;
       ctx.translate((Math.random()-0.5)*m,(Math.random()-0.5)*m);
     }
 
-    if(bgCanvas) ctx.drawImage(bgCanvas,0,0,W,H);
+    if(!bgCanvas){ ctx.fillStyle="#04060e"; ctx.fillRect(0,0,W,H); }
 
     drawBlackHole(time);
 
@@ -659,11 +661,13 @@
     var dt=(ts-lastT)/1000; lastT=ts;
     if(dt>0.05) dt=0.05;
     acc+=dt;
+    var cpu0=performance.now();
     var step=1/120, guard=0;
     while(acc>=step && guard<12){ update(step); acc-=step; guard++; }
     if(guard>=12) acc=0;
     render(ts/1000);
 
+    diag.cpuSum += performance.now()-cpu0; diag.cpuN++;
     diag.frames++; diag.ms=dt*1000;
     if(dt>0) { diag.fpsSum += 1/dt; diag.fpsN++; }
     requestAnimationFrame(frame);
@@ -709,7 +713,7 @@
   window.addEventListener("orientationchange", function(){ setTimeout(resize,120); });
 
   // ---------- diagnostics (inert) ----------
-  var diag={ frames:0, ms:0, fpsSum:0, fpsN:0 };
+  var diag={ frames:0, ms:0, fpsSum:0, fpsN:0, cpuSum:0, cpuN:0 };
   window.__diag=diag;
   window.__state=function(){
     return { state:state, r:r, rRef:rRef, rWarn:rWarn, rHor:rHor, rOuter:rOuter,
