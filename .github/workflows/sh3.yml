@@ -1,0 +1,90 @@
+name: store shots round 3
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  sh3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > sh3.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/sh3; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          say "########## MELODIA"
+          adb install -r test-apks/melodia.apk || say MELODIA_INSTALL_FAIL
+          adb shell pm clear com.melodia.app >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.melodia.app/com.melodia.MainActivity 2>&1 | tail -3
+          sleep 8; shot m1-main
+          adb shell input tap 540 560; sleep 2
+          adb shell input text "Amr%sDiab"; sleep 3
+          adb shell input tap 540 779; sleep 14
+          adb shell input keyevent 4; sleep 3
+          shot m2-results
+          adb shell input swipe 540 1500 540 1000 500; sleep 3; shot m3-results2
+          say "########## DISCOVER"
+          adb install -r test-apks/discover.apk || say DISCOVER_INSTALL_FAIL
+          adb shell pm clear com.lampo.discoverdisease >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.lampo.discoverdisease/com.lampo.discoverdisease.MainActivity 2>&1 | tail -3
+          sleep 14; shot d1-disc
+          adb shell input tap 860 1613; sleep 5; shot d2-main
+          adb shell input tap 540 500; sleep 3; shot d3
+          adb shell input text "headache"; sleep 3
+          adb shell input keyevent 4; sleep 3; shot d4-typed
+          adb shell input swipe 540 1400 540 900 500; sleep 3; shot d5-scroll
+          say "########## QEST"
+          adb install -r test-apks/qest.apk || say QEST_INSTALL_FAIL
+          adb shell pm clear com.omegasong.qest >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegasong.qest/.Main 2>&1 | tail -3
+          sleep 8; shot q1-top
+          adb shell input swipe 540 1500 540 1000 500; sleep 3; shot q2
+          adb shell input swipe 540 1500 540 1000 500; sleep 3; shot q3
+          adb shell input swipe 540 1500 540 1000 500; sleep 3; shot q4
+          say "########## LAMPBOOK"
+          adb install -r test-apks/LampBook-2913.apk || say LB_INSTALL_FAIL
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegasong.lampbook/com.omegasong.lampbook.Main 2>&1 | tail -3
+          sleep 16; shot l1-main
+          adb shell input tap 985 127; sleep 8; shot l2-chest
+          adb shell input tap 540 658; sleep 14; shot l3-treasure
+          adb shell input keyevent 4; sleep 5; shot l4-back
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+
+          SH
+          chmod +x sh3.sh && bash -n sh3.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash sh3.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh3
+          path: /tmp/sh3
+          if-no-files-found: warn
