@@ -259,6 +259,26 @@ jobs:
           adb shell dumpsys alarm 2>/dev/null | grep -i makhrag | head -10 || say "(still no makhrag alarm after the app was opened)"
           shot "makhrag-after-reboot" "default(launcher) after reboot"
 
+          # The user path: the app itself schedules the call (the ring screen calls
+          # scheduleNew), which is what a real user does. The log names the outcome.
+          say "=== USER PATH: schedule from inside the app ==="
+          adb logcat -c >/dev/null 2>&1 || true
+          adb shell am force-stop $MAKHRAG >/dev/null 2>&1
+          say "USERPATH STARTING app with --es screen ring (schedules a call 5s out)"
+          adb shell am start -n $MAKHRAG/.MainActivity --es screen ring >/dev/null 2>&1
+          sleep 2
+          say "USERPATH ALARMS 2s AFTER SCHEDULING:"
+          adb shell dumpsys alarm 2>/dev/null | grep -o 'when [0-9]* com.omegalampo.makhrag' | sort -u | sed 's/^/WHEN /'
+          adb shell dumpsys alarm 2>/dev/null | grep -i -A8 'Alarm Clock' | head -20
+          adb shell dumpsys alarm 2>/dev/null | grep -i -A8 'walarm' | grep -i -B2 -A6 makhrag | head -20 || say "(no walarm line for makhrag)"
+          say "USERPATH LOG (MakhragAlarm):"
+          adb logcat -d -v time 2>/dev/null | grep -iE 'MakhragAlarm|MakhragBoot|SecurityException' | head -30
+          sleep 6
+          say "USERPATH ALARMS 8s AFTER SCHEDULING (call was due at +5s):"
+          adb shell dumpsys alarm 2>/dev/null | grep -o 'when [0-9]* com.omegalampo.makhrag' | sort -u | sed 's/^/WHEN /' || true
+          say "USERPATH LOG AFTER DUE (MakhragAlarm):"
+          adb logcat -d -v time 2>/dev/null | grep -iE 'MakhragAlarm|MakhragBoot|RingReceiver' | head -30
+
           # setAlarmClock and setAndAllowWhileIdle do not look alike in dumpsys: one lands in
           # the "Alarm Clock" section, the other shows a *walarm* batch line. Read both and
           # print the `when`, or a live alarm looks missing. No force-stop anywhere here: it
