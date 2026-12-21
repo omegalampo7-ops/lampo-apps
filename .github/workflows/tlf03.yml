@@ -1,0 +1,81 @@
+name: last frontier 03 gameplay save
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  tlf03:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > tlf03.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/tlf03; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/tlf02.apk 2>&1 | tee "$OUT/install.txt"
+          adb shell pm clear com.omegalampo.lastfrontier >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2 | tee "$OUT/cold.txt"
+          sleep 10; shot q1-title
+          say "=== Start playing at 888,985 ==="
+          adb shell input tap 888 985; sleep 5; shot q2-game
+          sleep 3; shot q3-game2
+          say "=== move: drag left area ==="
+          adb shell input swipe 600 700 250 700 700; sleep 3; shot q4-move
+          adb shell input swipe 250 700 600 700 700; sleep 3; shot q5-move2
+          say "=== chop the tree (left) and dig ==="
+          adb shell input tap 330 645; sleep 2; shot q6-chop
+          adb shell input tap 330 645; sleep 2; shot q7-chop2
+          adb shell input tap 400 900; sleep 2; shot q8-dig
+          say "=== force-stop and relaunch ==="
+          adb shell am force-stop com.omegalampo.lastfrontier; sleep 4
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2 | tee "$OUT/relaunch.txt"
+          sleep 10; shot q9-relaunch-title
+          adb shell input tap 888 985; sleep 6; shot q10-relaunch-game
+          sleep 3; shot q11-relaunch-game2
+          say "=== focus ==="
+          adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -2 | tee "$OUT/focus.txt"
+          say "=== logcat ==="
+          adb logcat -d -v time > "$OUT/logcat-full.txt" 2>&1 || true
+          grep -aiE "chromium|WebView|UHCON|CONSOLE|ERR_|net::" "$OUT/logcat-full.txt" | head -25 | tee "$OUT/webview.txt"
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/q*.png
+
+          SH
+          chmod +x tlf03.sh && bash -n tlf03.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash tlf03.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlf03
+          path: /tmp/tlf03
+          if-no-files-found: warn
+          retention-days: 7
