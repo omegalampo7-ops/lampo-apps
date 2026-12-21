@@ -1,0 +1,39 @@
+name: Sync pages with APKs
+
+# A page must never promise a version, a size or a hash that the file it links to
+# does not have. This runs ci/pages-sync.py, which reads the APKs in apps/ and
+# rewrites those fields in docs/apps/<app>.html, then commits only docs/apps.
+# The last step fails the run if anything is still out of step.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**.apk'
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show what the script sees
+        run: python3 ci/pages-sync.py --check || true
+      - name: Rewrite the pages from the APKs
+        run: python3 ci/pages-sync.py
+      - name: Commit the pages when they changed
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          git add docs/apps
+          git commit -m "pages: sync with the APKs in apps/" || echo "nothing to commit"
+          git pull --rebase --autostash origin main || echo "pull failed"
+          git push || (sleep 5; git pull --rebase --autostash origin main || true; git push) || echo "push failed"
+      - name: Fail when a page still does not match its APK
+        run: python3 ci/pages-sync.py --check
