@@ -1,0 +1,64 @@
+name: store shots discover 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  sh2discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > sh2discover.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/sh2discover; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/discover.apk || say INSTALL_FAILED
+          adb shell pm clear com.lampo.discoverdisease >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.lampo.discoverdisease android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.lampo.discoverdisease/com.lampo.discoverdisease.MainActivity 2>&1 | tee "$OUT/cold.txt"
+          sleep 14
+          shot n1-disclaimer
+          say "=== dismiss ==="
+          adb shell input tap 540 1595; sleep 4; shot n2-after
+          adb shell input tap 540 500; sleep 4; shot n3
+          adb shell input text "headache"; sleep 2; shot n4
+          adb shell input tap 540 430; sleep 5; shot n5
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x sh2discover.sh && bash -n sh2discover.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash sh2discover.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh2discover
+          path: /tmp/sh2discover/
+          if-no-files-found: warn
+          retention-days: 7

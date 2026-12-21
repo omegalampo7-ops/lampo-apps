@@ -1,0 +1,65 @@
+name: store shots melodia 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  sh2melodia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > sh2melodia.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/sh2melodia; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/melodia.apk || say INSTALL_FAILED
+          adb shell pm clear com.melodia.app >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.melodia.app android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.melodia.app/com.melodia.MainActivity 2>&1 | tee "$OUT/cold.txt"
+          sleep 14
+          shot r1-main
+          say "=== focus the input and type ==="
+          adb shell input tap 557 557; sleep 3; shot r2-focus
+          adb shell input text "Amr%sDiab"; sleep 2; shot r3-typed
+          say "=== press دور ==="
+          adb shell input tap 557 753; sleep 10; shot r4-results
+          sleep 6; shot r5-results2
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x sh2melodia.sh && bash -n sh2melodia.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash sh2melodia.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh2melodia
+          path: /tmp/sh2melodia/
+          if-no-files-found: warn
+          retention-days: 7
