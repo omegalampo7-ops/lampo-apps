@@ -22,6 +22,8 @@ import os
 import re
 import struct
 import sys
+import time
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -187,17 +189,30 @@ def apk_links(html):
     return sorted(set(re.findall(r"apps/([A-Za-z0-9._-]+\.apk)", html)))
 
 
+BASE_URL = "https://omegalampo7-ops.github.io/lampo-apps/apps/"
+# One public home for the APKs: the site itself. apps/ is only the inbox the
+# builder uploads to; the files are copied into docs/apps/ so a visitor's link
+# is always the page's own origin.
+SITE_APK = "https://omegalampo7-ops.github.io/lampo-apps/apps/%s"
+
+
 def link_facts(url):
     """What the public link actually answers: status, final URL, byte length."""
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "pages-sync/1"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            length = r.headers.get("Content-Length")
-            return r.status, r.geturl(), int(length) if length else None
-    except urllib.error.HTTPError as e:
-        return e.code, url, None
-    except Exception as e:  # noqa: BLE001 - any network failure is a failed check
-        return 0, str(e), None
+    url = urllib.parse.urljoin(BASE_URL, url)
+    last = (0, url, None)
+    for attempt in range(4):
+        if attempt:
+            time.sleep(15)
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "pages-sync/1"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                length = r.headers.get("Content-Length")
+                return r.status, r.geturl(), int(length) if length else None
+        except urllib.error.HTTPError as e:
+            last = (e.code, url, None)
+        except Exception as e:  # noqa: BLE001 - any network failure is a failed check
+            last = (0, str(e), None)
+    return last
 
 
 def download_links(html):
@@ -233,7 +248,8 @@ def sync_app_page(page_path, facts, today):
     # a hand-written "update in progress" paragraph goes away once the APK is back
     out = re.sub(r"<p[^>]*>(?:(?!</p>).)*?" + re.escape(PENDING_TEXT) + r"(?:(?!</p>).)*?</p>",
                  "", out, count=1, flags=re.S)
-    out = re.sub(r"apps/%s-[0-9][0-9.]*\.apk" % re.escape(slug), "apps/" + facts["file"], out)
+    out = re.sub(r'(?:https://[^"\s]*?/apps/|apps/)?%s-[0-9][0-9.]*\.apk' % re.escape(slug),
+                 SITE_APK % facts["file"], out)
     out = re.sub(r"<code>%s-[0-9][0-9.]*\.apk</code>" % re.escape(slug),
                  "<code>" + facts["file"] + "</code>", out)
     out = re.sub(r"<table>.*?</table>", lambda m: with_notes(build_table(facts, today), notes),
@@ -339,6 +355,17 @@ def main():
 
     latest = pick_latest()
     changes, pending, errors = [], [], []
+
+    for slug, facts in sorted(latest.items()):
+        src_apk = os.path.join(APPS_DIR, facts["file"])
+        dst_apk = os.path.join(PAGES_DIR, facts["file"])
+        if not os.path.exists(dst_apk) or os.path.getsize(dst_apk) != facts["size"]:
+            if not check_only:
+                import shutil
+                shutil.copyfile(src_apk, dst_apk)
+                print("COPY %-26s -> docs/apps/" % facts["file"])
+            else:
+                changes.append("docs/apps/" + facts["file"])
 
     for page_name in sorted(os.listdir(PAGES_DIR)):
         if not page_name.endswith(".html") or page_name == "index.html":
