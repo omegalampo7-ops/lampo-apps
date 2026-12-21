@@ -174,10 +174,28 @@ jobs:
           focus
           shot "makhrag-ring-call" "ring"
 
-          # restart test: a ring scheduled before the reboot must still be there after it
-          say "--- restart test: schedule ring, reboot, reopen ---"
-          open_screen $MAKHRAG ring
-          sleep 10
+          # restart test. The old version opened the ring screen (a call due 5s later) and
+          # rebooted: the call came due while the device was off, so after boot nextCall()
+          # had nothing to restore and the result proved nothing. Seed a call that is still
+          # in the future after the reboot instead; BootReceiver must re-register it.
+          say "--- restart test: seed a call due in 4 minutes, reboot, reopen ---"
+          adb root >/dev/null 2>&1; sleep 2; adb wait-for-device >/dev/null 2>&1
+          adb shell am force-stop $MAKHRAG >/dev/null 2>&1
+          MTS=$(($(date +%s)*1000 + 240000))
+          MID=$((MTS*1000 + 1))
+          printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" "<map>" "    <string name=\"calls\">$MID|$MTS|ماما</string>" "</map>" > /tmp/makhrag.xml
+          adb push /tmp/makhrag.xml /data/local/tmp/makhrag.xml >/dev/null 2>&1
+          MD=/data/data/$MAKHRAG/shared_prefs
+          MUID=$(adb shell stat -c '%u' /data/data/$MAKHRAG 2>/dev/null | tr -d '\r')
+          adb shell "mkdir -p $MD" 2>/dev/null
+          adb shell "cat /data/local/tmp/makhrag.xml > $MD/makhrag.xml" 2>/dev/null
+          adb shell "rm -f $MD/makhrag.xml.bak" 2>/dev/null
+          adb shell "chown ${MUID}:${MUID} $MD/makhrag.xml; chmod 660 $MD/makhrag.xml" 2>/dev/null
+          adb shell "restorecon -R $MD" 2>/dev/null
+          say "SEED_CALL id=$MID at=$MTS (due in 4 min) uid=$MUID"
+          say "MAKHRAG_PREFS $(adb shell cat $MD/makhrag.xml 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+          open_home $MAKHRAG
+          sleep 8
           say "ALARM BEFORE REBOOT (grep makhrag):"
           adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(no makhrag lines before reboot)"
           say "ALARM BEFORE REBOOT (total dumpsys lines): $(adb shell dumpsys alarm 2>/dev/null | grep -c .)"
@@ -200,7 +218,15 @@ jobs:
           adb root || say "adb root FAILED (debuggable/gapps image?)"
           sleep 2
           say "PREFS:"
-          adb shell run-as com.omegalampo.makhrag cat shared_prefs/makhrag.xml 2>&1 | head -40
+          MP=/data/data/com.omegalampo.makhrag/shared_prefs/makhrag.xml
+          say "PREFS_FILE: $(adb shell stat -c '%u:%g %s bytes' $MP 2>&1 | tr -d '\r')"
+          if adb shell "cat $MP" 2>/dev/null | grep -q '<map>'; then
+            adb shell "cat $MP" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
+            say "PREFS_READ_AS root (run-as refuses a non-debuggable build)"
+          else
+            adb shell "run-as com.omegalampo.makhrag cat shared_prefs/makhrag.xml" 2>&1 | head -40 | sed 's/^/PREFS /'
+            say "PREFS_READ_AS run-as (root read failed)"
+          fi
           say "ALARMCLOCK:"
           adb shell dumpsys alarm 2>/dev/null | grep -i -A4 'alarmclock' | head -40
           say "RECEIVER FIRED:"
@@ -212,6 +238,8 @@ jobs:
           open_home $MAKHRAG
           sleep 8
           focus
+          say "ALARM AFTER APP OPEN (grep makhrag):"
+          adb shell dumpsys alarm 2>/dev/null | grep -i makhrag | head -10 || say "(still no makhrag alarm after the app was opened)"
           shot "makhrag-after-reboot" "default(launcher) after reboot"
 
           ls -l "$OUT"
