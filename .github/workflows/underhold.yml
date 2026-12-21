@@ -1,0 +1,79 @@
+name: underhold game test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  underhold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > underhold.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/underhold; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/underhold.apk || say INSTALL_FAILED
+          adb shell dumpsys package com.omegasong.underhold 2>/dev/null | grep -E 'versionName|versionCode|minSdk|targetSdk' | head -4 | tee "$OUT/pkg.txt"
+          say "=== requested permissions ==="
+          adb shell dumpsys package com.omegasong.underhold 2>/dev/null | grep -A8 "requested permissions" | tee "$OUT/perms.txt"
+          adb shell pm clear com.omegasong.underhold >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegasong.underhold/.Main 2>&1 | tee "$OUT/cold.txt"
+          sleep 8; shot u1-start
+          sleep 8; shot u2-loading
+          say "=== play ==="
+          adb shell input swipe 800 1000 300 1000 400; sleep 2; shot u3-move
+          adb shell input tap 540 1400; sleep 1
+          adb shell input swipe 800 1000 300 1000 400; sleep 2; shot u4-move2
+          adb shell input tap 900 1600; sleep 2; shot u5-action1
+          adb shell input tap 200 1600; sleep 2; shot u6-action2
+          adb shell input swipe 300 1600 900 1600 300; sleep 2; shot u7-dash
+          adb shell input tap 540 1700; sleep 3; shot u8-menu
+          say "=== focus ==="
+          adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -2 | tee "$OUT/focus.txt"
+          adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity" | head -2 | tee -a "$OUT/focus.txt"
+          say "=== logcat warnings ==="
+          adb logcat -d -v brief '*:W' > "$OUT/logcat-warn.txt" 2>&1 || true
+          wc -l "$OUT/logcat-warn.txt"
+          adb logcat -d -v brief '*:E' > "$OUT/logcat-err.txt" 2>&1 || true
+          wc -l "$OUT/logcat-err.txt"
+          grep -iE "underhold|chromium|WebView|ERR_|net::|127.0.0.1|refused|socket" "$OUT/logcat-warn.txt" | head -40 || true
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash buffer ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x underhold.sh && bash -n underhold.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash underhold.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: underhold
+          path: /tmp/underhold/
+          if-no-files-found: warn
+          retention-days: 7
