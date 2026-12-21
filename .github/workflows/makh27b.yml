@@ -1,0 +1,79 @@
+name: makhrag 1027 screens
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  makh27b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > makh27b.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/makh27b; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          fresh(){ adb shell am force-stop com.omegalampo.makhrag; sleep 1; adb shell am start -n "$MA" >/dev/null 2>&1; sleep 7; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb shell svc wifi disable; adb shell svc data disable
+          adb shell wm size 1080x2340; adb shell wm density 440
+          adb install -r test-apks/makhrag-1.0.27-temp.apk >/dev/null 2>&1 || say INSTALL_FAILED
+          MA=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.omegalampo.makhrag | tail -1 | tr -d '\r'); say "MAKHRAG $MA"
+          say "=== call preview ==="
+          fresh; adb shell input tap 540 1289; sleep 8; shot z1-call
+          say "=== schedule 5 min then call screen ==="
+          fresh; adb shell input tap 402 621; sleep 3; shot z2-chip
+          adb shell input tap 540 1102; sleep 8; shot z3-scheduled
+          say "=== settings ==="
+          fresh; adb shell input tap 822 1885; sleep 6; shot z4-settings
+          say "=== privacy link ==="
+          fresh; adb shell input tap 318 1885; sleep 5; adb shell input tap 540 2245; sleep 6; shot z5-privacy
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x makh27b.sh
+          bash -n makh27b.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash makh27b.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/makh27b/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "makhrag 1027 screens $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when nothing captured
+        if: always()
+        run: test -n "$(ls -A /tmp/makh27b 2>/dev/null)" || { echo NO_OUTPUT; exit 1; }
