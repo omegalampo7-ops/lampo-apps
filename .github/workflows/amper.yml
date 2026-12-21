@@ -37,57 +37,60 @@ jobs:
           OUT=/tmp/amper; mkdir -p "$OUT"
           say(){ echo "$*"; }
           shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
-          dumpui(){
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb shell cat /sdcard/ui.xml > "/tmp/ui.xml" 2>/dev/null
-            cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null
-            say "UIDUMP $1 $(wc -c < "/tmp/ui.xml" 2>/dev/null || echo 0) bytes"
-            head -c 2500 /tmp/ui.xml 2>/dev/null | sed 's/^/UI /'
-            echo
-          }
-          findtap(){ # <text> <label> -> taps the centre of the first node with that text
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null
-            COORD=$(python3 - "$1" <<'PY'
-          import sys, re
-          want = sys.argv[1]
-          try:
-              xml = open('/tmp/ui.xml', encoding='utf-8', errors='replace').read()
-          except Exception:
-              print(''); raise SystemExit
-          for m in re.finditer(r'<node[^>]*>', xml):
-              tag = m.group(0)
-              if ('text="%s"' % want) in tag or ('content-desc="%s"' % want) in tag:
-                  b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
-                  if b:
-                      x1, y1, x2, y2 = map(int, b.groups())
-                      print('%d %d' % ((x1 + x2) // 2, (y1 + y2) // 2))
-                      break
-          PY
-          )
-            if [ -z "${COORD:-}" ]; then say "TAPMISS $2 text=$1"; return 1; fi
-            say "TAP $2 text=$1 at=$COORD"
-            adb shell input tap $COORD
-            sleep 2
-          }
-          say "=== AM PER RUN ==="
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+
+          # device 1080x1920 (Nexus 5)
+          # home bottom row y=1434: flats x=120 | price x=410 | ampere x=653 | month x=885
+          # keypad dialog: 1(204,736) 2(540,736) 3(876,736)
+          #                4(204,930) 5(540,930) 6(876,930)
+          #                7(204,1123) 8(540,1123) 9(876,1123)
+          #                .(204,1316) 0(540,1316) back(876,1316)
+          #                OK(540,1542)   cancel(87,215)
+
+          say "=== AMPER RUN ==="
           adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/SDK /'
           adb install -r apks/amper.apk || say "INSTALL_FAILED"
           adb shell dumpsys package com.omegalampo.amper | grep -m1 versionName | tr -d '\r' | sed 's/^/VERSION /'
           adb shell am start -n com.omegalampo.amper/.MainActivity >/dev/null 2>&1
-          sleep 10
+          sleep 12
           adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
           shot 1-home
-          say "=== TAP price button ==="
-          adb shell input tap 410 1434
-          sleep 4
-          shot 2-price-dialog
-          dumpui pricedialog
-          say "=== TYPE 350 ==="
-          adb shell input text "350"
-          sleep 3
-          shot 3-typed-350
-          dumpui typed350
+
+          say "=== price 350 ==="
+          tapxy 410 1434 "price-button" 4
+          shot d2-price-dialog
+          tapxy 876 736 "digit-3" 1
+          tapxy 540 930 "digit-5" 1
+          tapxy 540 1316 "digit-0" 2
+          shot d3-price-350
+          tapxy 540 1542 "ok-price" 4
+          shot d4-after-price
+
+          say "=== ampere 10 ==="
+          tapxy 653 1434 "ampere-button" 4
+          shot d5-ampere-dialog
+          tapxy 204 736 "digit-1" 1
+          tapxy 540 1316 "digit-0" 2
+          shot d6-ampere-10
+          tapxy 540 1542 "ok-ampere" 4
+          shot 2-after-price-and-ampere
+
+          say "=== five flats ==="
+          for i in 1 2 3 4 5; do
+            tapxy 120 1434 "new-flat-$i" 3
+            if [ "$i" = "1" ]; then shot d7-flat-dialog; fi
+            tapxy 540 1542 "ok-flat-$i" 3
+            shot "d8-flat-$i"
+          done
+          shot 3-five-flats
+
+          say "=== mark paid: row1 and row4 ==="
+          tapxy 540 1100 "row-1" 3
+          shot d9-after-row1
+          tapxy 540 1400 "row-4" 3
+          shot 4-two-paid
+
+          adb shell dumpsys activity activities | grep -m2 -i "mResumedActivity" | sed 's/^/ACT /'
           SH
           chmod +x amper.sh
           bash -n amper.sh && echo "SCRIPT_SYNTAX_OK"
@@ -108,8 +111,8 @@ jobs:
         run: |
           git config user.name "lampo-bot"
           git config user.email "lampo-bot@users.noreply.github.com"
+          rm -f devshots/pricedialog.xml devshots/typed350.xml devshots/home.xml devshots/afterprice.xml devshots/fiveflats.xml
           mkdir -p devshots && cp /tmp/amper/*.png devshots/ 2>/dev/null || true
-          cp /tmp/amper/*.xml devshots/ 2>/dev/null || true
           git add -A devshots
           git commit -m "amper shots run $GITHUB_RUN_ID" || echo "nothing to commit"
           for i in 1 2 3 4 5; do
