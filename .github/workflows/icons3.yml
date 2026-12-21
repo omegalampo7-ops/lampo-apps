@@ -1,0 +1,65 @@
+name: launcher icon screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  icons3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > icons3.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/icons3; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          for pair in "huntbot:test-apks/huntbot.apk:com.omega.huntbot" "screencheck:test-apks/screencheck.apk:com.omega.screencheck" "sanaye3:test-apks/sanaye3.apk:com.omegalampo.sanaye3" "melodia:test-apks/melodia.apk:com.melodia.app"; do
+            N=${pair%%:*}; R=${pair#*:}; APK=${R%%:*}; PKG=${R#*:}
+            say "=== $N ($PKG) ==="
+            adb install -r "$APK" >/dev/null 2>&1 || say INSTALL_FAILED
+            say "--- dumpsys icon line ---"
+            adb shell dumpsys package "$PKG" 2>/dev/null | grep -iE "icon|roundIcon|logo" | head -5 | tee "$OUT/${N}-icon.txt"
+            adb shell input keyevent 3 >/dev/null 2>&1; sleep 3
+            shot "${N}-home"
+            adb shell input swipe 540 1750 540 600 250; sleep 3; shot "${N}-drawer1"
+            adb shell input swipe 540 1750 540 600 250; sleep 3; shot "${N}-drawer2"
+            adb shell input swipe 540 1750 540 600 250; sleep 3; shot "${N}-drawer3"
+          done
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x icons3.sh && bash -n icons3.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash icons3.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icons3
+          path: /tmp/icons3/
+          if-no-files-found: warn
+          retention-days: 7
