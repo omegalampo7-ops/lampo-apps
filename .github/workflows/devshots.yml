@@ -15,6 +15,10 @@ jobs:
   device-screens:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [30, 34]
     steps:
       - uses: actions/checkout@v4
       - name: collect the temp test apks from the checkout
@@ -43,7 +47,8 @@ jobs:
           OUT=/tmp/ds; mkdir -p "$OUT"
           say(){ echo "$*"; }
           # shot <file> <requested screen>  -> the log always names the screen that was asked for
-          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 screen=$2 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          API=${{ matrix.api-level }}
+          shot(){ adb exec-out screencap -p > "$OUT/$1-api$API.png"; say "SHOT $1-api$API screen=$2 ($(wc -c < "$OUT/$1-api$API.png") bytes)"; }
           focus(){ adb shell dumpsys window 2>/dev/null | grep -i mCurrentFocus | tr -d '\r' | head -1; }
           open_screen(){ # pkg screen
             adb shell am force-stop "$1" >/dev/null 2>&1
@@ -189,8 +194,10 @@ jobs:
           say "DIAG canScheduleExactAlarms is app-side only; the platform check above is the truth"
           adb root >/dev/null 2>&1; sleep 2; adb wait-for-device >/dev/null 2>&1
           adb shell am force-stop $MAKHRAG >/dev/null 2>&1
-          MTS=$(($(date +%s)*1000 + 240000))
+          say "CLOCK HOST_UTC $(date -u +%Y-%m-%dT%H:%M:%SZ) DEVICE_UTC $(adb shell date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null | tr -d '\r')"
+          MTS=$(($(date +%s)*1000 + 2700000))
           MID=$((MTS*1000 + 1))
+          say "CLOCK CALL_AT $MTS = $(date -u -d @$((MTS/1000)) +%Y-%m-%dT%H:%M:%SZ) UTC (45 minutes out)"
           printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" "<map>" "    <string name=\"calls\">$MID|$MTS|ماما</string>" "</map>" > /tmp/makhrag.xml
           adb push /tmp/makhrag.xml /data/local/tmp/makhrag.xml >/dev/null 2>&1
           MD=/data/data/$MAKHRAG/shared_prefs
@@ -257,6 +264,7 @@ jobs:
           # print the `when`, or a live alarm looks missing. No force-stop anywhere here: it
           # cancels every alarm of the package and would destroy what we are measuring.
           dump_alarm(){ # <label>
+            say "CLOCK $1 HOST_UTC $(date -u +%Y-%m-%dT%H:%M:%SZ) DEVICE_UTC $(adb shell date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null | tr -d '\r') CALL_AT $MTS"
             say "ALARMS $1 (when lines):"
             adb shell dumpsys alarm 2>/dev/null | grep -o 'when [0-9]* com.omegalampo.makhrag' | sort -u | sed 's/^/WHEN /'
             say "ALARMS $1 (Alarm Clock section):"
@@ -289,7 +297,7 @@ jobs:
       - name: emulator screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.api-level }}
           target: default
           arch: x86_64
           profile: Nexus 5
@@ -305,9 +313,12 @@ jobs:
           git config user.email "lampo-bot@users.noreply.github.com"
           mkdir -p devshots && cp /tmp/ds/*.png devshots/ 2>/dev/null || true
           git add -A devshots
-          git commit -m "device screenshots run $GITHUB_RUN_ID" || echo "nothing to commit"
-          git pull --rebase --autostash origin main || true
-          git push origin HEAD:main 2>&1 | tail -5 || echo "push failed"
+          git commit -m "device screenshots run $GITHUB_RUN_ID api ${{ matrix.api-level }}" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
       - name: fail when no screenshots
         if: always()
         run: test -n "$(ls -A /tmp/ds 2>/dev/null)" || { echo "NO SCREENSHOTS"; exit 1; }
