@@ -1,0 +1,138 @@
+name: fakka 1123 trip walk
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  fakkam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: pillow
+        run: pip install --quiet pillow
+      - name: write the script
+        run: |
+          cat > tapgreen.py <<'PY'
+          import sys
+          from PIL import Image
+          im = Image.open(sys.argv[1]).convert('RGB')
+          w, h = im.size
+          px = im.load()
+          best = None
+          for y in range(int(h * 0.40), h, 2):
+              run = 0
+              start = 0
+              for x in range(0, w, 2):
+                  r, g, b = px[x, y]
+                  green = g > 110 and g > r + 40 and g > b + 30
+                  if green:
+                      if run == 0:
+                          start = x
+                      run += 1
+                  else:
+                      if run > 60 and (best is None or run > best[0]):
+                          best = (run, (start + x) // 2, y)
+                      run = 0
+              if run > 60 and (best is None or run > best[0]):
+                  best = (run, (start + w) // 2, y)
+          if best is None:
+              print("0 0")
+          else:
+              print(best[1], best[2])
+          PY
+          cat > fakkam.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fakkam; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapgreen(){ read X Y <<< "$(python3 tapgreen.py "$OUT/$1.png")"; say "GREEN $1 -> $X $Y"; if [ "$X" != "0" ]; then adb shell input tap "$X" "$Y"; fi; sleep 3; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb install -r test-apks/fakka-1.1.23-temp.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1
+          sleep 14
+          shot k0-onboard
+          adb shell input tap 99 199; sleep 3
+          shot k1-main
+          say "=== fare 125 through the keypad ==="
+          adb shell input tap 795 868; sleep 3
+          shot k2-keypad
+          adb shell input tap 817 1026; sleep 1
+          adb shell input tap 537 1026; sleep 1
+          adb shell input tap 537 1187; sleep 1
+          shot k3-keypad-125
+          adb shell input tap 705 1636; sleep 3
+          shot k4-main-125
+          say "=== start the trip ==="
+          tapgreen k4-main-125
+          shot k5-grid
+          say "=== seat 1: tap pays the fare ==="
+          adb shell input tap 842 618; sleep 3
+          shot k6-seat1
+          say "=== seat 2: long press 450ms opens the keypad ==="
+          adb shell input swipe 537 618 537 618 450; sleep 3
+          shot k7-longpress-keypad
+          adb shell input tap 537 1026; sleep 1
+          adb shell input tap 537 1510; sleep 1
+          adb shell input tap 537 1510; sleep 1
+          shot k8-keypad-200
+          adb shell input tap 705 1636; sleep 3
+          shot k9-seat2-200
+          say "=== seat 3 tap, seat 4 long press 150, seat 5 tap ==="
+          adb shell input tap 234 618; sleep 3
+          adb shell input swipe 842 792 842 792 450; sleep 3
+          shot k10-longpress-seat4
+          adb shell input tap 817 1026; sleep 1
+          adb shell input tap 537 1187; sleep 1
+          adb shell input tap 537 1510; sleep 1
+          adb shell input tap 705 1636; sleep 3
+          adb shell input tap 537 792; sleep 3
+          shot k11-grid-five
+          say "=== finish the trip ==="
+          adb shell input tap 547 1169; sleep 4
+          shot k12-summary
+          SH
+          chmod +x fakkam.sh
+          bash -n fakkam.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fakkam.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/fakkam/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "fakka 1.1.23 grid look $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/fakkam 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
