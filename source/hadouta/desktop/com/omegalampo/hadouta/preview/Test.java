@@ -40,6 +40,8 @@ public class Test {
         public void pickAudio(String sceneId) { }
         public void speak(String character, String text) { said.add(text); }
         public void stopSpeaking() { }
+        public void exportData() { }
+        public void importData() { }
     }
 
     public static void main(String[] args) {

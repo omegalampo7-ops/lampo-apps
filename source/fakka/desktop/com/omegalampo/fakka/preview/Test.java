@@ -29,6 +29,8 @@ public class Test {
             public void onChanged() {}
             public void haptic() {}
             public void onTripSaved(int t) {}
+            public void exportData() {}
+            public void importData() {}
         };
         render();
         eq("start screen", app.screen, App.HOME);

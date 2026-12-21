@@ -32,6 +32,8 @@ public class Scenario {
             public void onChanged() {}
             public void haptic() {}
             public void onTripSaved(int total) {}
+            public void exportData() {}
+            public void importData() {}
         };
 
         System.out.println("-- fare 7.50, rider 1 hands 20");

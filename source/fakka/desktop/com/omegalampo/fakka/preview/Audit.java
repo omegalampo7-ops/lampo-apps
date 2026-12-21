@@ -42,6 +42,8 @@ public class Audit {
             public void onChanged() {}
             public void haptic() {}
             public void onTripSaved(int total) {}
+            public void exportData() {}
+            public void importData() {}
         };
 
         shot("fakka-01-home");

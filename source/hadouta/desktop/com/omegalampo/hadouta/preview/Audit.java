@@ -40,6 +40,8 @@ public class Audit {
             public void stopSpeaking() {}
             public void pickImage(String sceneId) {}
             public void pickAudio(String sceneId) {}
+            public void exportData() {}
+            public void importData() {}
         };
 
         shot("hadouta-01-library");

@@ -36,6 +36,8 @@ public class Walk {
             public void stopSpeaking() {}
             public void pickImage(String s) {}
             public void pickAudio(String s) {}
+            public void exportData() {}
+            public void importData() {}
         };
 
         app.open(0);

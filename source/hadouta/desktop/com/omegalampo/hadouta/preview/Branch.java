@@ -31,6 +31,8 @@ public class Branch {
             public void stopSpeaking() {}
             public void pickImage(String s) {}
             public void pickAudio(String s) {}
+            public void exportData() {}
+            public void importData() {}
         };
         app.open(0);
         shot("branchB-01-start");

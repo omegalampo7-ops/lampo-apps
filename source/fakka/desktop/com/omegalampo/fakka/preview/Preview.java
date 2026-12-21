@@ -34,6 +34,8 @@ public class Preview {
             public void onChanged() {}
             public void haptic() {}
             public void onTripSaved(int total) {}
+            public void exportData() {}
+            public void importData() {}
         };
         String fonts = args.length > 1 ? args[1] : "/home/sandbox/apps/fakka/assets/fonts";
 
