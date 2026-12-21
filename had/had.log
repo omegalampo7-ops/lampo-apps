@@ -2,23 +2,26 @@ APK_BYTES 9546559
 APK_SHA dcb4b052f9982941
 APK_VER 1.2.7
 APK_GMS 1
-SHOT a0-fresh 115200
+SHOT a0-fresh 114462
 STEP new-story
-SHOT c1-title-dialog 104087
-SHOT c2-typed 141346
-SHOT c3-after-ok 103366
+SHOT c1-title-dialog 103410
+SHOT c2-typed 140521
+SHOT c3-after-ok 102695
 STEP first-scene
-SHOT c4-scene-typed 139823
-SHOT c5-after-scene-ok 115200
-  mCurrentFocus=Window{8d8311c u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT c6-home 598059
+SHOT c4-scene-typed 138890
+SHOT c5-after-scene-ok 86430
+  mCurrentFocus=Window{5eccf66 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT c6-home 597242
+MD5_FRESH 2d89984c3068eb0d819a007c96cb31a4
+MD5_HOME 38a80f51caeb316a9f39d00e2116dc87
 STEP force-stop
-SHOT d1-reopen 114454
+SHOT d1-reopen 110867
+MD5_REOPEN a1d091faf4e782f1353f23d8885a29d1
 STEP about
-SHOT e1-about 168853
+SHOT e1-about 168826
 STEP export
-SHOT e2-picker 63659
-  mCurrentFocus=Window{87031ae u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
+SHOT e2-picker 63612
+  mCurrentFocus=Window{534cb54 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
 DUMP /tmp/shots/picker.xml 17385
 PICKER_LABELS Downloads|FILES IN DOWNLOADS|No items|SAVE|hadouta-backup.json|
 PICKER_NODES_BEGIN
@@ -26,29 +29,26 @@ PICKER_NODES_END
 NOMATCH n3-save
 NOMATCH n3-save2
 COORD_TAP 924 2163
-  mCurrentFocus=Window{9f1c4dc u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT e3-after-save 168853
+  mCurrentFocus=Window{541a0f8 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT e3-after-save 168826
 SAVED_OK
-FILES_AFTER_EXPORT total 8;-rw------- 1 u0_a166 u0_a166 38 2026-12-21 00:55 hadouta-backup.json;
-BACKUP_TEXT {"app":"hadouta","format":1,"data":{}}
-BACKUP_HEX 0000000   {   "   a   p   p   "   :   "   h   a   d   o   u   t   a   "|0000016   ,   "   f   o   r   m   a   t   "   :   1   ,   "   d   a   t|0000032   a   "   :   {   }   }|0000038|
-SHOT f0-after-clear 114454
+FILES_AFTER_EXPORT total 8;-rw------- 1 u0_a162 u0_a162 452 2026-12-21 01:05 hadouta-backup.json;
+BACKUP_TEXT {"app":"hadouta","format":1,"data":{"tales":"[\"{\\\"id\\\":\\\"u1797815079558\\\",\\\"title\\\":\\\"MYSTORY77\\\",\\\"hook\\\":\\\"حكايتك انت\\\",\\\"style\\\":\\\"night\\\",\\\"start\\\":\\\"s1\\\",\\\"scenes\\\":[{\\\"id\\\":\\\"s1\\\",\\\"text\\\":\\\"SCENE_ONE_LINE\\\",\\\"character\\\":\\\"\\\",\\\"image\\\":\\\"\\\",\\\"audio\\\":\\\"\\\",\\\"ending\\\":false,\\\"endingName\\\":\\\"\\\",\\\"choices\\\":[],\\\"targets\\\":[]}]}\"]"}}
+BACKUP_HEX 0000000   {   "   a   p   p   "   :   "   h   a   d   o   u   t   a   "|0000016   ,   "   f   o   r   m   a   t   "   :   1   ,   "   d   a   t|0000032   a   "   :   {   "   t   a   l   e   s   "   :   "   [   \   "|0000048   {   \   \   \   "   i   d   \   \   \   "   :   \   \   \   "|0000064   u   1   7   9   7   8   1   5   0   7   9   5   5   8   \   \|0000080   \   "   ,   \   \   \   "   t   i   t   l   e   \   \   \   "|
+SHOT f0-after-clear 114438
 STEP import-about
-SHOT f1-about 168853
-  mCurrentFocus=Window{28b90a5 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-STEP import-back
-  mCurrentFocus=Window{84883f5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-SHOT f2-after-back 597677
+SHOT f1-about 168826
+  mCurrentFocus=Window{29deb30 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
 STEP import-tap
-SHOT f3-import-picker 160906
-  mCurrentFocus=Window{128753d u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
-DUMP /tmp/shots/import.xml 6658
-IMPORT_LABELS Accept &amp; continue|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.|Help make Chrome better by sending usage statistics and crash reports to Google.|Welcome to Chrome|
+SHOT f3-import-picker 168826
+  mCurrentFocus=Window{29deb30 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+DUMP /tmp/shots/import.xml 2464
+IMPORT_LABELS 
 IMPORT_NODES_BEGIN
 IMPORT_NODES_END
 NOMATCH n6-file
 NOMATCH n6-json
-SHOT f4-after-import 161605
-  mCurrentFocus=Window{128753d u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
+SHOT f4-after-import 168826
+  mCurrentFocus=Window{29deb30 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
 FATAL 0
 DONE
