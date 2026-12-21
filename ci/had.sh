@@ -45,7 +45,7 @@ say "STEP force-stop"; adb shell am force-stop com.omegalampo.hadouta >/dev/null
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1; sleep 9
 shot d1-reopen; say "MD5_REOPEN $(md5sum "$OUT/d1-reopen.png" | cut -d" " -f1)"
 say "STEP about"; adb shell input tap 540 2097; sleep 5; shot e1-about
-say "STEP export"; adb shell input tap 757 1801; sleep 6; shot e2-picker; focus
+say "STEP export"; adb shell input tap 755 1855; sleep 6; shot e2-picker; focus
 dumpui "$OUT/picker.xml"
 say "PICKER_LABELS $(labels "$OUT/picker.xml")"
 say "PICKER_NODES_BEGIN"; nodes "$OUT/picker.xml"; say "PICKER_NODES_END"
@@ -59,12 +59,14 @@ adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
 sleep 9; shot f0-after-clear
 say "STEP import-about"; adb shell input tap 540 2097; sleep 5; shot f1-about; focus
-say "STEP import-tap"; adb shell input tap 754 1920; sleep 7; shot f3-import-picker; focus
+say "STEP import-tap"; adb shell input tap 755 1993; sleep 7; shot f3-import-picker; focus
+say "MD5_ABOUT $(md5sum "$OUT/f1-about.png" | cut -d" " -f1)"; say "MD5_AFTERIMPORTTAP $(md5sum "$OUT/f3-import-picker.png" | cut -d" " -f1)"
 dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
-tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json
+tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json || { say "COORD_TAP4 540 620"; adb shell input tap 540 620; }
 sleep 7; shot f4-after-import; focus
 adb logcat -d > "$OUT/had.logcat" 2>/dev/null
+say "LOGCAT_APP $(grep -i hadouta "$OUT/had.logcat" | tail -25 | tr '\n' '|')"
 say "FATAL $(grep -ac 'FATAL EXCEPTION' "$OUT/had.logcat")"
 say DONE
