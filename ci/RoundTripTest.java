@@ -76,8 +76,9 @@ public final class RoundTripTest {
         for (Tale t : app2.library) if ("MYSTORY77".equals(t.title)) found = t;
         check("library after restore has MYSTORY77", found != null, "library=" + app2.library.size());
         if (found != null) {
-            check("scene text survived", found.scenes.size() == 1 && "SCENE_ONE_LINE".equals(found.scenes.get(0).text),
-                    "scenes=" + found.scenes.size());
+            Tale.Scene s1 = found.scenes.get("s1");
+            check("scene text survived", s1 != null && "SCENE_ONE_LINE".equals(s1.text),
+                    "scenes=" + found.scenes.size() + " keys=" + found.scenes.keySet());
             check("tale id survived", "u1".equals(found.id), "id=" + found.id);
         }
 
