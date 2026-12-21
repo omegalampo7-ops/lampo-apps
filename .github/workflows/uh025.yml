@@ -1,0 +1,85 @@
+name: underhold 025 file url
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  uh025:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > uh025.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/uh025; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/uh025.apk 2>&1 | tee "$OUT/install.txt"
+          adb shell dumpsys package com.omegasong.underhold 2>/dev/null | grep -E 'versionName|versionCode' | head -2 | tee "$OUT/pkg.txt"
+          say "=== requested permissions ==="
+          adb shell dumpsys package com.omegasong.underhold 2>/dev/null | sed -n '/requested permissions/,/install permissions/p' | head -12 | tee "$OUT/perms.txt"
+          adb shell pm clear com.omegasong.underhold >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegasong.underhold/.Main 2>&1 | tee "$OUT/cold.txt"
+          sleep 4; shot w1-t4
+          sleep 3; shot w2-t7
+          say "=== LANDSCAPE 1920x1080: tap Start playing ==="
+          adb shell input tap 888 826; sleep 4; shot w3-start
+          sleep 3; shot w4-start2
+          say "=== move: drag left area ==="
+          adb shell input swipe 500 800 200 800 600; sleep 2; shot w5-move
+          adb shell input swipe 200 800 500 800 600; sleep 2; shot w6-move2
+          say "=== dig: tap a block low-left ==="
+          adb shell input tap 300 950; sleep 2; shot w7-dig
+          adb shell input tap 420 620; sleep 2; shot w8-dig2
+          say "=== jump + menu ==="
+          adb shell input tap 1630 708; sleep 2; shot w9-jump
+          adb shell input tap 1541 82; sleep 3; shot w10-menu
+          adb shell input keyevent 4; sleep 2; shot w11-after
+          say "=== focus ==="
+          adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -2 | tee "$OUT/focus.txt"
+          adb shell dumpsys input 2>/dev/null | grep -iE "SurfaceOrientation" | head -2 | tee -a "$OUT/focus.txt"
+          say "=== full logcat ==="
+          adb logcat -d -v time > "$OUT/logcat-full.txt" 2>&1 || true
+          wc -l "$OUT/logcat-full.txt"
+          say "=== UHCON ==="; grep -aE "UHCON|LOCALSERVER" "$OUT/logcat-full.txt" | head -20 | tee "$OUT/uhcon.txt"
+          say "=== webview errors ==="; grep -aiE "ERR_|net::|cleartext|EACCES" "$OUT/logcat-full.txt" | head -20 | tee "$OUT/neterr.txt"
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/w*.png
+
+          SH
+          chmod +x uh025.sh && bash -n uh025.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash uh025.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uh025
+          path: /tmp/uh025
+          if-no-files-found: warn
+          retention-days: 7
