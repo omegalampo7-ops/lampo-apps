@@ -1,0 +1,88 @@
+name: last frontier 03 full checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  tlf07:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > tlf07.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/tlf07; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/tlf07.apk 2>&1 | tee "$OUT/install.txt"
+          adb shell dumpsys package com.omegalampo.lastfrontier 2>/dev/null | grep -E 'versionName|versionCode' | head -2 | tee "$OUT/pkg.txt"
+          adb shell pm clear com.omegalampo.lastfrontier >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2 | tee "$OUT/cold.txt"
+          sleep 12; shot b1-title
+          say "=== 1 open, start ==="
+          adb shell input tap 888 985; sleep 7; shot b2-game
+          sleep 3; shot b3-game2
+          say "=== 2 move 3s + dig under the player ==="
+          adb shell input swipe 700 700 1500 700 3000; sleep 2; shot b4-moved
+          adb shell input tap 960 880; sleep 2; shot b5-dig1
+          adb shell input tap 960 880; sleep 2; shot b6-dig2
+          say "=== 3 inventory / craft ==="
+          adb shell input tap 1541 82; sleep 4; shot b7-menu
+          adb shell input tap 1200 400; sleep 3; shot b8-tab1
+          adb shell input tap 800 400; sleep 3; shot b9-tab2
+          adb shell input tap 1000 600; sleep 3; shot b10-craft
+          adb shell input keyevent 4; sleep 3; shot b11-closed
+          say "=== 4 chop 6x with a shot each ==="
+          for i in 1 2 3 4 5 6; do adb shell input tap 1296 726; sleep 2; shot bC$i; done
+          say "=== 5 SAVE: force-stop then relaunch ==="
+          adb shell am force-stop com.omegalampo.lastfrontier; sleep 5
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2 | tee "$OUT/relaunch.txt"
+          sleep 12; shot b12-relaunch-title
+          adb shell input tap 888 985; sleep 8; shot b13-relaunch-game
+          sleep 4; shot b14-relaunch-game2
+          say "=== focus ==="
+          adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -2 | tee "$OUT/focus.txt"
+          say "=== logcat ==="
+          adb logcat -d -v time > "$OUT/logcat-full.txt" 2>&1 || true
+          say "=== UHCON / SERVE / MISS ==="; grep -aE "UHCON|SERVE|MISS|appassets|LOCALSERVER" "$OUT/logcat-full.txt" | head -30 | tee "$OUT/uhcon.txt"
+          say "=== JS console ==="; grep -aiE "CONSOLE|Uncaught|Error" "$OUT/logcat-full.txt" | head -30 | tee "$OUT/js.txt"
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/b*.png
+
+          SH
+          chmod +x tlf07.sh && bash -n tlf07.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash tlf07.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlf07
+          path: /tmp/tlf07
+          if-no-files-found: warn
+          retention-days: 7
