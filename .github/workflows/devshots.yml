@@ -219,7 +219,7 @@ jobs:
           sleep 2
           say "PREFS:"
           MP=/data/data/com.omegalampo.makhrag/shared_prefs/makhrag.xml
-          say "PREFS_FILE: $(adb shell stat -c '%u:%g %s bytes' $MP 2>&1 | tr -d '\r')"
+          say "PREFS_FILE: $(adb shell stat -c '%u:%g %s' $MP 2>&1 | tr -d '\r')"
           if adb shell "cat $MP" 2>/dev/null | grep -q '<map>'; then
             adb shell "cat $MP" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
             say "PREFS_READ_AS root (run-as refuses a non-debuggable build)"
@@ -241,6 +241,45 @@ jobs:
           say "ALARM AFTER APP OPEN (grep makhrag):"
           adb shell dumpsys alarm 2>/dev/null | grep -i makhrag | head -10 || say "(still no makhrag alarm after the app was opened)"
           shot "makhrag-after-reboot" "default(launcher) after reboot"
+
+          # Does opening the app remove a scheduled alarm? Two identical rounds, each with
+          # the alarm state at every step and the AlarmManager/ActivityManager log around
+          # the moment the app is opened.
+          for round in 1 2; do
+            say "=== APP OPEN ALARM ROUND $round ==="
+            adb shell am force-stop $MAKHRAG >/dev/null 2>&1
+            OTS=$(($(date +%s)*1000 + 240000))
+            OID=$((OTS*1000 + 1))
+            printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" "<map>" "    <string name=\"calls\">$OID|$OTS|ماما</string>" "</map>" > /tmp/makhrag-open.xml
+            adb push /tmp/makhrag-open.xml /data/local/tmp/makhrag-open.xml >/dev/null 2>&1
+            OU=$(adb shell stat -c '%u' /data/data/$MAKHRAG 2>/dev/null | tr -d '\r')
+            adb shell "mkdir -p $MD" 2>/dev/null
+            adb shell "cat /data/local/tmp/makhrag-open.xml > $MD/makhrag.xml" 2>/dev/null
+            adb shell "rm -f $MD/makhrag.xml.bak" 2>/dev/null
+            adb shell "chown ${OU}:${OU} $MD/makhrag.xml; chmod 660 $MD/makhrag.xml" 2>/dev/null
+            adb shell "restorecon -R $MD" 2>/dev/null
+            say "ROUND$round SEED_CALL id=$OID at=$OTS (due in 4 min)"
+            open_home $MAKHRAG; sleep 4
+            say "ROUND$round ALARM AFTER FIRST OPEN:"
+            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none after first open)"
+            adb shell am force-stop $MAKHRAG >/dev/null 2>&1; sleep 2
+            say "ROUND$round ALARM AFTER FORCE-CLOSE:"
+            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none after force-close)"
+            adb logcat -c >/dev/null 2>&1 || true
+            say "ROUND$round OPENING THE APP NOW"
+            adb shell am start -n $MAKHRAG/.MainActivity >/dev/null 2>&1
+            sleep 1
+            say "ROUND$round ALARM 1s AFTER OPEN:"
+            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none 1s after open)"
+            sleep 4
+            say "ROUND$round LOGCAT (AlarmManager|ActivityManager|makhrag):"
+            adb logcat -d -v time 2>/dev/null | grep -iE 'AlarmManager|ActivityManager|makhrag' | head -120
+            say "ROUND$round PREFS AFTER OPEN:"
+            adb shell "cat $MD/makhrag.xml" 2>/dev/null | tr -d '\r' | sed 's/^/PREFS /'
+            say "ROUND$round ALARM 5s AFTER OPEN:"
+            adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(none 5s after open)"
+            sleep 2
+          done
 
           ls -l "$OUT"
           say DONE
