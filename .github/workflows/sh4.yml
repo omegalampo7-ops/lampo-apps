@@ -1,0 +1,89 @@
+name: store shots round 4
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  sh4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > sh4.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/sh4; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          say "########## MELODIA"
+          adb install -r test-apks/melodia.apk >/dev/null 2>&1 || say MEL_INSTALL_FAIL
+          adb shell pm clear com.melodia.app >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.melodia.app/com.melodia.MainActivity 2>&1 | tail -2
+          sleep 8; shot s1-main
+          adb shell input tap 540 545; sleep 2
+          adb shell input text "Amr%sDiab"; sleep 3
+          adb shell input tap 540 745; sleep 14
+          adb shell input keyevent 4; sleep 3; shot s2-results
+          adb shell input tap 540 1206; sleep 7; shot s3-detail
+          adb shell input keyevent 4; sleep 3
+          adb shell input tap 540 1422; sleep 7; shot s4-detail2
+          adb shell input keyevent 4; sleep 2
+          adb shell input swipe 540 1400 540 1000 500; sleep 3; shot s5-results-scroll
+          say "########## DISCOVER"
+          adb install -r test-apks/discover.apk >/dev/null 2>&1 || say DIS_INSTALL_FAIL
+          adb shell pm clear com.lampo.discoverdisease >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.lampo.discoverdisease/com.lampo.discoverdisease.MainActivity 2>&1 | tail -2
+          sleep 15; shot s6-disc
+          adb shell input tap 860 1613; sleep 5; shot s7-main
+          adb shell input tap 400 1314; sleep 2
+          adb shell input tap 612 1314; sleep 3; shot s8-symptoms
+          adb shell input tap 709 1807; sleep 7; shot s9-result
+          adb shell input swipe 540 1400 540 900 500; sleep 3; shot s10-result2
+          say "########## LAMPBOOK"
+          adb install -r test-apks/lb2914.apk >/dev/null 2>&1 || say LB_INSTALL_FAIL
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.omegasong.lampbook/com.omegasong.lampbook.Main 2>&1 | tail -2
+          sleep 18; shot s11-main
+          adb shell input tap 985 127; sleep 9; shot s12-chest
+          adb shell input tap 540 658; sleep 14; shot s13-treasure
+          adb shell input keyevent 4; sleep 4
+          adb shell input swipe 540 1600 540 900 400; sleep 3; shot s14-chest2
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== md5 ==="; md5sum "$OUT"/s*.png
+
+          SH
+          chmod +x sh4.sh && bash -n sh4.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash sh4.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh4
+          path: /tmp/sh4
+          if-no-files-found: warn
+          retention-days: 7
