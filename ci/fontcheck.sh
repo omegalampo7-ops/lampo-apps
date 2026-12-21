@@ -26,4 +26,3 @@ tap 500 940
 adb exec-out screencap -p > "$OUT/hadouta-03-about.png"
 ls -l "$OUT"
 say DONE
-# negtest 1797822292
