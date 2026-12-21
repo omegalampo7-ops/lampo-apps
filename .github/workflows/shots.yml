@@ -1,9 +1,9 @@
 name: App screenshots
 
-# Installs the published APKs from apps/ on an x86_64 emulator and takes real screenshots.
-# The network is switched off before each launch: the release APKs carry the live AdMob ids, and an
-# ad request from an emulator is invalid traffic on the owner's account.
-# Every line of the script runs as its own shell command, so there are no functions and no blocks.
+# Installs the published APKs from apps/ on an emulator and takes real screenshots.
+# Google Play services stays in place, but every ad domain is pointed at 127.0.0.1 first: the ad SDK
+# still initialises, the request goes nowhere, and no real ad request reaches Google's account.
+# Each run writes into shots/<run id>/ so parallel work in this repo cannot collide.
 
 on:
   workflow_dispatch:
@@ -26,52 +26,66 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          target: default
+          target: google_apis
           arch: x86_64
           profile: pixel_5
           disable-animations: true
           script: |
             set -x
-            mkdir -p shots/$GITHUB_RUN_ID
-            # No Google Play services on this image, so AdMob cannot serve a real ad here. That keeps
-            # the owner's account clean without cutting the network the app itself may need.
+            OUT=shots/$GITHUB_RUN_ID
+            mkdir -p $OUT
+            adb root
+            sleep 3
+            adb shell "echo '127.0.0.1 googleads.g.doubleclick.net' >> /etc/hosts"
+            adb shell "echo '127.0.0.1 pubads.g.doubleclick.net' >> /etc/hosts"
+            adb shell "echo '127.0.0.1 googleads4.g.doubleclick.net' >> /etc/hosts"
+            adb shell "echo '127.0.0.1 ads.youtube.com' >> /etc/hosts"
+            adb shell "echo '127.0.0.1 pagead2.googlesyndication.com' >> /etc/hosts"
+            adb shell cat /etc/hosts
+            adb shell settings put global sysui_demo_allowed 1
+            adb shell am broadcast -a com.android.systemui.demo -e command enter
+            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+            adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+            adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4
             adb install -r apps/fakka-1.1.13.apk
-            adb shell am start -W -n com.omegalampo.fakka/.MainActivity || adb shell monkey -p com.omegalampo.fakka -c android.intent.category.LAUNCHER 1
-            sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*fakka" || adb logcat -d | tail -60
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/fakka-1.png
-            adb shell input swipe 540 1600 540 800 300
-            sleep 3
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/fakka-2.png
+            adb shell am start -W -n com.omegalampo.fakka/.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity
+            adb exec-out screencap -p > $OUT/fakka-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.fakka/" && echo ok > $OUT/fakka.ok || echo bad > $OUT/fakka.bad
+            adb shell pidof com.omegalampo.fakka || echo "fakka not running"
+            adb logcat -d | grep -iE "fatal|androidruntime.*fakka" | tail -20
             adb shell am force-stop com.omegalampo.fakka
-            adb install -r apps/makhrag-1.0.19.apk
-            adb shell monkey -p com.omegalampo.makhrag -c android.intent.category.LAUNCHER 1
-            sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*makhrag" || adb logcat -d | tail -60
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/makhrag-1.png
-            adb shell input swipe 540 1600 540 800 300
-            sleep 3
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/makhrag-2.png
-            adb shell am force-stop com.omegalampo.makhrag
             adb install -r apps/hadouta-1.2.3.apk
-            adb shell monkey -p com.omegalampo.hadouta -c android.intent.category.LAUNCHER 1
-            sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*hadouta" || adb logcat -d | tail -60
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/hadouta-1.png
-            adb shell input swipe 540 1600 540 800 300
-            sleep 3
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/hadouta-2.png
+            adb shell am start -W -n com.omegalampo.hadouta/.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity
+            adb exec-out screencap -p > $OUT/hadouta-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.hadouta/" && echo ok > $OUT/hadouta.ok || echo bad > $OUT/hadouta.bad
+            adb shell pidof com.omegalampo.hadouta || echo "hadouta not running"
+            adb logcat -d | grep -iE "fatal|androidruntime.*hadouta" | tail -20
             adb shell am force-stop com.omegalampo.hadouta
+            adb install -r apps/makhrag-1.0.19.apk
+            adb shell am start -W -n com.omegalampo.makhrag/.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity
+            adb exec-out screencap -p > $OUT/makhrag-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.makhrag/" && echo ok > $OUT/makhrag.ok || echo bad > $OUT/makhrag.bad
+            adb shell input tap 540 820
+            sleep 4
+            adb exec-out screencap -p > $OUT/makhrag-2.png
+            adb shell am force-stop com.omegalampo.makhrag
             adb install -r apps/lampo-note-1.0.30.apk
-            adb shell monkey -p com.lampo.note -c android.intent.category.LAUNCHER 1
-            sleep 12
-            adb shell dumpsys window | grep -q "mCurrentFocus.*lampo" || adb logcat -d | tail -60
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/lampo-note-1.png
-            adb shell input swipe 540 1600 540 800 300
-            sleep 3
-            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/lampo-note-2.png
+            adb shell am start -W -n com.lampo.note/.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity
+            adb exec-out screencap -p > $OUT/lampo-note-1.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.lampo.note/" && echo ok > $OUT/lampo-note.ok || echo bad > $OUT/lampo-note.bad
             adb shell am force-stop com.lampo.note
-            ls -l shots
+            ls -l $OUT
+            cat $OUT/*.ok $OUT/*.bad
+            test -z "$(ls $OUT/*.bad 2>/dev/null)" || exit 1
       - name: Keep the shots as an artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -85,5 +99,5 @@ jobs:
           git config user.name "lampo-bot"
           git config user.email "lampo-bot@users.noreply.github.com"
           git add shots
-          git commit -m "emulator screenshots of the four apps, run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git commit -m "emulator screenshots, run $GITHUB_RUN_ID" || echo "nothing to commit"
           git push || echo "push failed"
