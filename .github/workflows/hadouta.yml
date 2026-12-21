@@ -1,0 +1,130 @@
+name: hadouta 133 shots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  hadouta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: pillow
+        run: pip install --quiet pillow
+      - name: write the script
+        run: |
+          cat > hadouta.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/hadouta; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          gold(){ python3 /tmp/gold.py "$OUT/$1.png" "$1"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          cp test-apks/hadouta-1.3.3-temp.apk /tmp/hadouta.apk
+          sha256sum /tmp/hadouta.apk
+          adb install -r /tmp/hadouta.apk || say INSTALL_FAILED
+          adb shell pm list packages | grep -i omegalampo | tr -d '\r' | sed 's/^/PKGLIST /'
+          adb shell dumpsys package com.omegalampo.hadouta | grep -E 'versionName|versionCode' | tr -d '\r' | sed 's/^/PKG /'
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
+          sleep 14
+          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
+          shot h1-home
+          gold h1-home
+          say "=== tap the biggest gold region ==="
+          read -r GX GY < /tmp/goldxy.txt || true
+          say "GOLDTAP $GX $GY"
+          tapxy "${GX:-540}" "${GY:-1500}" new-story 5
+          shot h2-after-new-story
+          gold h2-after-new-story
+          read -r GX2 GY2 < /tmp/goldxy.txt || true
+          say "GOLDTAP2 $GX2 $GY2"
+          tapxy "${GX2:-540}" "${GY2:-1500}" second-tap 5
+          shot h3-after-second
+          shot h4-final
+          SH
+          cat > /tmp/gold.py <<'PY'
+          import sys
+          from PIL import Image
+          p = sys.argv[1]
+          im = Image.open(p).convert('RGB')
+          w, h = im.size
+          px = im.load()
+          rows = {}
+          for y in range(0, h, 2):
+              cnt = 0; xs = []
+              for x in range(0, w, 2):
+                  r, g, b = px[x, y]
+                  if r > 165 and 115 < g < 215 and b < 105 and (r - b) > 100:
+                      cnt += 1; xs.append(x)
+              if cnt > 3:
+                  rows[y] = (cnt, min(xs), max(xs))
+          print("IMGSIZE", w, h, "GOLDROWS", len(rows))
+          bands = []
+          cur = None
+          for y in sorted(rows):
+              if cur and y - cur[1] <= 6:
+                  cur[1] = y
+                  cur[2] = max(cur[2], rows[y][0])
+                  cur[3] = min(cur[3], rows[y][1])
+                  cur[4] = max(cur[4], rows[y][2])
+              else:
+                  if cur: bands.append(cur)
+                  cur = [y, y, rows[y][0], rows[y][1], rows[y][2]]
+          if cur: bands.append(cur)
+          best = None
+          for b in bands:
+              tot = 0
+              for y in range(b[0], b[1] + 1, 2):
+                  if y in rows: tot += rows[y][0]
+              print("BAND y=%d..%d x=%d..%d rows=%d px=%d" % (b[0], b[1], b[3], b[4], b[1]-b[0]+1, tot))
+              if best is None or tot > best[0]:
+                  best = (tot, (b[3]+b[4])//2, (b[0]+b[1])//2)
+          if best:
+              print("BEST px=%d center=%d,%d" % best)
+              open('/tmp/goldxy.txt','w').write("%d %d" % (best[1], best[2]))
+          PY
+          chmod +x hadouta.sh
+          bash -n hadouta.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash hadouta.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/hadouta/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "hadouta 1.3.3 shots $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/hadouta 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
