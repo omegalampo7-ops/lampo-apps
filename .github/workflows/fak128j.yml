@@ -1,0 +1,68 @@
+name: fakka native trip grid 125
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  fak128j:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > fak128j.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fak128j; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/fakka-1128.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.fakka/.MainActivity 2>&1 | tee "$OUT/p-coldstart.txt"
+          sleep 20; shot p0-boot
+          adb shell input tap 93 160; sleep 3; shot p1-main
+          adb shell input tap 723 868; sleep 7; shot p2-keypad
+          adb shell input tap 793 879;  sleep 2; shot p3-d1
+          adb shell input tap 537 879;  sleep 2; shot p4-d2
+          adb shell input tap 537 1025; sleep 2; shot p5-d5
+          adb shell input tap 707 1552; sleep 4; shot p6-main125
+          say "=== start trip (537,1205) ==="
+          adb shell input tap 537 1205; sleep 8; shot p7-grid
+          adb shell input tap 843 700; sleep 3; shot p8-seat1
+          adb shell input tap 540 700; sleep 3; shot p9-seat2
+          adb shell input tap 843 900; sleep 3; shot p10-seat3
+          adb logcat -b crash -d > "$OUT/p-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/p-crash.txt"
+          SH
+          chmod +x fak128j.sh && bash -n fak128j.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fak128j.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fak128j
+          path: /tmp/fak128j/
+          if-no-files-found: warn
+          retention-days: 7
