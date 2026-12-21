@@ -9,14 +9,11 @@ nodes(){ tr '<' '\n<' < "$1" 2>/dev/null | grep -E 'bounds=' | head -60; }
 tapel(){ f=$1; pat=$2; lbl=$3
   while IFS= read -r hit; do
     b=$(printf '%s' "$hit" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1 | grep -o '[0-9][0-9]*')
-    # shellcheck disable=SC2086
     set -- $b
     if [ $# -lt 4 ]; then continue; fi
     if [ "$1" -eq "$3" ] || [ "$2" -eq "$4" ]; then continue; fi
     x=$(( ($1+$3)/2 )); y=$(( ($2+$4)/2 ))
-    say "TAP $lbl $x $y from $1,$2,$3,$4"
-    adb shell input tap $x $y
-    return 0
+    say "TAP $lbl $x $y from $1,$2,$3,$4"; adb shell input tap $x $y; return 0
   done < <(tr '<' '\n<' < "$f" 2>/dev/null | grep -i -E "$pat")
   say "NOMATCH $lbl"; return 1
 }
@@ -35,37 +32,40 @@ sleep 2
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
 sleep 10
 shot a0-fresh
-dumpui "$OUT/app0.xml"
-say "APP0_LABELS $(labels "$OUT/app0.xml")"
-say "STEP about"; adb shell input tap 540 2097; sleep 5; shot a1-about; focus
-say "STEP export"; adb shell input tap 757 1801; sleep 6; shot a2-picker; focus
+say "STEP new-story"; adb shell input tap 540 1906; sleep 3; shot c1-title-dialog
+adb shell input tap 540 1026; sleep 1
+adb shell input text "MYSTORY77"; sleep 2; shot c2-typed
+adb shell input tap 889 984; sleep 4; shot c3-after-ok
+say "STEP first-scene"; adb shell input tap 540 1000; sleep 1
+adb shell input text "SCENE_ONE_LINE"; sleep 2; shot c4-scene-typed
+adb shell input tap 886 1335; sleep 4; shot c5-after-scene-ok
+focus
+adb shell input keyevent 4; sleep 3; shot c6-home
+say "STEP force-stop"; adb shell am force-stop com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1; sleep 9
+shot d1-reopen
+say "STEP about"; adb shell input tap 540 2097; sleep 5; shot e1-about
+say "STEP export"; adb shell input tap 757 1801; sleep 6; shot e2-picker; focus
 dumpui "$OUT/picker.xml"
 say "PICKER_LABELS $(labels "$OUT/picker.xml")"
 say "PICKER_NODES_BEGIN"; nodes "$OUT/picker.xml"; say "PICKER_NODES_END"
 tapel "$OUT/picker.xml" 'text="SAVE"' n3-save || tapel "$OUT/picker.xml" 'container_save' n3-save2 || { say "COORD_TAP 924 2163"; adb shell input tap 924 2163; }
-sleep 8; focus; shot a3-after-save
-if havefile; then say "SAVED_OK"; else
-  say "COORD_TAP2 924 2163"; adb shell input tap 924 2163; sleep 8; focus; shot a4-after-save2
-fi
+sleep 8; focus; shot e3-after-save
+if havefile; then say "SAVED_OK"; else say "COORD_TAP2 924 2163"; adb shell input tap 924 2163; sleep 8; focus; shot e4-after-save2; fi
 say "FILES_AFTER_EXPORT $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
 say "BACKUP_TEXT $(adb shell 'cat /sdcard/Download/hadouta-backup.json 2>/dev/null' | tr '\n' ' ')"
-say "BACKUP_HEX $(adb shell 'od -A d -c /sdcard/Download/hadouta-backup.json 2>/dev/null' | head -4 | tr '\n' '|')"
+say "BACKUP_HEX $(adb shell 'od -A d -c /sdcard/Download/hadouta-backup.json 2>/dev/null' | head -6 | tr '\n' '|')"
 adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
-sleep 9; shot b0-after-clear
-dumpui "$OUT/app1.xml"
-say "APP1_LABELS $(labels "$OUT/app1.xml")"
-say "FILES_AFTER_CLEAR $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
-say "STEP import-about"; adb shell input tap 540 2097; sleep 5; shot b1-about; focus
-say "STEP import"; adb shell input tap 757 1932; sleep 6; shot b2-import-picker; focus
+sleep 9; shot f0-after-clear
+say "STEP import-about"; adb shell input tap 540 2097; sleep 5; shot f1-about; focus
+say "STEP import-back"; adb shell input keyevent 4; sleep 2; focus; shot f2-after-back
+say "STEP import-tap"; adb shell input tap 757 1932; sleep 7; shot f3-import-picker; focus
 dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
-tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json || { say "COORD_TAP3 540 620"; adb shell input tap 540 620; }
-sleep 7; shot b3-after-import; focus
-dumpui "$OUT/app2.xml"
-say "APP2_LABELS $(labels "$OUT/app2.xml")"
+tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json
+sleep 7; shot f4-after-import; focus
 adb logcat -d > "$OUT/had.logcat" 2>/dev/null
-say "LOGCAT_IO $(grep -iE 'FileNotFoundException|SecurityException|IOException' "$OUT/had.logcat" | tail -15 | tr '\n' '|')"
 say "FATAL $(grep -ac 'FATAL EXCEPTION' "$OUT/had.logcat")"
 say DONE
