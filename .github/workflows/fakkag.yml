@@ -1,0 +1,103 @@
+name: fakka 122 shots2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  fakkag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > fakkag.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fakkag; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb install -r test-apks/fakka-1.1.22-temp.apk || say INSTALL_FAILED
+          adb shell dumpsys package com.omegalampo.fakka | grep -E 'versionName|versionCode' | tr -d '\r' | sed 's/^/PKG /'
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1
+          sleep 14
+          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
+          shot g0-home
+          say "=== trip from zero ==="
+          tapxy 540 1185 start-trip 6
+          shot g1-trip-zero
+          shot g2-before-plus
+          tapxy 540 1270 plus-1 3
+          shot g3-after-plus1
+          tapxy 540 1270 plus-2 3
+          shot g4-after-plus2
+          tapxy 540 1270 plus-3 3
+          shot g5-after-plus3
+          tapxy 540 1270 plus-4 3
+          shot g6-four-passengers
+          say "=== pay three ==="
+          tapxy 928 783 pay-right 3
+          shot g7-paid-1
+          tapxy 725 783 pay-2 3
+          shot g8-paid-2
+          tapxy 532 783 pay-3 3
+          shot g9-three-paid
+          say "=== pay the fourth ==="
+          tapxy 338 783 pay-4 3
+          shot g10-four-paid
+          say "=== settle ==="
+          tapxy 540 1431 finish-trip 5
+          shot g11-settle
+          say "=== about screen, last ==="
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1; sleep 6
+          shot g12-home-again
+          tapxy 301 1451 about-button 4
+          shot g13-about
+          adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | sed 's/^/FOCUS /'
+          adb logcat -d 2>/dev/null | grep -iE 'FATAL|AndroidRuntime.*omegalampo|E omegalampo' | tail -20 | sed 's/^/LOG /'
+          SH
+          chmod +x fakkag.sh
+          bash -n fakkag.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fakkag.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/fakkag/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "fakka 1.1.22 shots2 $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/fakkag 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
