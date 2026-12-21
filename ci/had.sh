@@ -4,25 +4,16 @@ OUT=/tmp/shots; mkdir -p "$OUT"
 say(){ echo "$*" | tee -a "$OUT/had.log"; }
 shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 $(stat -c%s "$OUT/$1.png")"; }
 dumpui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1; say "DUMP $1 $(stat -c%s "$1" 2>/dev/null)"; }
-tapel(){ coords=$(python3 - "$1" "$2" <<'PY'
-import re,sys,xml.etree.ElementTree as ET
-try:
-    t=ET.parse(sys.argv[1])
-except Exception:
-    sys.exit(1)
-for n in t.iter('node'):
-    blob=' '.join(str(n.get(k,'')) for k in ('text','content-desc','resource-id','class'))
-    if re.search(sys.argv[2],blob,re.I):
-        m=re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]',n.get('bounds',''))
-        if m:
-            x1,y1,x2,y2=map(int,m.groups())
-            if x2>x1 and y2>y1:
-                print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
-sys.exit(1)
-PY
-)
-if [ -z "${coords:-}" ]; then say "NOMATCH $3"; return 1; fi
-say "TAP $3 $coords"; adb shell input tap $coords; }
+labels(){ tr '<' '\n<' < "$1" 2>/dev/null | grep -o 'text="[^"]*"' | sed 's/text="//;s/"$//' | grep -v '^$' | sort -u | tr '\n' '|' ; }
+tapel(){ f=$1; pat=$2; lbl=$3
+  hit=$(tr '<' '\n<' < "$f" 2>/dev/null | grep -i -m1 -E "$pat")
+  if [ -z "$hit" ]; then say "NOMATCH $lbl"; return 1; fi
+  b=$(printf '%s' "$hit" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1 | grep -o '[0-9][0-9]*')
+  set -- $b
+  if [ $# -lt 4 ]; then say "NOBOUNDS $lbl"; return 1; fi
+  x=$(( ($1+$3)/2 )); y=$(( ($2+$4)/2 ))
+  say "TAP $lbl $x $y from $1,$2,$3,$4"; adb shell input tap $x $y; }
+focus(){ adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r' | tee -a "$OUT/had.log"; }
 cd /tmp
 for p in aa ab ac ad ae; do curl -fsSL -o /tmp/p-$p "https://raw.githubusercontent.com/omegalampo7-ops/lampo-apps/main/apps/hpart-$p"; done
 cat /tmp/p-aa /tmp/p-ab /tmp/p-ac /tmp/p-ad /tmp/p-ae > /tmp/hadouta.apk
@@ -40,11 +31,18 @@ adb shell input tap 889 984; sleep 4; shot n1-after-ok
 adb shell input keyevent 4; sleep 3; shot n2-home
 adb shell input tap 540 2097; sleep 4
 adb shell input tap 757 1801; sleep 5; shot n3-picker
+focus
 dumpui "$OUT/picker.xml"
-say "PICKER_XML_BEGIN"; cat "$OUT/picker.xml" >> "$OUT/had.log" 2>/dev/null; say "PICKER_XML_END"
-tapel "$OUT/picker.xml" 'file_name|text_field' n3-filename && sleep 2
-tapel "$OUT/picker.xml" 'container_save|SAVE' n3-save || { dumpui "$OUT/picker2.xml"; tapel "$OUT/picker2.xml" 'container_save|SAVE' n3b-save; }
-sleep 8; shot n4-after-save
+say "PICKER_LABELS $(labels "$OUT/picker.xml")"
+say "PICKER_NODES_BEGIN"
+tr '<' '\n<' < "$OUT/picker.xml" 2>/dev/null | grep -E 'bounds=' | head -60 | tee -a "$OUT/had.log"
+say "PICKER_NODES_END"
+tapel "$OUT/picker.xml" 'file_name|text_field|EditText' n3-filename && sleep 2
+if tapel "$OUT/picker.xml" 'container_save|SAVE' n3-save; then sleep 8; else
+  dumpui "$OUT/picker2.xml"; tapel "$OUT/picker2.xml" 'container_save|SAVE' n3b-save && sleep 8
+fi
+focus
+shot n4-after-save
 say "FILES_AFTER_EXPORT $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
 say "FIND_AFTER_EXPORT $(adb shell 'find /sdcard -name "*hadouta*" -newermt "-10 minutes" 2>/dev/null' | tr '\n' ';')"
 adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1
@@ -53,11 +51,15 @@ sleep 8; shot n5-after-clear
 say "FILES_AFTER_CLEAR $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
 adb shell input tap 540 2097; sleep 4
 adb shell input tap 757 1932; sleep 5; shot n6-import-picker
+focus
 dumpui "$OUT/import.xml"
-say "IMPORT_XML_BEGIN"; cat "$OUT/import.xml" >> "$OUT/had.log" 2>/dev/null; say "IMPORT_XML_END"
+say "IMPORT_LABELS $(labels "$OUT/import.xml")"
+say "IMPORT_NODES_BEGIN"
+tr '<' '\n<' < "$OUT/import.xml" 2>/dev/null | grep -E 'bounds=' | head -40 | tee -a "$OUT/had.log"
+say "IMPORT_NODES_END"
 tapel "$OUT/import.xml" 'hadouta-backup|\.json' n6-file || tapel "$OUT/import.xml" 'Downloads' n6-dl
 sleep 6; shot n7-after-import
-adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r' | tee -a "$OUT/had.log"
+focus
 adb logcat -d > "$OUT/had.logcat" 2>/dev/null
 say "FATAL $(grep -ac 'FATAL EXCEPTION' "$OUT/had.logcat")"
 say DONE
