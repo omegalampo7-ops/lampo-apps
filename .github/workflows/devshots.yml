@@ -182,6 +182,11 @@ jobs:
           # had nothing to restore and the result proved nothing. Seed a call that is still
           # in the future after the reboot instead; BootReceiver must re-register it.
           say "--- restart test: seed a call due in 4 minutes, reboot, reopen ---"
+          say "DIAG SDK=$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r') targetSdk=$(adb shell dumpsys package $MAKHRAG 2>/dev/null | grep -m1 targetSdk | tr -d '\r')"
+          say "DIAG EXACT_ALARM permissions:"
+          adb shell dumpsys package $MAKHRAG 2>/dev/null | grep -i -A3 'EXACT_ALARM' | head -20
+          say "DIAG appops SCHEDULE_EXACT_ALARM: $(adb shell cmd appops get $MAKHRAG SCHEDULE_EXACT_ALARM 2>&1 | tr -d '\r')"
+          say "DIAG canScheduleExactAlarms is app-side only; the platform check above is the truth"
           adb root >/dev/null 2>&1; sleep 2; adb wait-for-device >/dev/null 2>&1
           adb shell am force-stop $MAKHRAG >/dev/null 2>&1
           MTS=$(($(date +%s)*1000 + 240000))
@@ -234,6 +239,8 @@ jobs:
           adb shell dumpsys alarm 2>/dev/null | grep -i -A4 'alarmclock' | head -40
           say "RECEIVER FIRED:"
           adb logcat -d -v time 2>/dev/null | grep -iE 'MakhragBoot|BootReceiver|omegalampo' | tail -40
+          say "SCHEDULE ERRORS (SecurityException / exact alarm):"
+          adb logcat -d -v time 2>/dev/null | grep -iE 'SecurityException|SCHEDULE_EXACT|exact alarm|not allowed to collect|Permission Denial' | tail -20 || say "(none)"
           say "BOOT INTENT DELIVERED:"
           adb shell dumpsys activity broadcasts 2>/dev/null | grep -i 'makhrag' | head -20
           say "=== END DEEP DIAG ==="
