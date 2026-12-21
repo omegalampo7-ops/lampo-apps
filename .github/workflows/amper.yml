@@ -38,59 +38,54 @@ jobs:
           say(){ echo "$*"; }
           shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
           tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          setprice(){ tapxy 410 1434 price-button 4; tapxy 876 736 d3 1; tapxy 540 930 d5 1; tapxy 540 1316 d0 2; tapxy 540 1542 ok-price 4; }
+          setamp(){ tapxy 653 1434 ampere-button 4; tapxy 204 736 d1 1; tapxy 540 1316 d0 2; tapxy 540 1542 ok-ampere 4; }
+          newflat(){ tapxy 120 1434 new-flat 3; tapxy 540 1542 ok-flat 3; }
+          launch(){ adb shell am start -n com.omegalampo.amper/.MainActivity >/dev/null 2>&1; sleep 12; }
 
-          # device 1080x1920 (Nexus 5)
-          # home bottom row y=1434: flats x=120 | price x=410 | ampere x=653 | month x=885
-          # keypad dialog: 1(204,736) 2(540,736) 3(876,736)
-          #                4(204,930) 5(540,930) 6(876,930)
-          #                7(204,1123) 8(540,1123) 9(876,1123)
-          #                .(204,1316) 0(540,1316) back(876,1316)
-          #                OK(540,1542)   cancel(87,215)
-
-          say "=== AMPER RUN ==="
+          say "=== PHASE A: 5 flats, 2 paid ==="
           adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/SDK /'
           adb install -r apks/amper.apk || say "INSTALL_FAILED"
           adb shell dumpsys package com.omegalampo.amper | grep -m1 versionName | tr -d '\r' | sed 's/^/VERSION /'
-          adb shell am start -n com.omegalampo.amper/.MainActivity >/dev/null 2>&1
-          sleep 12
+          launch
           adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
           shot 1-home
-
-          say "=== price 350 ==="
-          tapxy 410 1434 "price-button" 4
-          shot d2-price-dialog
-          tapxy 876 736 "digit-3" 1
-          tapxy 540 930 "digit-5" 1
-          tapxy 540 1316 "digit-0" 2
-          shot d3-price-350
-          tapxy 540 1542 "ok-price" 4
-          shot d4-after-price
-
-          say "=== ampere 10 ==="
-          tapxy 653 1434 "ampere-button" 4
-          shot d5-ampere-dialog
-          tapxy 204 736 "digit-1" 1
-          tapxy 540 1316 "digit-0" 2
-          shot d6-ampere-10
-          tapxy 540 1542 "ok-ampere" 4
+          setprice
+          setamp
           shot 2-after-price-and-ampere
-
-          say "=== five flats ==="
-          for i in 1 2 3 4 5; do
-            tapxy 120 1434 "new-flat-$i" 3
-            if [ "$i" = "1" ]; then shot d7-flat-dialog; fi
-            tapxy 540 1542 "ok-flat-$i" 3
-            shot "d8-flat-$i"
-          done
+          newflat; newflat; newflat; newflat; newflat
           shot 3-five-flats
-
-          say "=== mark paid: row1 and row4 ==="
-          tapxy 540 1100 "row-1" 3
-          shot d9-after-row1
-          tapxy 540 1400 "row-4" 3
+          say "=== mark paid ==="
+          tapxy 886 1135 chip-row1 3
+          shot p1-after-chip1
+          adb shell input swipe 540 1150 540 800 400; sleep 3
+          shot p2-scrolled
+          tapxy 886 1135 chip-next 3
+          shot p3-after-chip2
+          adb shell input swipe 540 1150 540 800 400; sleep 3
+          shot p4-scrolled2
+          tapxy 886 1135 chip-next2 3
           shot 4-two-paid
 
-          adb shell dumpsys activity activities | grep -m2 -i "mResumedActivity" | sed 's/^/ACT /'
+          say "=== PHASE B: 3 flats, all paid ==="
+          adb shell pm clear com.omegalampo.amper | tr -d '\r' | sed 's/^/PMCLEAR /'
+          sleep 2
+          launch
+          shot b1-home
+          setprice
+          setamp
+          newflat; newflat; newflat
+          shot b2-three-flats
+          tapxy 886 1135 chip1 3
+          shot b3-paid1
+          adb shell input swipe 540 1150 540 800 400; sleep 3
+          shot b4-scrolled
+          tapxy 886 1135 chip2 3
+          shot b5-paid2
+          adb shell input swipe 540 1150 540 800 400; sleep 3
+          shot b6-scrolled2
+          tapxy 886 1135 chip3 3
+          shot b7-all-paid
           SH
           chmod +x amper.sh
           bash -n amper.sh && echo "SCRIPT_SYNTAX_OK"
@@ -111,7 +106,7 @@ jobs:
         run: |
           git config user.name "lampo-bot"
           git config user.email "lampo-bot@users.noreply.github.com"
-          rm -f devshots/pricedialog.xml devshots/typed350.xml devshots/home.xml devshots/afterprice.xml devshots/fiveflats.xml
+          rm -f devshots/*.xml
           mkdir -p devshots && cp /tmp/amper/*.png devshots/ 2>/dev/null || true
           git add -A devshots
           git commit -m "amper shots run $GITHUB_RUN_ID" || echo "nothing to commit"
