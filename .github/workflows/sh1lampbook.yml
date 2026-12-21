@@ -1,0 +1,71 @@
+name: store shots lampbook 2913
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  sh1lampbook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > sh1lampbook.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/sh1lampbook; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/LampBook-2913.apk || say INSTALL_FAILED
+          adb shell dumpsys package com.omegasong.lampbook 2>/dev/null | grep -E 'versionName|versionCode' | head -2 | tee "$OUT/pkg.txt"
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.omegasong.lampbook/com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/cold.txt"
+          sleep 14
+          shot x1
+          tapshot(){ adb shell input tap $1 $2; sleep 4; shot $3; }
+          tapshot 540 1250 x2
+          tapshot 540 850 x3
+          tapshot 540 500 x4
+          say "=== lampbook: chest, three swipes, black hole ==="
+          adb shell input tap 985 127; sleep 7; shot x5-chest
+          adb shell input swipe 540 1650 540 750 300; sleep 2
+          adb shell input swipe 540 1650 540 750 300; sleep 2
+          adb shell input swipe 540 1650 540 750 300; sleep 3
+          adb shell input tap 540 1450; sleep 12; shot x6-blackhole
+          adb shell input tap 60 175; sleep 3; shot x7-afterclose
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x sh1lampbook.sh && bash -n sh1lampbook.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash sh1lampbook.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh1lampbook
+          path: /tmp/sh1lampbook/
+          if-no-files-found: warn
+          retention-days: 7
