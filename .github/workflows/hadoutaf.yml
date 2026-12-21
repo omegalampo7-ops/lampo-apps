@@ -1,0 +1,92 @@
+name: hadouta 133 scene cards
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  hadoutaf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > hadoutaf.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/hadoutaf; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb install -r test-apks/hadouta-1.3.3-temp.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
+          sleep 14
+          tapxy 539 1307 new-story 4
+          adb shell input text "Test"; sleep 2
+          tapxy 872 1087 ok-story-name 4
+          adb shell input text "Scene1"; sleep 2
+          tapxy 872 1087 ok-scene-name 5
+          shot o1-editor
+          tapxy 540 834 add-choice 4
+          adb shell input text "ChoiceA"; sleep 2
+          tapxy 872 1087 ok-choice 5
+          shot o2-destination
+          say "=== make a second scene from the destination screen ==="
+          tapxy 540 1348 new-scene 6
+          shot o3-after-new-scene
+          tapxy 872 1087 ok-scene2-name 5
+          shot o4-scene2
+          say "=== back to the destination screen ==="
+          tapxy 904 216 back 4
+          shot o5-destination-again
+          tapxy 904 216 back-again 4
+          shot o6-editor-again
+          tapxy 540 834 add-choice-2 4
+          adb shell input text "ChoiceB"; sleep 2
+          tapxy 872 1087 ok-choice-b 5
+          shot o7-destination-two-scenes
+          SH
+          chmod +x hadoutaf.sh
+          bash -n hadoutaf.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash hadoutaf.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/hadoutaf/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "hadouta 1.3.3 scene cards $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/hadoutaf 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
