@@ -1,0 +1,133 @@
+name: amper shots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  amper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: collect the apk
+        run: |
+          mkdir -p apks
+          for f in test-apks/amper-*.apk; do
+            [ -f "$f" ] || { echo "NO_AMPER_APK"; exit 1; }
+            cp "$f" apks/amper.apk
+            echo "GOT $(basename "$f") $(wc -c < "$f") bytes"
+            sha256sum "$f"
+          done
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > amper.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/amper; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          dumpui(){
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            adb shell cat /sdcard/ui.xml > "/tmp/ui.xml" 2>/dev/null
+            cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null
+            say "UIDUMP $1 $(wc -c < "/tmp/ui.xml" 2>/dev/null || echo 0) bytes"
+            head -c 2500 /tmp/ui.xml 2>/dev/null | sed 's/^/UI /'
+            echo
+          }
+          findtap(){ # <text> <label> -> taps the centre of the first node with that text
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null
+            COORD=$(python3 - "$1" <<'PY'
+          import sys, re
+          want = sys.argv[1]
+          try:
+              xml = open('/tmp/ui.xml', encoding='utf-8', errors='replace').read()
+          except Exception:
+              print(''); raise SystemExit
+          for m in re.finditer(r'<node[^>]*>', xml):
+              tag = m.group(0)
+              if ('text="%s"' % want) in tag or ('content-desc="%s"' % want) in tag:
+                  b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+                  if b:
+                      x1, y1, x2, y2 = map(int, b.groups())
+                      print('%d %d' % ((x1 + x2) // 2, (y1 + y2) // 2))
+                      break
+          PY
+          )
+            if [ -z "${COORD:-}" ]; then say "TAPMISS $2 text=$1"; return 1; fi
+            say "TAP $2 text=$1 at=$COORD"
+            adb shell input tap $COORD
+            sleep 2
+          }
+          say "=== AM PER RUN ==="
+          adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/SDK /'
+          adb install -r apks/amper.apk || say "INSTALL_FAILED"
+          adb shell dumpsys package com.omegalampo.amper | grep -m1 versionName | tr -d '\r' | sed 's/^/VERSION /'
+          adb logcat -c >/dev/null 2>&1 || true
+          adb shell am start -n com.omegalampo.amper/.MainActivity >/dev/null 2>&1
+          sleep 10
+          shot 1-home
+          dumpui home
+          say "=== STEP price 350 ==="
+          findtap "السعر" price || say "PRICE LABEL NOT FOUND"
+          adb shell input text "350"; sleep 2
+          findtap "تمام" ok-price || say "OK NOT FOUND"
+          findtap "الأمبير" ampere || say "AMPERE LABEL NOT FOUND"
+          adb shell input text "10"; sleep 2
+          findtap "تمام" ok-amp || say "OK2 NOT FOUND"
+          sleep 2
+          shot 2-after-price-and-ampere
+          dumpui afterprice
+          say "=== STEP five flats ==="
+          for i in 1 2 3 4 5; do
+            findtap "شقة جديدة" new-$i || { say "NEW FLAT BUTTON NOT FOUND at $i"; break; }
+            findtap "تمام" ok-new-$i || say "OK-NEW $i NOT FOUND"
+            sleep 1
+          done
+          shot 3-five-flats
+          dumpui fiveflats
+          say "=== CRASH CHECK ==="
+          adb logcat -d 2>/dev/null | grep -iE 'FATAL EXCEPTION|AndroidRuntime' | tail -20 || say "(no crash)"
+          SH
+          chmod +x amper.sh
+          bash -n amper.sh && echo "SCRIPT_SYNTAX_OK"
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash amper.sh
+      - name: show what was produced
+        if: always()
+        run: ls -la /tmp/amper || echo "no shots dir"
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/amper/*.png devshots/ 2>/dev/null || true
+          cp /tmp/amper/*.xml devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "amper shots run $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/amper 2>/dev/null)" || { echo "NO SCREENSHOTS"; exit 1; }
