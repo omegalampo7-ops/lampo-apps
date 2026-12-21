@@ -78,7 +78,7 @@ jobs:
             shot "hadouta-$s"
           done
 
-          for s in about keypad; do
+          for s in about incall keypad; do
             open_screen $MAKHRAG $s
             sleep 6
             focus
