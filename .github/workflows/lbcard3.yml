@@ -1,0 +1,80 @@
+name: lampbook chest sphere
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  lbcard3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > lbcard3.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lbcard3; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/LampBook-final.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/r-coldstart.txt"
+          sleep 22
+          shot r0-home
+          say "=== sphere taps ==="
+          adb shell input tap 319 882; sleep 8; shot r1-sphere-mercury
+          adb shell input keyevent 4; sleep 4; shot r2-after-back
+          adb shell input tap 556 1239; sleep 8; shot r3-sphere-earth
+          adb shell input keyevent 4; sleep 4
+          say "=== chest ==="
+          adb shell input tap 991 144; sleep 8; shot r4-chest
+          adb shell input swipe 540 1900 540 900 500; sleep 3; shot r5-chest-scroll1
+          adb shell input swipe 540 1900 540 900 500; sleep 3; shot r6-chest-scroll2
+          adb shell input swipe 540 1900 540 900 500; sleep 3; shot r7-chest-scroll3
+          adb shell input swipe 540 1900 540 900 500; sleep 3; shot r8-chest-scroll4
+          adb shell input keyevent 4; sleep 4
+          say "=== channel further down ==="
+          adb shell input tap 534 1606; sleep 8; shot r9-channel
+          adb shell input swipe 540 2000 540 1100 500; sleep 4; shot r10-channel-s1
+          adb shell input swipe 540 2000 540 1100 500; sleep 4; shot r11-channel-s2
+          adb shell input swipe 540 2000 540 1100 500; sleep 4; shot r12-channel-s3
+          adb shell input tap 279 1900; sleep 10; shot r13-card
+          adb shell input keyevent 4; sleep 4
+          adb shell input tap 786 1900; sleep 10; shot r14-card
+          adb logcat -b crash -d > "$OUT/r-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/r-crash.txt"
+          SH
+          chmod +x lbcard3.sh && bash -n lbcard3.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lbcard3.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lbcard3
+          path: /tmp/lbcard3/
+          if-no-files-found: warn
+          retention-days: 7
