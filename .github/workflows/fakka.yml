@@ -40,15 +40,21 @@ jobs:
           adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1
           sleep 14
           adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
-          shot d1-home
+          shot 1-home
           tapxy 540 1185 start-trip 6
-          shot d2-trip
-          tapxy 540 1185 tap-mid 3
-          shot d3-after-mid
-          tapxy 540 1185 tap-mid-again 3
-          shot d4-after-mid2
-          tapxy 540 1500 tap-low 3
-          shot d5-after-low
+          shot 2-trip-passengers
+          tapxy 928 783 pay-1 2
+          shot p1
+          tapxy 733 783 pay-2 2
+          shot 3-after-paid
+          tapxy 540 783 pay-3 2
+          shot p3
+          tapxy 540 1428 finish-trip 4
+          shot 4-settle
+          tapxy 540 1337 save-trip 5
+          shot 5-home-after
+          tapxy 806 1442 open-log 4
+          shot 6-log
           adb shell dumpsys activity activities | grep -m1 mResumedActivity | sed 's/^/ACT /'
           SH
           chmod +x fakka.sh
