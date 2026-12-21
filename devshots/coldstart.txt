@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.omegalampo.hadouta/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.omegalampo.hadouta/.MainActivity
+TotalTime: 710
+WaitTime: 714
+Complete
