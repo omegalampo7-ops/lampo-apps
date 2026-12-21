@@ -65,8 +65,24 @@ dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
 tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json || { say "COORD_TAP4 540 620"; adb shell input tap 540 620; }
+say "STEP back-from-picker"; adb shell input keyevent 4; sleep 4; shot g1-home-after-import; focus
+dumpui "$OUT/app6.xml"
+say "APP6_LABELS $(labels "$OUT/app6.xml")"
+say "STEP force-stop-after-import"; adb shell am force-stop com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1; sleep 9
+shot g2-reopen-after-import
+dumpui "$OUT/app7.xml"
+say "APP7_LABELS $(labels "$OUT/app7.xml")"
+say "STEP reexport"; adb shell input tap 540 2097; sleep 5; shot g3-about2
+adb shell input tap 755 1855; sleep 6; shot g4-picker2; focus
+dumpui "$OUT/picker2.xml"
+say "PICKER2_LABELS $(labels "$OUT/picker2.xml")"
+tapel "$OUT/picker2.xml" 'text="SAVE"' n7-save || tapel "$OUT/picker2.xml" 'container_save' n7-save2 || { say "COORD_TAP5 924 2163"; adb shell input tap 924 2163; }
+sleep 8; focus; shot g5-after-save2
+say "FILES_AFTER_REEXPORT $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
+say "BACKUP_TEXT2 $(adb shell 'cat /sdcard/Download/hadouta-backup.json 2>/dev/null' | tr '\n' ' ')"
 i=0
-while [ $i -lt 4 ]; do
+while [ $i -lt 2 ]; do
   i=$((i+1))
   say "TOASTWIN$i $(adb shell dumpsys window windows 2>/dev/null | grep -iE 'Toast' | head -2 | tr '\n' '|')"
   adb shell uiautomator dump /sdcard/t$i.xml >/dev/null 2>&1
