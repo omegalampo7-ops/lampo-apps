@@ -38,11 +38,20 @@ say "PICKER_NODES_BEGIN"
 tr '<' '\n<' < "$OUT/picker.xml" 2>/dev/null | grep -E 'bounds=' | head -60 | tee -a "$OUT/had.log"
 say "PICKER_NODES_END"
 tapel "$OUT/picker.xml" 'file_name|text_field|EditText' n3-filename && sleep 2
-if tapel "$OUT/picker.xml" 'container_save|SAVE' n3-save; then sleep 8; else
-  dumpui "$OUT/picker2.xml"; tapel "$OUT/picker2.xml" 'container_save|SAVE' n3b-save && sleep 8
+havefile(){ adb shell 'find /sdcard -name "*hadouta*" 2>/dev/null' | tr -d '\r' | grep -q . ; }
+adb shell input keyevent 66; sleep 5; focus; shot n3b-after-enter
+if havefile; then say "SAVED_BY enter"; else
+  if tapel "$OUT/picker.xml" 'container_save|SAVE' n3-save; then sleep 8; focus; else
+    dumpui "$OUT/picker2.xml"; tapel "$OUT/picker2.xml" 'container_save|SAVE' n3c-save && sleep 8
+  fi
 fi
-focus
 shot n4-after-save
+if havefile; then say "SAVED_BY dump-tap"; else
+  say "FALLBACK_TAP 924 2163 (0.855w 0.92h)"
+  adb shell input tap 924 2163; sleep 1; focus
+  adb shell input tap 924 2163; sleep 8; focus; shot n4b-after-fallback
+  if havefile; then say "SAVED_BY fallback-tap"; else say "SAVE_FAILED all three"; fi
+fi
 say "FILES_AFTER_EXPORT $(adb shell 'ls -l /sdcard/Download 2>/dev/null' | tr '\n' ';')"
 say "FIND_AFTER_EXPORT $(adb shell 'find /sdcard -name "*hadouta*" -newermt "-10 minutes" 2>/dev/null' | tr '\n' ';')"
 adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1
@@ -61,5 +70,6 @@ tapel "$OUT/import.xml" 'hadouta-backup|\.json' n6-file || tapel "$OUT/import.xm
 sleep 6; shot n7-after-import
 focus
 adb logcat -d > "$OUT/had.logcat" 2>/dev/null
+say "LOGCAT_IO $(grep -iE 'FileNotFoundException|SecurityException|IOException' "$OUT/had.logcat" | tail -20 | tr '\n' '|')"
 say "FATAL $(grep -ac 'FATAL EXCEPTION' "$OUT/had.logcat")"
 say DONE
