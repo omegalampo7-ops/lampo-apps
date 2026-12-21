@@ -1,0 +1,102 @@
+name: fakka 122 final
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  fakkaf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > fakkaf.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fakkaf; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          cp test-apks/fakka-1.1.22-temp.apk /tmp/fakka.apk
+          sha256sum /tmp/fakka.apk
+          adb install -r /tmp/fakka.apk || say INSTALL_FAILED
+          adb shell dumpsys package com.omegalampo.fakka | grep -E 'versionName|versionCode' | tr -d '\r' | sed 's/^/PKG /'
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1
+          sleep 14
+          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
+          shot f0-home
+          say "=== about screen ==="
+          tapxy 301 1451 about-button 4
+          shot f0b-about
+          adb shell input keyevent KEYCODE_BACK; sleep 3
+          shot f0c-back-home
+          say "=== trip from zero ==="
+          tapxy 540 1185 start-trip 6
+          shot f1-trip-zero
+          shot f2-before-plus
+          tapxy 540 1270 plus-1 3
+          shot f3-after-plus1
+          tapxy 540 1270 plus-2 3
+          shot f4-after-plus2
+          tapxy 540 1270 plus-3 3
+          shot f5-after-plus3
+          tapxy 540 1270 plus-4 3
+          shot f6-four-passengers
+          say "=== pay three ==="
+          tapxy 928 783 pay-chip-right 3
+          shot f7-paid-1
+          tapxy 725 783 pay-chip-2 3
+          shot f8-paid-2
+          tapxy 532 783 pay-chip-3 3
+          shot f9-three-paid
+          tapxy 338 783 pay-chip-4 3
+          shot f10-four-paid
+          say "=== settle ==="
+          tapxy 540 1431 finish-trip 5
+          shot f11-settle
+          SH
+          chmod +x fakkaf.sh
+          bash -n fakkaf.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fakkaf.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/fakkaf/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "fakka 1.1.22 final shots $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/fakkaf 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
