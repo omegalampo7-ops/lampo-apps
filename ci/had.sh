@@ -38,12 +38,12 @@ adb shell input text "MYSTORY77"; sleep 2; shot c2-typed
 adb shell input tap 889 984; sleep 4; shot c3-after-ok
 say "STEP first-scene"; adb shell input tap 540 1000; sleep 1
 adb shell input text "SCENE_ONE_LINE"; sleep 2; shot c4-scene-typed
-adb shell input tap 886 1335; sleep 4; shot c5-after-scene-ok
+adb shell input tap 886 984; sleep 4; shot c5-after-scene-ok
 focus
-adb shell input keyevent 4; sleep 3; shot c6-home
+adb shell input keyevent 4; sleep 3; shot c6-home; say "MD5_FRESH $(md5sum "$OUT/a0-fresh.png" | cut -d" " -f1)"; say "MD5_HOME $(md5sum "$OUT/c6-home.png" | cut -d" " -f1)"
 say "STEP force-stop"; adb shell am force-stop com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1; sleep 9
-shot d1-reopen
+shot d1-reopen; say "MD5_REOPEN $(md5sum "$OUT/d1-reopen.png" | cut -d" " -f1)"
 say "STEP about"; adb shell input tap 540 2097; sleep 5; shot e1-about
 say "STEP export"; adb shell input tap 757 1801; sleep 6; shot e2-picker; focus
 dumpui "$OUT/picker.xml"
@@ -59,8 +59,7 @@ adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1
 adb shell am start -W -n com.omegalampo.hadouta/.MainActivity >/dev/null 2>&1
 sleep 9; shot f0-after-clear
 say "STEP import-about"; adb shell input tap 540 2097; sleep 5; shot f1-about; focus
-say "STEP import-back"; adb shell input keyevent 4; sleep 2; focus; shot f2-after-back
-say "STEP import-tap"; adb shell input tap 757 1932; sleep 7; shot f3-import-picker; focus
+say "STEP import-tap"; adb shell input tap 754 1920; sleep 7; shot f3-import-picker; focus
 dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
