@@ -2,9 +2,11 @@ name: Qassem install check
 
 # Downloads the APK from the exact URL the site links to, installs it on an image with Google
 # Play services, and proves the installed build: version, signer, resumed activity, logcat.
+# Only this run's own results directory is staged, so another workflow's commit can never be
+# swallowed or reverted here.
 
-on:
-  workflow_dispatch:
+true:
+  workflow_dispatch: null
 permissions:
   contents: write
 jobs:
@@ -47,10 +49,10 @@ jobs:
 
         git config user.email "lampo-bot@users.noreply.github.com"
 
-        git add -A qassem || true
+        git add "qassem/$GITHUB_RUN_ID" || true
 
         git commit -m "qassem install check, run $GITHUB_RUN_ID" || echo "nothing to commit"
 
-        git pull --rebase --autostash || true
+        git pull --rebase --autostash origin main || echo "pull failed"
 
-        git push || echo "push failed"'
+        git push || (sleep 5; git pull --rebase --autostash origin main || true; git push) || echo "push failed"'
