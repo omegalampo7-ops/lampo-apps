@@ -68,3 +68,16 @@ jobs:
           name: device-screens
           path: "*.png"
           if-no-files-found: warn
+
+      - name: commit screenshots into the repo
+        if: always()
+        run: |
+          set -e
+          mkdir -p fontcheck
+          cp -f *.png fontcheck/ 2>/dev/null || true
+          git config user.name  "font-check bot"
+          git config user.email "font-check@users.noreply.github.com"
+          git add fontcheck
+          git commit -m "font-check screenshots run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git pull --rebase --autostash origin main || echo "pull failed"
+          git push || (sleep 5; git pull --rebase --autostash origin main || true; git push) || echo "push failed"
