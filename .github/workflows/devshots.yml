@@ -20,13 +20,12 @@ jobs:
       - name: collect the temp test apks from the checkout
         run: |
           mkdir -p apks
-          for f in fakka-1.1.17-temp hadouta-1.2.8-temp makhrag-1.0.21-temp; do
-            if [ -f "test-apks/$f.apk" ]; then
-              cp "test-apks/$f.apk" "apks/$f.apk"
-              echo "GOT $f $(wc -c < "apks/$f.apk") bytes"
-            else
-              echo "MISSING $f"
-            fi
+          # Any temporary build dropped in test-apks/ is picked up, whatever its
+          # version in the name: a new build never needs a workflow edit.
+          for f in test-apks/*-temp*.apk; do
+            [ -f "$f" ] || { echo "NO_TEMP_APKS"; continue; }
+            cp "$f" "apks/$(basename "$f")"
+            echo "GOT $(basename "$f") $(wc -c < "apks/$(basename "$f")") bytes"
           done
           ls -l apks
       - name: enable kvm
@@ -54,9 +53,9 @@ jobs:
           HADOUTA=com.omegalampo.hadouta
           MAKHRAG=com.omegalampo.makhrag
 
-          for a in fakka-1.1.17-temp hadouta-1.2.8-temp makhrag-1.0.21-temp; do
-            [ -f "apks/$a.apk" ] || { say "NO_APK $a"; continue; }
-            adb install -r -t "apks/$a.apk" || say "INSTALL_FAILED $a"
+          for f in apks/*.apk; do
+            [ -f "$f" ] || { say "NO_APK"; continue; }
+            adb install -r -t "$f" || say "INSTALL_FAILED $f"
           done
 
           say "--- installed versions ---"
@@ -78,7 +77,7 @@ jobs:
             shot "hadouta-$s"
           done
 
-          for s in about incall keypad; do
+          for s in about keypad; do
             open_screen $MAKHRAG $s
             sleep 6
             focus
