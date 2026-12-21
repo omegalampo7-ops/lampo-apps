@@ -1,0 +1,94 @@
+name: lampbook final look
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TZ: Africa/Cairo
+jobs:
+  lbfinal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > lbfinal.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lbfinal; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/LampBook-final.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb logcat -v time > "$OUT/logcat.txt" &
+          LP=$!
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/eoldstart.txt"
+          sleep 20
+          shot e0-home
+          say "=== bodies still open bodies ==="
+          adb shell input tap 783 1924; sleep 7; shot e1-mercury
+          adb shell input tap 605 1924; sleep 7; shot e2-venus
+          adb shell input tap 68 1924; sleep 7; shot e3-jupiter
+          adb shell input tap 249 1924; sleep 7; shot e4-mars
+          say "=== channel / cards ==="
+          adb shell input tap 534 1606; sleep 10; shot e5-channel
+          adb shell input tap 540 700; sleep 12; shot e6-card-a
+          adb shell input swipe 540 1600 540 900 500; sleep 4; shot e7-card-a-scroll
+          adb shell input swipe 540 1600 540 900 500; sleep 4; shot e8-card-a-scroll2
+          adb shell input keyevent 4; sleep 5; shot e9-back
+          adb shell input tap 540 980; sleep 12; shot e10-card-b
+          adb shell input keyevent 4; sleep 5
+          adb shell input tap 540 1260; sleep 12; shot e11-card-c
+          adb shell input keyevent 4; sleep 5
+          adb shell input tap 540 1500; sleep 12; shot e12-card-d
+          adb shell input keyevent 4; sleep 5
+          say "=== chest ==="
+          adb shell input tap 991 144; sleep 8; shot e13-chest
+          adb shell input tap 540 900; sleep 6; shot e14-chest2
+          kill $LP 2>/dev/null || true
+          adb logcat -b crash -d > "$OUT/erash.txt" 2>&1 || true
+          say "=== BOOTTIME ==="; grep -a "BOOTTIME" "$OUT/logcat.txt" | tee "$OUT/boottime.txt" || say NO_BOOTTIME
+          say "=== errors ==="; grep -aiE "LBCON|ReferenceError|findMesh|net::ERR" "$OUT/logcat.txt" | tail -20 | tee "$OUT/errs.txt" || say NO_ERRORS
+          say "=== crash ==="; cat "$OUT/erash.txt"
+          SH
+          chmod +x lbfinal.sh && bash -n lbfinal.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lbfinal.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/lbfinal/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "lampbook cards $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/lbfinal 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
