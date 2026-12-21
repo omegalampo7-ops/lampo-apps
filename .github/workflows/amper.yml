@@ -58,7 +58,7 @@ jobs:
           newflat; newflat; newflat; newflat; newflat
           shot 3-five-flats
           say "=== mark two paid ==="
-          tapxy 886 1295 chip-row2 3
+          tapxy 886 1323 chip-row2 3
           shot a1-paid-row2
           swipe 540 1330 540 950 500
           swipe 540 1330 540 950 500
@@ -76,7 +76,7 @@ jobs:
           shot b1-three-flats
           tapxy 886 1135 chip1 3
           shot b2-paid1
-          tapxy 886 1295 chip2 3
+          tapxy 886 1323 chip2 3
           shot b3-paid2
           swipe 540 1330 540 950 500
           swipe 540 1330 540 950 500
