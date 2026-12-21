@@ -1,0 +1,214 @@
+Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        7f9997d com.qassem.fatoura/.MainActivity filter 5b8a072
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      android.intent.action.BATTERY_OKAY:
+        b5079 com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy filter dec51be
+          Action: "android.intent.action.BATTERY_OKAY"
+          Action: "android.intent.action.BATTERY_LOW"
+      android.intent.action.ACTION_POWER_DISCONNECTED:
+        aab3cc3 com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy filter 93e7940
+          Action: "android.intent.action.ACTION_POWER_CONNECTED"
+          Action: "android.intent.action.ACTION_POWER_DISCONNECTED"
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        b08dbed com.qassem.fatoura/androidx.profileinstaller.ProfileInstallReceiver filter 882b270
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      android.intent.action.DEVICE_STORAGE_LOW:
+        57ae21f com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy filter 931e96c
+          Action: "android.intent.action.DEVICE_STORAGE_LOW"
+          Action: "android.intent.action.DEVICE_STORAGE_OK"
+      android.net.conn.CONNECTIVITY_CHANGE:
+        4e77b35 com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy filter e17cbca
+          Action: "android.net.conn.CONNECTIVITY_CHANGE"
+      android.intent.action.DEVICE_STORAGE_OK:
+        57ae21f com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy filter 931e96c
+          Action: "android.intent.action.DEVICE_STORAGE_LOW"
+          Action: "android.intent.action.DEVICE_STORAGE_OK"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        b08dbed com.qassem.fatoura/androidx.profileinstaller.ProfileInstallReceiver filter c160a22
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      android.intent.action.BATTERY_LOW:
+        b5079 com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy filter dec51be
+          Action: "android.intent.action.BATTERY_OKAY"
+          Action: "android.intent.action.BATTERY_LOW"
+      android.intent.action.TIMEZONE_CHANGED:
+        875813b com.qassem.fatoura/androidx.work.impl.background.systemalarm.RescheduleReceiver filter 60a3058
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+      android.intent.action.TIME_SET:
+        875813b com.qassem.fatoura/androidx.work.impl.background.systemalarm.RescheduleReceiver filter 60a3058
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+      androidx.profileinstaller.action.SKIP_FILE:
+        b08dbed com.qassem.fatoura/androidx.profileinstaller.ProfileInstallReceiver filter 4c4dcb3
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        b08dbed com.qassem.fatoura/androidx.profileinstaller.ProfileInstallReceiver filter 4a449e9
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+      android.intent.action.BOOT_COMPLETED:
+        875813b com.qassem.fatoura/androidx.work.impl.background.systemalarm.RescheduleReceiver filter 60a3058
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.TIME_SET"
+          Action: "android.intent.action.TIMEZONE_CHANGED"
+      android.intent.action.ACTION_POWER_CONNECTED:
+        aab3cc3 com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy filter 93e7940
+          Action: "android.intent.action.ACTION_POWER_CONNECTED"
+          Action: "android.intent.action.ACTION_POWER_DISCONNECTED"
+      androidx.work.diagnostics.REQUEST_DIAGNOSTICS:
+        2b0f617 com.qassem.fatoura/androidx.work.impl.diagnostics.DiagnosticsReceiver filter d1dfa04
+          Action: "androidx.work.diagnostics.REQUEST_DIAGNOSTICS"
+      androidx.work.impl.background.systemalarm.UpdateProxies:
+        92195b1 com.qassem.fatoura/androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver filter 6ceda96
+          Action: "androidx.work.impl.background.systemalarm.UpdateProxies"
+
+Permissions:
+  Permission [com.qassem.fatoura.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (baea66e):
+    sourcePackage=com.qassem.fatoura
+    uid=10167 gids=null type=0 prot=signature
+    perm=Permission{7544f54 com.qassem.fatoura.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+
+Registered ContentProviders:
+  com.qassem.fatoura/com.google.android.gms.ads.MobileAdsInitProvider:
+    Provider{e098efd com.qassem.fatoura/com.google.android.gms.ads.MobileAdsInitProvider}
+  com.qassem.fatoura/androidx.startup.InitializationProvider:
+    Provider{85127f2 com.qassem.fatoura/androidx.startup.InitializationProvider}
+
+ContentProvider Authorities:
+  [com.qassem.fatoura.androidx-startup]:
+    Provider{85127f2 com.qassem.fatoura/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{be5ee43 com.qassem.fatoura}
+  [com.qassem.fatoura.mobileadsinitprovider]:
+    Provider{e098efd com.qassem.fatoura/com.google.android.gms.ads.MobileAdsInitProvider}
+      applicationInfo=ApplicationInfo{a510cc0 com.qassem.fatoura}
+
+Key Set Manager:
+  [com.qassem.fatoura]
+      Signing KeySets: 35
+
+Packages:
+  Package [com.qassem.fatoura] (2e51df9):
+    userId=10167
+    pkg=Package{245d13e com.qassem.fatoura}
+    codePath=/data/app/~~n_NmF_yiJRWsPGDRj9fm9g==/com.qassem.fatoura-3h1vTIgAxCGQyQTcsuHtMQ==
+    resourcePath=/data/app/~~n_NmF_yiJRWsPGDRj9fm9g==/com.qassem.fatoura-3h1vTIgAxCGQyQTcsuHtMQ==
+    legacyNativeLibraryDir=/data/app/~~n_NmF_yiJRWsPGDRj9fm9g==/com.qassem.fatoura-3h1vTIgAxCGQyQTcsuHtMQ==/lib
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    versionCode=5 minSdk=24 targetSdk=36
+    versionName=1.0.4
+    splits=[base]
+    apkSigningVersion=2
+    applicationInfo=ApplicationInfo{245d13e com.qassem.fatoura}
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    queriesPackages=[]
+    queriesIntents=[Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https:///... }, Intent { act=android.support.customtabs.action.CustomTabsService }, Intent { act=android.intent.action.INSERT dat=content://*/* typ=vnd.android.cursor.dir/event }, Intent { act=android.intent.action.VIEW dat=sms:xx }, Intent { act=android.intent.action.DIAL }]
+    dataDir=/data/user/0/com.qassem.fatoura
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesOptionalLibraries:
+      android.ext.adservices
+    timeStamp=2026-12-21 01:59:29
+    firstInstallTime=2026-12-21 01:59:29
+    lastUpdateTime=2026-12-21 01:59:29
+    signatures=PackageSignatures{16f2b9f version:2, signatures:[dd7eff18], past signatures:[]}
+    installPermissionsFixed=true
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    declared permissions:
+      com.qassem.fatoura.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature, INSTALLED
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.ACCESS_NETWORK_STATE
+      com.google.android.gms.permission.AD_ID
+      android.permission.ACCESS_ADSERVICES_AD_ID
+      android.permission.ACCESS_ADSERVICES_ATTRIBUTION
+      android.permission.ACCESS_ADSERVICES_TOPICS
+      android.permission.WAKE_LOCK
+      android.permission.FOREGROUND_SERVICE
+      com.qassem.fatoura.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+    install permissions:
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      com.qassem.fatoura.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.WAKE_LOCK: granted=true
+    User 0: ceDataInode=131894 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false
+      gids=[3003]
+      runtime permissions:
+
+Queries:
+  system apps queryable: false
+  queries via package name:
+  queries via intent:
+    com.qassem.fatoura:
+      com.google.android.setupwizard
+      com.android.dialer
+      com.google.android.googlequicksearchbox
+      com.android.chrome
+      com.google.android.apps.docs
+      com.google.android.calendar
+      com.google.android.apps.messaging
+  queryable via interaction:
+    User 0:
+
+Package Changes:
+  Sequence number=351
+  User 0:
+    seq=0, package=com.google.android.permissioncontroller
+    seq=1, package=com.android.systemui
+    seq=4, package=com.google.android.cellbroadcastreceiver
+    seq=6, package=com.google.android.inputmethod.latin
+    seq=8, package=com.google.android.sdksetup
+    seq=10, package=com.android.carrierdefaultapp
+    seq=17, package=com.google.android.youtube
+    seq=24, package=com.google.android.apps.youtube.music
+    seq=28, package=com.google.android.partnersetup
+    seq=265, package=com.android.settings
+    seq=298, package=com.google.android.googlequicksearchbox
+    seq=299, package=com.google.android.gsf
+    seq=301, package=com.google.android.apps.docs
+    seq=302, package=com.qassem.fatoura
+    seq=306, package=com.google.android.calendar
+    seq=307, package=com.android.camera2
+    seq=308, package=com.android.nfc
+    seq=310, package=com.android.traceur
+    seq=311, package=com.android.stk
+    seq=312, package=com.google.android.apps.maps
+    seq=314, package=com.google.android.apps.photos
+    seq=317, package=com.google.android.apps.wellbeing
+    seq=318, package=com.google.android.apps.messaging
+    seq=332, package=com.google.android.gm
+    seq=338, package=com.google.android.projection.gearhead
+    seq=341, package=com.google.android.setupwizard
+    seq=349, package=com.google.android.videos
+    seq=350, package=com.google.android.gms
+
+
+Dexopt state:
+  [com.qassem.fatoura]
+    path: /data/app/~~n_NmF_yiJRWsPGDRj9fm9g==/com.qassem.fatoura-3h1vTIgAxCGQyQTcsuHtMQ==/base.apk
+      x86_64: [status=speed-profile] [reason=install]
+
+
+Compiler stats:
+  [com.qassem.fatoura]
+     base.apk - 7769
+
+APEX session state:
+
+Active APEX packages:
+
+
+Inactive APEX packages:
+
+
+Factory APEX packages:
+
+
