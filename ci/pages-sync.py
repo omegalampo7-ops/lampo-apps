@@ -200,9 +200,9 @@ def link_facts(url):
     """What the public link actually answers: status, final URL, byte length."""
     url = urllib.parse.urljoin(BASE_URL, url)
     last = (0, url, None)
-    for attempt in range(4):
+    for attempt in range(9):
         if attempt:
-            time.sleep(15)
+            time.sleep(20)
         req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "pages-sync/1"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
