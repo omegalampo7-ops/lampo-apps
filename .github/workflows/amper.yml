@@ -44,33 +44,29 @@ jobs:
           newflat(){ tapxy 120 1434 new-flat 3; tapxy 540 1542 ok-flat 3; }
           launch(){ adb shell am start -n com.omegalampo.amper/.MainActivity >/dev/null 2>&1; sleep 12; }
 
-          say "=== PHASE A: 5 flats, 2 paid ==="
-          adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/SDK /'
+          say "=== PHASE A: 5 flats, rows 2 and 5 paid ==="
+          adb shell getprop ro.build.version.sdk | tr -d '' | sed 's/^/SDK /'
           adb install -r apks/amper.apk || say "INSTALL_FAILED"
-          adb shell dumpsys package com.omegalampo.amper | grep -m1 versionName | tr -d '\r' | sed 's/^/VERSION /'
+          adb shell dumpsys package com.omegalampo.amper | grep -m1 versionName | tr -d '' | sed 's/^/VERSION /'
           launch
-          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
-          adb shell wm density | tr -d '\r' | sed 's/^/DENSITY /'
+          adb shell wm size | tr -d '' | sed 's/^/SIZE /'
+          adb shell wm density | tr -d '' | sed 's/^/DENSITY /'
           shot 1-home
           setprice
           setamp
           shot 2-after-price-and-ampere
           newflat; newflat; newflat; newflat; newflat
           shot 3-five-flats
-          say "=== mark two paid ==="
-          tapxy 886 1323 chip-row2 3
-          shot a1-after-row2
-          swipe 540 1330 540 950 800
-          shot a2-scrolled1
-          tapxy 886 1323 chip-lower 3
+          tapxy 886 1295 chip-row2 3
+          shot a1-paid-row2
+          swipe 540 1330 540 950 500
+          swipe 540 1330 540 950 500
+          shot a2-bottom
+          tapxy 886 1149 chip-last 3
           shot 4-two-paid
-          swipe 540 1330 540 950 800
-          shot a3-scrolled2
-          swipe 540 1330 540 950 800
-          shot a4-bottom
 
           say "=== PHASE B: 3 flats, all paid ==="
-          adb shell pm clear com.omegalampo.amper | tr -d '\r' | sed 's/^/PMCLEAR /'
+          adb shell pm clear com.omegalampo.amper | tr -d '' | sed 's/^/PMCLEAR /'
           sleep 2
           launch
           setprice
@@ -79,28 +75,24 @@ jobs:
           shot b1-three-flats
           tapxy 886 1135 chip1 3
           shot b2-paid1
-          tapxy 886 1323 chip2 3
+          tapxy 886 1295 chip2 3
           shot b3-paid2
-          swipe 540 1330 540 950 800
-          shot b4-scrolled
-          tapxy 886 1323 chip3 3
+          swipe 540 1330 540 950 500
+          swipe 540 1330 540 950 500
+          shot b4-bottom
+          tapxy 886 1223 chip3 3
           shot b5-all-paid
-          swipe 540 1330 540 950 800
-          shot b6-scrolled2
-          tapxy 886 1323 chip4 3
-          shot b7-extra
+          swipe 540 1330 540 950 500
+          shot b6-after
 
-          say "=== PHASE C: does a swipe count as a tap ==="
-          adb shell pm clear com.omegalampo.amper | tr -d '\r' | sed 's/^/PMCLEAR /'
+          say "=== PHASE C: swipe over a button must not tap it ==="
+          adb shell pm clear com.omegalampo.amper | tr -d '' | sed 's/^/PMCLEAR /'
           sleep 2
           launch
           shot c1-home-before
           swipe 120 1434 120 1000 900
-          shot c2-after-swipe-over-newflat
           swipe 410 1434 410 1000 900
-          shot c3-after-swipe-over-price
-          swipe 653 1434 653 1000 900
-          shot c4-after-swipe-over-ampere
+          shot c2-after-swipe-over-buttons
           SH
           chmod +x amper.sh
           bash -n amper.sh && echo "SCRIPT_SYNTAX_OK"
