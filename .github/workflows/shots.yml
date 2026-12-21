@@ -1,9 +1,9 @@
 name: App screenshots
 
-# Installs the published APKs from apps/ on an emulator and takes real screenshots.
-# Google Play services stays in place, but every ad domain is pointed at 127.0.0.1 first: the ad SDK
-# still initialises, the request goes nowhere, and no real ad request reaches Google's account.
-# Each run writes into shots/<run id>/ so parallel work in this repo cannot collide.
+# Installs the published APKs from apps/ and screenshots them on an AOSP image with no Google Play
+# services. That image cannot serve a real ad, so the owner's AdMob account stays clean.
+# Each run writes into shots/<run id>/ and records a marker per app: the job fails if any app was
+# not the resumed activity, so a screenshot of the launcher can never pass as success.
 
 on:
   workflow_dispatch:
@@ -26,65 +26,53 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_5
           disable-animations: true
           script: |
             set -x
             mkdir -p shots/$GITHUB_RUN_ID
-            adb root
-            sleep 3
-            adb shell "echo '127.0.0.1 googleads.g.doubleclick.net' >> /etc/hosts"
-            adb shell "echo '127.0.0.1 pubads.g.doubleclick.net' >> /etc/hosts"
-            adb shell "echo '127.0.0.1 googleads4.g.doubleclick.net' >> /etc/hosts"
-            adb shell "echo '127.0.0.1 ads.youtube.com' >> /etc/hosts"
-            adb shell "echo '127.0.0.1 pagead2.googlesyndication.com' >> /etc/hosts"
-            adb shell cat /etc/hosts
             adb shell settings put global sysui_demo_allowed 1
             adb shell am broadcast -a com.android.systemui.demo -e command enter
             adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
             adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
             adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
-            adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4
             adb install -r apps/fakka-1.1.13.apk
+            adb logcat -c
             adb shell am start -W -n com.omegalampo.fakka/.MainActivity
-            sleep 15
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity
+            sleep 25
             adb exec-out screencap -p > shots/$GITHUB_RUN_ID/fakka-1.png
+            adb logcat -d > shots/$GITHUB_RUN_ID/fakka.logcat
             adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.fakka/" && echo ok > shots/$GITHUB_RUN_ID/fakka.ok || echo bad > shots/$GITHUB_RUN_ID/fakka.bad
-            adb shell pidof com.omegalampo.fakka || echo "fakka not running"
-            adb logcat -d | grep -iE "fatal|androidruntime.*fakka" | tail -20
             adb shell am force-stop com.omegalampo.fakka
             adb install -r apps/hadouta-1.2.3.apk
+            adb logcat -c
             adb shell am start -W -n com.omegalampo.hadouta/.MainActivity
-            sleep 15
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity
+            sleep 25
             adb exec-out screencap -p > shots/$GITHUB_RUN_ID/hadouta-1.png
+            adb logcat -d > shots/$GITHUB_RUN_ID/hadouta.logcat
             adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.hadouta/" && echo ok > shots/$GITHUB_RUN_ID/hadouta.ok || echo bad > shots/$GITHUB_RUN_ID/hadouta.bad
-            adb shell pidof com.omegalampo.hadouta || echo "hadouta not running"
-            adb logcat -d | grep -iE "fatal|androidruntime.*hadouta" | tail -20
             adb shell am force-stop com.omegalampo.hadouta
             adb install -r apps/makhrag-1.0.19.apk
             adb shell am start -W -n com.omegalampo.makhrag/.MainActivity
             sleep 15
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity
             adb exec-out screencap -p > shots/$GITHUB_RUN_ID/makhrag-1.png
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.makhrag/" && echo ok > shots/$GITHUB_RUN_ID/makhrag.ok || echo bad > shots/$GITHUB_RUN_ID/makhrag.bad
-            adb shell input tap 540 820
-            sleep 4
+            adb shell input tap 540 1376
+            sleep 5
             adb exec-out screencap -p > shots/$GITHUB_RUN_ID/makhrag-2.png
+            adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.omegalampo.makhrag/" && echo ok > shots/$GITHUB_RUN_ID/makhrag.ok || echo bad > shots/$GITHUB_RUN_ID/makhrag.bad
             adb shell am force-stop com.omegalampo.makhrag
             adb install -r apps/lampo-note-1.0.30.apk
             adb shell am start -W -n com.lampo.note/.MainActivity
             sleep 15
-            adb shell dumpsys activity activities | grep -m1 mResumedActivity
             adb exec-out screencap -p > shots/$GITHUB_RUN_ID/lampo-note-1.png
+            adb shell input tap 540 615
+            sleep 6
+            adb exec-out screencap -p > shots/$GITHUB_RUN_ID/lampo-note-2.png
             adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "com.lampo.note/" && echo ok > shots/$GITHUB_RUN_ID/lampo-note.ok || echo bad > shots/$GITHUB_RUN_ID/lampo-note.bad
             adb shell am force-stop com.lampo.note
             ls -l shots/$GITHUB_RUN_ID
-            cat shots/$GITHUB_RUN_ID/*.ok shots/$GITHUB_RUN_ID/*.bad
-            test -z "$(ls shots/$GITHUB_RUN_ID/*.bad 2>/dev/null)" || exit 1
       - name: Keep the shots as an artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,4 +87,8 @@ jobs:
           git config user.email "lampo-bot@users.noreply.github.com"
           git add shots
           git commit -m "emulator screenshots, run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git pull --rebase --autostash || true
           git push || echo "push failed"
+      - name: Fail when an app was not on screen
+        if: always()
+        run: test -z "$(ls shots/${{ github.run_id }}/*.bad 2>/dev/null)" || { echo "an app was not on screen"; exit 1; }
