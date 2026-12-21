@@ -1,0 +1,9 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+V3.0 Signer: certificate DN: CN=LampBook, O=Omega Song, C=EG
+V3.0 Signer: certificate SHA-256 digest: dd81b25acc61f52d3f96eb27029308e6db60e24b4fe38b0c80aa1d80250e21c2
+V3.0 Signer: certificate SHA-1 digest: 8f0c5ee0ea8039b323b49c4f69b75930ae0893d1
+V3.0 Signer: certificate MD5 digest: 6c53d10a3d1ce44b91f5a3271be4c4d4

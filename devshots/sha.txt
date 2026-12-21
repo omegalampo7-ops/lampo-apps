@@ -1,0 +1,1 @@
+363c9c8217844738d8141eba88acb2082ce9bed4cd5b0049cc41a6b1589596f6  test-apks/LampBook-boot.apk

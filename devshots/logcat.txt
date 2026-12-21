@@ -1,0 +1,62 @@
+--------- beginning of kernel
+12-21 15:58:55.569 I/logd    (    0): logdr: UID=2000 GID=2000 PID=2312 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+--------- beginning of system
+12-21 15:58:55.395 I/ActivityTaskManager(  507): START u0 {flg=0x10000000 cmp=com.omegasong.lampbook/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 result code=-92
+--------- beginning of main
+12-21 15:58:55.430 D/StatusBarIconController(  797): ignoring old pipeline callback because the new wifi icon is enabled
+12-21 15:58:55.718 D/AvrcpBrowsablePlayerConnector(  974): Received a message: msg.what=2
+12-21 15:58:55.718 V/AvrcpBrowsablePlayerConnector(  974): Timed out waiting for players
+12-21 15:58:55.718 I/AvrcpBrowsablePlayerConnector(  974): Successfully connected to 0 browsable players.
+12-21 15:58:55.718 I/MediaPlayerList(  974): init: Browsable Player list size is 0
+12-21 15:58:56.428 D/ActivityManager(  507): freezing 1453 com.android.music
+12-21 15:58:56.526 D/ActivityManager(  507): freezing 1449 com.android.sdksetup
+12-21 15:58:57.783 D/ActivityManager(  507): freezing 1670 com.android.carrierconfig
+12-21 15:58:57.813 D/CompatibilityChangeReporter( 1448): Compat change id reported: 150939131; UID 10072; state: ENABLED
+12-21 15:58:57.814 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 15:58:58.796 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-21 15:58:58.811 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 15:58:58.832 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 15:58:58.848 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 15:58:58.856 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 15:58:58.865 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-21 15:59:00.055 D/ActivityManager(  507): freezing 1220 com.android.cellbroadcastreceiver
+12-21 15:59:00.063 D/ActivityManager(  507): freezing 1753 com.android.quicksearchbox
+12-21 15:59:00.133 D/ActivityManager(  507): freezing 1561 com.android.printspooler
+12-21 15:59:00.676 D/ActivityManager(  507): freezing 2189 com.android.carrierdefaultapp
+12-21 15:59:01.438 D/StatusBarIconController(  797): ignoring old pipeline callback because the new wifi icon is enabled
+12-21 15:59:01.614 I/ProvidersCache( 1448): Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-21 15:59:03.288 I/init    (    0): Sending signal 9 to service 'idmap2d' (pid 444) process group...
+12-21 15:59:03.111 W/OverlayManager(  507): service 'idmap' died
+12-21 15:59:03.294 I/libprocessgroup(    0): Successfully killed process cgroup uid 1000 pid 444 in 5ms
+12-21 15:59:03.296 I/init    (    0): Control message: Processed ctl.stop for 'idmap2d' from pid: 507 (system_server)
+12-21 15:59:03.297 I/init    (    0): Service 'idmap2d' (pid 444) received signal 9
+12-21 15:59:03.180 I/DropBoxManagerService(  507): add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.358 D/OomAdjuster(  507): Not killing cached processes
+12-21 15:59:03.368 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.368 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.368 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.369 I/DropBoxManagerService(  507): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-21 15:59:03.441 W/BpBinder( 2361): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-21 15:59:03.441 W/ProcessState( 2361): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-21 15:59:03.442 W/ServiceManagerCppClient(  390): Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2361
+12-21 15:59:03.442 D/PermissionCache(  390): checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (241 us)
+12-21 15:59:03.452 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-21 15:59:03.452 I/Gralloc4( 2361): mapper 4.x is not supported
+12-21 15:59:03.628 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-21 15:59:03.839 D/ActivityManager(  507): freezing 1787 com.android.externalstorage
+12-21 15:59:03.861 I/keystore2(  154): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-21 15:59:04.443 D/StatusBarIconController(  797): ignoring old pipeline callback because the new wifi icon is enabled
+12-21 15:59:05.007 W/ndroid.settings( 1002): Cleared Reference was only reachable from finalizer (only reported once)
+12-21 15:59:05.032 W/putmethod.latin( 1363): Cleared Reference was only reachable from finalizer (only reported once)
+12-21 15:59:05.327 D/WifiNl80211Manager(  507): Scan result ready event
+12-21 15:59:05.327 D/WifiNative(  507): Scan result ready event
+12-21 15:59:05.414 W/GpuWork (  389): Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+12-21 15:59:05.647 I/SdkSandboxManager(  507): Reconciling sdk data package directories for 0
+12-21 15:59:06.031 W/BpBinder( 2370): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-21 15:59:06.032 W/ProcessState( 2370): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-21 15:59:06.042 I/hwservicemanager(  133): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-21 15:59:06.043 I/Gralloc4( 2370): mapper 4.x is not supported
+12-21 15:59:06.218 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
