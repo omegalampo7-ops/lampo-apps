@@ -1,0 +1,56 @@
+name: Qassem install check
+
+# Downloads the APK from the exact URL the site links to, installs it on an image with Google
+# Play services, and proves the installed build: version, signer, resumed activity, logcat.
+
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+    - name: Enable KVM
+      run: 'echo ''KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"'' | sudo tee /etc/udev/rules.d/99-kvm.rules
+
+        sudo udevadm control --reload-rules
+
+        sudo udevadm trigger --name-match=kvm'
+    - name: Download the APK from the page link
+      run: 'curl -fsSL -o /tmp/q.apk "https://github.com/omegalampo7-ops/qassem-fatoura/releases/download/apk/qassem-fatoura-1.0.4.apk"
+
+        sha256sum /tmp/q.apk
+
+        ls -l /tmp/q.apk'
+    - name: Install and open on an emulator with Play services
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 30
+        target: google_apis
+        arch: x86_64
+        profile: pixel_5
+        disable-animations: true
+        script: set -u; OUT=qassem/$GITHUB_RUN_ID; mkdir -p "$OUT"; adb shell svc wifi disable >/dev/null 2>&1 || true; adb shell svc data disable >/dev/null 2>&1 || true; adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1 || true; adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true; sha256sum /tmp/q.apk > "$OUT/sha.txt" || true; adb install -r -g /tmp/q.apk > "$OUT/install.txt" 2>&1 || true; adb shell dumpsys package com.qassem.fatoura > "$OUT/pkg.txt" 2>/dev/null || true; adb logcat -c 2>/dev/null || true; adb shell am start -W -n com.qassem.fatoura/.MainActivity > "$OUT/start.txt" 2>&1 || true; sleep 20; adb exec-out screencap -p > "$OUT/1.png" 2>/dev/null || true; adb shell input tap 540 380 >/dev/null 2>&1 || true; sleep 3; adb shell input text "420" >/dev/null 2>&1 || true; sleep 2; adb shell input keyevent 111 >/dev/null 2>&1 || true; sleep 2; adb shell input keyevent 4 >/dev/null 2>&1 || true; sleep 3; adb exec-out screencap -p > "$OUT/2.png" 2>/dev/null || true; adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true; grep -a -c "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/fatal.txt" 2>/dev/null || echo 0 > "$OUT/fatal.txt"; if adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | grep -q "com.qassem.fatoura/"; then echo RESUMED > "$OUT/result.txt"; else echo NOT_RESUMED > "$OUT/result.txt"; fi; cat "$OUT/result.txt"; cat "$OUT/fatal.txt"; cat "$OUT/install.txt"; ls -l "$OUT"
+    - name: Keep the results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: qassem
+        path: qassem/${{ github.run_id }}
+        if-no-files-found: warn
+    - name: Commit the results
+      if: always()
+      run: 'git config user.name "lampo-bot"
+
+        git config user.email "lampo-bot@users.noreply.github.com"
+
+        git add -A qassem || true
+
+        git commit -m "qassem install check, run $GITHUB_RUN_ID" || echo "nothing to commit"
+
+        git pull --rebase --autostash || true
+
+        git push || echo "push failed"'
