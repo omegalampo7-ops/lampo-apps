@@ -65,8 +65,21 @@ dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
 tapel "$OUT/import.xml" 'hadouta-backup' n6-file || tapel "$OUT/import.xml" '\.json' n6-json || { say "COORD_TAP4 540 620"; adb shell input tap 540 620; }
-sleep 7; shot f4-after-import; focus
+i=0
+while [ $i -lt 4 ]; do
+  i=$((i+1))
+  say "TOASTWIN$i $(adb shell dumpsys window windows 2>/dev/null | grep -iE 'Toast' | head -2 | tr '\n' '|')"
+  adb shell uiautomator dump /sdcard/t$i.xml >/dev/null 2>&1
+  adb pull /sdcard/t$i.xml "$OUT/toast$i.xml" >/dev/null 2>&1
+  say "TOASTTXT$i $(labels "$OUT/toast$i.xml" | tr '|' ' ')"
+  sleep 1
+done
+say "TOASTLOG $(adb logcat -d 2>/dev/null | grep -iE 'Toast|اتسترجع|مقروءش' | tail -8 | tr '\n' '|')"
+shot f4-after-import; focus
+dumpui "$OUT/app5.xml"
+say "APP5_LABELS $(labels "$OUT/app5.xml")"
 adb logcat -d > "$OUT/had.logcat" 2>/dev/null
-say "LOGCAT_APP $(grep -i hadouta "$OUT/had.logcat" | tail -25 | tr '\n' '|')"
+say "LOGCAT_APP $(grep -i hadouta "$OUT/had.logcat" | tail -30 | tr '\n' '|')"
+say "LOGCAT_BACKUP $(grep -iE 'backup|import picker' "$OUT/had.logcat" | tail -15 | tr '\n' '|')"
 say "FATAL $(grep -ac 'FATAL EXCEPTION' "$OUT/had.logcat")"
 say DONE
