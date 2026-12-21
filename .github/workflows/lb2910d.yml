@@ -1,0 +1,71 @@
+name: lampbook 2910 open one info card
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  lb2910d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > lb2910d.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lb2910d; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          say "GEO wm=$(adb shell wm size | tr -d '\r') dens=$(adb shell wm density | tr -d '\r')"
+          adb install -r test-apks/LampBook-2910.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          adb shell am start -W -n com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/d-coldstart.txt"
+          sleep 22
+          say "=== open chest ==="
+          adb shell input tap 985 127; sleep 7; shot d1-chest
+          for n in 1 2 3 4; do
+            adb shell input swipe 540 1650 540 750 300; sleep 2; shot "d$((n+1))-s$n"
+          done
+          say "=== tap the first info card body (540,1260) ==="
+          adb shell input tap 540 1260; sleep 5; shot d6-card
+          say "=== scroll inside the card ==="
+          adb shell input swipe 540 1400 540 850 300; sleep 2; shot d7-card-more
+          adb shell input swipe 540 1400 540 850 300; sleep 2; shot d8-card-end
+          say "=== close and go to the last card ==="
+          adb shell input tap 540 80; sleep 2; shot d9-afterclose
+          adb logcat -b crash -d > "$OUT/d-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/d-crash.txt"
+          SH
+          chmod +x lb2910d.sh && bash -n lb2910d.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lb2910d.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lb2910d
+          path: /tmp/lb2910d/
+          if-no-files-found: warn
+          retention-days: 7
