@@ -31,7 +31,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: |
-            set -uo pipefail
+            set -u   # the runner executes this block with sh, where pipefail is illegal
             OUT=gms/$GITHUB_RUN_ID
             mkdir -p "$OUT"
             say(){ echo "$*" | tee -a "$OUT/summary.txt"; }
