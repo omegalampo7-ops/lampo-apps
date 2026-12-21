@@ -183,6 +183,16 @@ def sync_page(page_path, facts, today):
     return src, out
 
 
+def broken_links(page_path):
+    """APK files a page links to that are not in apps/ (a link that would 404)."""
+    src = open(page_path, encoding="utf-8").read()
+    missing = []
+    for name in set(re.findall(r"apps/([A-Za-z0-9._-]+\.apk)", src)):
+        if not os.path.exists(os.path.join(APPS_DIR, name)):
+            missing.append(name)
+    return sorted(missing)
+
+
 def main():
     check_only = "--check" in sys.argv
     today = os.environ.get("PAGES_TODAY", "").strip()
@@ -195,6 +205,14 @@ def main():
     if not latest:
         print("no APKs in apps/")
         return 0
+
+    broken = {}
+    for page_name in sorted(os.listdir(PAGES_DIR)):
+        if not page_name.endswith(".html"):
+            continue
+        missing = broken_links(os.path.join(PAGES_DIR, page_name))
+        if missing:
+            broken[page_name] = missing
 
     stale = []
     for slug, facts in sorted(latest.items()):
@@ -211,6 +229,11 @@ def main():
             slug, facts["file"], facts["versionName"], facts["versionCode"],
             facts["size"], facts["sha256"][:12],
             "UPDATED" if src != out else "in sync"))
+
+    if broken:
+        for page_name, missing in sorted(broken.items()):
+            print("BROKEN %s links to a missing file: %s" % (page_name, ", ".join(missing)))
+        return 1
 
     if check_only and stale:
         print("out of date: %s" % ", ".join(stale))
