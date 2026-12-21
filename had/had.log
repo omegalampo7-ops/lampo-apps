@@ -2,15 +2,23 @@ APK_BYTES 9546559
 APK_SHA dcb4b052f9982941
 APK_VER 1.2.7
 APK_GMS 1
-SHOT a0-fresh 115211
-DUMP /tmp/shots/app0.xml 2464
-APP0_LABELS 
+SHOT a0-fresh 115200
+STEP new-story
+SHOT c1-title-dialog 104087
+SHOT c2-typed 141346
+SHOT c3-after-ok 103366
+STEP first-scene
+SHOT c4-scene-typed 139823
+SHOT c5-after-scene-ok 115200
+  mCurrentFocus=Window{8d8311c u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT c6-home 598059
+STEP force-stop
+SHOT d1-reopen 114454
 STEP about
-SHOT a1-about 169460
-  mCurrentFocus=Window{6c76a97 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT e1-about 168853
 STEP export
-SHOT a2-picker 64017
-  mCurrentFocus=Window{72ecc17 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
+SHOT e2-picker 63659
+  mCurrentFocus=Window{87031ae u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
 DUMP /tmp/shots/picker.xml 17385
 PICKER_LABELS Downloads|FILES IN DOWNLOADS|No items|SAVE|hadouta-backup.json|
 PICKER_NODES_BEGIN
@@ -18,33 +26,29 @@ PICKER_NODES_END
 NOMATCH n3-save
 NOMATCH n3-save2
 COORD_TAP 924 2163
-  mCurrentFocus=Window{6c76a97 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-SHOT a3-after-save 169460
+  mCurrentFocus=Window{9f1c4dc u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+SHOT e3-after-save 168853
 SAVED_OK
-FILES_AFTER_EXPORT total 8;-rw------- 1 u0_a159 u0_a159 38 2026-12-21 00:46 hadouta-backup.json;
+FILES_AFTER_EXPORT total 8;-rw------- 1 u0_a166 u0_a166 38 2026-12-21 00:55 hadouta-backup.json;
 BACKUP_TEXT {"app":"hadouta","format":1,"data":{}}
 BACKUP_HEX 0000000   {   "   a   p   p   "   :   "   h   a   d   o   u   t   a   "|0000016   ,   "   f   o   r   m   a   t   "   :   1   ,   "   d   a   t|0000032   a   "   :   {   }   }|0000038|
-SHOT b0-after-clear 114970
-DUMP /tmp/shots/app1.xml 2464
-APP1_LABELS 
-FILES_AFTER_CLEAR total 8;-rw------- 1 u0_a159 u0_a159 38 2026-12-21 00:46 hadouta-backup.json;
+SHOT f0-after-clear 114454
 STEP import-about
-SHOT b1-about 169460
-  mCurrentFocus=Window{5537b8a u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-STEP import
-SHOT b2-import-picker 169460
-  mCurrentFocus=Window{5537b8a u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-DUMP /tmp/shots/import.xml 2464
-IMPORT_LABELS 
+SHOT f1-about 168853
+  mCurrentFocus=Window{28b90a5 u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
+STEP import-back
+  mCurrentFocus=Window{84883f5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+SHOT f2-after-back 597677
+STEP import-tap
+SHOT f3-import-picker 160906
+  mCurrentFocus=Window{128753d u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
+DUMP /tmp/shots/import.xml 6658
+IMPORT_LABELS Accept &amp; continue|By using Chrome, you agree to the Google Terms of Service, and the Google Chrome and Chrome OS Additional Terms of Service.|Help make Chrome better by sending usage statistics and crash reports to Google.|Welcome to Chrome|
 IMPORT_NODES_BEGIN
 IMPORT_NODES_END
 NOMATCH n6-file
 NOMATCH n6-json
-COORD_TAP3 540 620
-SHOT b3-after-import 169460
-  mCurrentFocus=Window{5537b8a u0 com.omegalampo.hadouta/com.omegalampo.hadouta.MainActivity}
-DUMP /tmp/shots/app2.xml 2464
-APP2_LABELS 
-LOGCAT_IO 12-21 00:45:33.077  2078  2295 E ModelDnldProcssHelpr: 	at android.database.DatabaseUtils.readExceptionWithFileNotFoundExceptionFromParcel(DatabaseUtils.java:151)|12-21 00:45:33.077  2078  2295 W ModelDnldProcssHelpr: java.io.IOException: Invalid input stream for content uri 'content://downloads/all_downloads/2'|12-21 00:45:34.020  2078  2326 E ModelDnldProcssHelpr: java.io.FileNotFoundException: open failed: ENOENT (No such file or directory)|12-21 00:45:34.020  2078  2326 E ModelDnldProcssHelpr: 	at android.database.DatabaseUtils.readExceptionWithFileNotFoundExceptionFromParcel(DatabaseUtils.java:151)|12-21 00:45:34.020  2078  2326 W ModelDnldProcssHelpr: java.io.IOException: Invalid input stream for content uri 'content://downloads/all_downloads/2'|12-21 00:45:36.769  1413  4693 W MDM     : Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.|12-21 00:45:38.180  1679  3879 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android|12-21 00:45:38.181  1679  3879 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media|12-21 00:45:38.636  1209  2511 W GLSUser : java.io.IOException: Invalid scope|12-21 00:45:38.842  1209  2511 W GLSUser : [AppCertManager] IOException while requesting key: |12-21 00:45:38.842  1209  2511 W GLSUser : java.io.IOException: Invalid device key response.|12-21 00:45:41.443   734  5364 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.google.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)|12-21 00:45:42.000  3041  3608 E BugleRcsEngine: [120] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)|12-21 00:45:42.835  1209  1594 W Auth    : java.io.IOException: Couldn't create ClientAuthInfo|12-21 00:45:43.303  1209  2013 W Auth    : java.io.IOException: Couldn't create ClientAuthInfo|
+SHOT f4-after-import 161605
+  mCurrentFocus=Window{128753d u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
 FATAL 0
 DONE
