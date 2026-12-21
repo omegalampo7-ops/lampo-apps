@@ -1,0 +1,81 @@
+name: last frontier save proof
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  tlf09:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > tlf09.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/tlf09; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/tlf08.apk 2>&1 | tee "$OUT/install.txt"
+          adb shell pm clear com.omegalampo.lastfrontier >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2
+          sleep 12
+          adb shell input tap 888 985; sleep 8; shot d1-game
+          say "=== dig 3x under the player ==="
+          adb shell input tap 960 880; sleep 2; shot d2-dig1
+          adb shell input tap 960 880; sleep 2; shot d3-dig2
+          adb shell input tap 960 880; sleep 2; shot d4-dig3
+          say "=== open bag ==="
+          adb shell input tap 1541 82; sleep 4; shot d5-bag-before
+          say "=== close bag by tapping outside ==="
+          adb shell input tap 150 950; sleep 3; shot d6-closed
+          say "=== chop the big left tree 6x ==="
+          for i in 1 2 3 4 5 6; do adb shell input tap 150 700; sleep 2; shot dC$i; done
+          say "=== idle 90s ==="
+          shot d7-idle-before
+          sleep 90
+          shot d8-idle-after
+          say "=== force-stop then relaunch ==="
+          adb shell am force-stop com.omegalampo.lastfrontier; sleep 5
+          adb shell am start -W -n com.omegalampo.lastfrontier/.Main 2>&1 | tail -2
+          sleep 12; shot d9-relaunch-title
+          adb shell input tap 888 985; sleep 9; shot d10-relaunch-game
+          adb shell input tap 1541 82; sleep 4; shot d11-bag-after
+          say "=== md5 ==="; md5sum "$OUT"/d*.png
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+
+          SH
+          chmod +x tlf09.sh && bash -n tlf09.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash tlf09.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlf09
+          path: /tmp/tlf09
+          if-no-files-found: warn
+          retention-days: 7
