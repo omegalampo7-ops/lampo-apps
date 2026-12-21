@@ -60,9 +60,10 @@ jobs:
           say "=== mark two paid ==="
           tapxy 886 1135 chip-row1 3
           shot a1-paid-row1
-          swipe 540 1200 540 1012 900
-          shot a2-scrolled-one
-          tapxy 886 1135 chip-row2 3
+          swipe 540 1330 540 950 500
+          swipe 540 1330 540 950 500
+          shot a2-bottom
+          tapxy 886 1149 chip-last 3
           shot 4-two-paid
 
           say "=== PHASE B: 3 flats, all paid ==="
@@ -75,13 +76,12 @@ jobs:
           shot b1-three-flats
           tapxy 886 1135 chip1 3
           shot b2-paid1
-          swipe 540 1200 540 1012 900
-          shot b3-scroll1
-          tapxy 886 1135 chip2 3
+          swipe 540 1330 540 950 500
+          swipe 540 1330 540 950 500
+          shot b3-bottom
+          tapxy 886 1223 chip-last 3
           shot b4-paid2
-          swipe 540 1200 540 1012 900
-          shot b5-scroll2
-          tapxy 886 1135 chip3 3
+          tapxy 886 1035 chip-mid 3
           shot b6-all-paid
 
           say "=== PHASE C: does a swipe count as a tap ==="
