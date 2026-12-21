@@ -26,6 +26,7 @@ jobs:
             [ -f "$f" ] || { echo "NO_TEMP_APKS"; continue; }
             cp "$f" "apks/$(basename "$f")"
             echo "GOT $(basename "$f") $(wc -c < "apks/$(basename "$f")") bytes"
+            echo "SHA256 $(sha256sum "apks/$(basename "$f")" | cut -d" " -f1) $(basename "$f")"
           done
           ls -l apks
       - name: enable kvm
@@ -66,7 +67,10 @@ jobs:
 
           say "--- installed versions ---"
           for p in $FAKKA $HADOUTA $MAKHRAG; do
-            say "$p $(adb shell dumpsys package $p 2>/dev/null | grep -m1 versionName | tr -d '\r')"
+            DUMP=$(adb shell dumpsys package $p 2>/dev/null | tr -d '\r')
+            VN=$(echo "$DUMP" | grep -m1 versionName)
+            VC=$(echo "$DUMP" | grep -m1 versionCode | sed 's/.*versionCode=//; s/ .*//')
+            say "VERSION $p $VN versionCode=$VC"
           done
 
           # default (launcher) screen first: the most important one
