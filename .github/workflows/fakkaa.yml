@@ -1,0 +1,87 @@
+name: fakka 122 discovery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  fakkaa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > fakkaa.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fakkaa; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tapxy(){ say "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-2}"; }
+          dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; say "--- DUMP $1"; adb shell cat /sdcard/u.xml 2>/dev/null | head -c 6000; say ""; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          cp test-apks/fakka-1.1.22-temp.apk /tmp/fakka.apk
+          wc -c < /tmp/fakka.apk
+          sha256sum /tmp/fakka.apk
+          adb install -r /tmp/fakka.apk || say INSTALL_FAILED
+          adb shell dumpsys package com.omegalampo.fakka | grep -E 'versionName|versionCode' | tr -d '\r' | sed 's/^/PKG /'
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1
+          sleep 14
+          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
+          shot a1-home
+          dump home
+          tapxy 540 1185 start-trip 6
+          shot a2-trip-zero
+          dump trip
+          say "=== probe the plus button: right, left, centre of the chip row ==="
+          tapxy 928 783 probe-right 3
+          shot a3-probe-right
+          tapxy 192 783 probe-left 3
+          shot a4-probe-left
+          tapxy 540 783 probe-centre 3
+          shot a5-probe-centre
+          dump after-probes
+          SH
+          chmod +x fakkaa.sh
+          bash -n fakkaa.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fakkaa.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp /tmp/fakkaa/*.png devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "fakka 122 discovery $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/fakkaa 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
