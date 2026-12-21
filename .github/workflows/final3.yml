@@ -1,0 +1,103 @@
+name: fakka about keypad and hadouta walk
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TZ: Africa/Cairo
+jobs:
+  final3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > final3.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/final3; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          ########## FAKKA 1.1.28 ##########
+          adb install -r test-apks/fakka-1128.apk || say INSTALL_FAILED_FAKKA
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.fakka/.MainActivity 2>&1 | tee "$OUT/fakka-coldstart.txt"
+          sleep 20
+          shot f0-boot
+          adb shell input tap 82 188; sleep 4; shot f1-after-skip
+          adb shell input tap 537 1897; sleep 3
+          adb shell input tap 537 1897; sleep 3; shot f2-after-next
+          adb shell input tap 82 188; sleep 3; shot f3-main
+          say "=== about ==="
+          adb shell input tap 293 1509; sleep 5; shot f4-about
+          adb shell input swipe 540 1800 540 700 400; sleep 3; shot f5-about-scroll
+          adb shell input swipe 540 1800 540 700 400; sleep 3; shot f6-about-scroll2
+          adb shell input keyevent 4; sleep 4; shot f7-back
+          adb shell input tap 82 188; sleep 2
+          say "=== keypad ==="
+          adb shell input tap 786 873; sleep 5; shot f8-keypad
+          adb shell input tap 835 1023; sleep 1
+          adb shell input tap 544 1023; sleep 1
+          adb shell input tap 544 1190; sleep 2; shot f9-typed
+          adb shell input tap 708 1709; sleep 3; shot f10-main125
+          say "=== seats ==="
+          adb shell input tap 535 1296; sleep 5; shot f11-grid
+          adb shell input tap 843 598; sleep 3; shot f12-seat1
+          adb shell input tap 544 598; sleep 3; shot f13-seat2
+          adb logcat -b crash -d > "$OUT/fakka-crash.txt" 2>&1 || true
+          ########## HADOUTA 1.3.8 ##########
+          adb install -r test-apks/hadouta-138.apk || say INSTALL_FAILED_HADOUTA
+          adb shell pm clear com.omegalampo.hadouta >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.hadouta/.MainActivity 2>&1 | tee "$OUT/hadouta-coldstart.txt"
+          sleep 22
+          shot w0-home
+          say "=== story walk ==="
+          adb shell input tap 190 800; sleep 6; shot w1-story
+          for i in 1 2 3 4 5 6 7 8; do
+            case $((i % 4)) in
+              1) Y=1210;; 2) Y=1290;; 3) Y=1400;; 0) Y=1470;;
+            esac
+            adb shell input tap 540 $Y; sleep 4; shot "w2-step$i"
+          done
+          adb logcat -b crash -d > "$OUT/hadouta-crash.txt" 2>&1 || true
+          say "=== crashes ==="; cat "$OUT/fakka-crash.txt"; cat "$OUT/hadouta-crash.txt"
+          SH
+          chmod +x final3.sh && bash -n final3.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash final3.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/final3/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "fakka about keypad hadouta walk $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/final3 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
