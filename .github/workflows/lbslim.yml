@@ -1,0 +1,97 @@
+name: lampbook slim look
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TZ: Africa/Cairo
+jobs:
+  lbslim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > lbslim.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lbslim; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/LampBook-slim.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 2
+          adb logcat -c
+          adb logcat -v time > "$OUT/logcat.txt" &
+          LOGCAT_PID=$!
+          adb shell pm grant com.omegasong.lampbook android.permission.POST_NOTIFICATIONS 2>&1 || true
+          say "=== cold start ==="
+          adb shell am start -W -n com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/coldstart.txt"
+          sleep 20
+          shot s0-home
+          say "=== uiautomator dump ==="
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null; wc -c < "$OUT/ui.xml" 2>/dev/null
+          say "=== EARTH ==="
+          adb shell input tap 427 1924; sleep 7; shot s1-earth
+          adb shell input swipe 800 1200 250 1200 400; sleep 3
+          adb shell input swipe 800 1200 250 1200 400; sleep 4; shot s2-earth-orbit
+          say "=== MARS ==="
+          adb shell input tap 249 1924; sleep 8; shot s3-mars
+          adb shell input swipe 800 1300 250 1300 400; sleep 4; shot s4-mars-orbit
+          say "=== SIZES TAB ==="
+          adb shell input tap 317 340; sleep 7; shot s5-sizes
+          say "=== JUPITER ==="
+          adb shell input tap 68 1924; sleep 8; shot s6-jupiter
+          say "=== VENUS ==="
+          adb shell input tap 605 1924; sleep 7; shot s7-venus
+          say "=== MERCURY ==="
+          adb shell input tap 783 1924; sleep 7; shot s8-mercury
+          say "=== chip row scroll ==="
+          adb shell input swipe 900 1924 80 1924 400; sleep 3; shot s9-chips
+          kill $LOGCAT_PID 2>/dev/null || true
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== BOOTTIME ==="; grep -a "BOOTTIME" "$OUT/logcat.txt" | tee "$OUT/boottime.txt" || say NO_BOOTTIME
+          say "=== TEXDONE ==="; grep -a "TEXDONE" "$OUT/logcat.txt" | tail -30 | tee "$OUT/tex.txt" || say NO_TEX
+          say "=== console errors ==="; grep -aiE "LBCON|chromium.*ERROR|net::ERR|findMesh|ReferenceError" "$OUT/logcat.txt" | tail -40 | tee "$OUT/errs.txt" || say NO_ERRORS
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x lbslim.sh
+          bash -n lbslim.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lbslim.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/lbslim/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "lampbook slim look $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+          git log --oneline -1
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/lbslim 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
