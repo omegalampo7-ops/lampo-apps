@@ -1,0 +1,65 @@
+name: fakka native size guide dismiss
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  fak128h:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > fak128h.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fak128h; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          say "GEO wm=$(adb shell wm size | tr -d '\r') dens=$(adb shell wm density | tr -d '\r')"
+          adb install -r test-apks/fakka-1128.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell am start -W -n com.omegalampo.fakka/.MainActivity 2>&1 | tee "$OUT/h-coldstart.txt"
+          sleep 20; shot h0-native
+          say "=== dismiss guide: skip then three التالي taps at bottom centre ==="
+          adb shell input tap 93 160; sleep 3; shot h1-skip
+          adb shell input tap 540 1780; sleep 3; shot h2-next1
+          adb shell input tap 540 1780; sleep 3; shot h3-next2
+          adb shell input tap 540 1780; sleep 3; shot h4-next3
+          say "=== open keypad ==="
+          adb shell input tap 795 813; sleep 7; shot h5-keypad
+          adb logcat -b crash -d > "$OUT/h-crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/h-crash.txt"
+          SH
+          chmod +x fak128h.sh && bash -n fak128h.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fak128h.sh
+      - name: upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fak128h
+          path: /tmp/fak128h/
+          if-no-files-found: warn
+          retention-days: 7
