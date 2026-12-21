@@ -126,6 +126,20 @@ jobs:
           say "ALARM AFTER BOOT (grep makhrag):"
           adb shell dumpsys alarm 2>/dev/null | grep -i makhrag || say "(no makhrag lines after boot)"
           say "ALARM AFTER BOOT (total dumpsys lines): $(adb shell dumpsys alarm 2>/dev/null | grep -c .)"
+
+          say "=== DEEP DIAG ==="
+          adb root || say "adb root FAILED (debuggable/gapps image?)"
+          sleep 2
+          say "PREFS:"
+          adb shell run-as com.omegalampo.makhrag cat shared_prefs/makhrag.xml 2>&1 | head -40
+          say "ALARMCLOCK:"
+          adb shell dumpsys alarm 2>/dev/null | grep -i -A4 'alarmclock' | head -40
+          say "RECEIVER FIRED:"
+          adb logcat -d -v time 2>/dev/null | grep -iE 'MakhragBoot|BootReceiver|omegalampo' | tail -40
+          say "BOOT INTENT DELIVERED:"
+          adb shell dumpsys activity broadcasts 2>/dev/null | grep -i 'makhrag' | head -20
+          say "=== END DEEP DIAG ==="
+
           open_home $MAKHRAG
           sleep 8
           focus
