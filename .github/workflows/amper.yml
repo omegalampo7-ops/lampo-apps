@@ -74,31 +74,20 @@ jobs:
           adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/SDK /'
           adb install -r apks/amper.apk || say "INSTALL_FAILED"
           adb shell dumpsys package com.omegalampo.amper | grep -m1 versionName | tr -d '\r' | sed 's/^/VERSION /'
-          adb logcat -c >/dev/null 2>&1 || true
           adb shell am start -n com.omegalampo.amper/.MainActivity >/dev/null 2>&1
           sleep 10
+          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
           shot 1-home
-          dumpui home
-          say "=== STEP price 350 ==="
-          findtap "السعر" price || say "PRICE LABEL NOT FOUND"
-          adb shell input text "350"; sleep 2
-          findtap "تمام" ok-price || say "OK NOT FOUND"
-          findtap "الأمبير" ampere || say "AMPERE LABEL NOT FOUND"
-          adb shell input text "10"; sleep 2
-          findtap "تمام" ok-amp || say "OK2 NOT FOUND"
-          sleep 2
-          shot 2-after-price-and-ampere
-          dumpui afterprice
-          say "=== STEP five flats ==="
-          for i in 1 2 3 4 5; do
-            findtap "شقة جديدة" new-$i || { say "NEW FLAT BUTTON NOT FOUND at $i"; break; }
-            findtap "تمام" ok-new-$i || say "OK-NEW $i NOT FOUND"
-            sleep 1
-          done
-          shot 3-five-flats
-          dumpui fiveflats
-          say "=== CRASH CHECK ==="
-          adb logcat -d 2>/dev/null | grep -iE 'FATAL EXCEPTION|AndroidRuntime' | tail -20 || say "(no crash)"
+          say "=== TAP price button ==="
+          adb shell input tap 410 1434
+          sleep 4
+          shot 2-price-dialog
+          dumpui pricedialog
+          say "=== TYPE 350 ==="
+          adb shell input text "350"
+          sleep 3
+          shot 3-typed-350
+          dumpui typed350
           SH
           chmod +x amper.sh
           bash -n amper.sh && echo "SCRIPT_SYNTAX_OK"
