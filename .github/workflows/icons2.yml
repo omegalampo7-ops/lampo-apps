@@ -1,0 +1,94 @@
+name: icons and shots egypt qassem
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  icons2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > icons2.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/icons2; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 2>/dev/null | tail -1)
+          say "downloading egypt-guide"
+          curl -sL --max-time 300 -o "$OUT/egypt-guide.apk" "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk"
+          ls -la "$OUT/egypt-guide.apk"
+          for f in qassem104; do
+            say "########## $f"
+            adb install -r "test-apks/$f.apk" 2>&1 | tail -2
+            "$AAPT" dump badging "test-apks/$f.apk" 2>/dev/null | grep -E "^(package:|application-label|application-icon|launchable-activity)" | tee "$OUT/$f-badging.txt"
+            PKG=$("$AAPT" dump badging "test-apks/$f.apk" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+            P=$(adb shell pm path "$PKG" 2>/dev/null | sed -n "s/^package://p" | head -1 | tr -d "\r")
+            say "PKG=$PKG PATH=$P"
+            [ -n "$P" ] && adb pull "$P" "$OUT/$PKG.apk" 2>&1 | tail -1
+          done
+          say "########## egypt-guide"
+          adb install -r "$OUT/egypt-guide.apk" 2>&1 | tail -2
+          "$AAPT" dump badging "$OUT/egypt-guide.apk" 2>/dev/null | grep -E "^(package:|application-label|application-icon|launchable-activity)" | tee "$OUT/egypt-badging.txt"
+          PKG=$("$AAPT" dump badging "$OUT/egypt-guide.apk" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+          P=$(adb shell pm path "$PKG" 2>/dev/null | sed -n "s/^package://p" | head -1 | tr -d "\r")
+          say "PKG=$PKG PATH=$P"
+          [ -n "$P" ] && adb pull "$P" "$OUT/$PKG.apk" 2>&1 | tail -1
+          ACT=$("$AAPT" dump badging "$OUT/egypt-guide.apk" 2>/dev/null | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
+          say "ACT=$ACT"
+          adb shell am start -W -n "$PKG/$ACT" 2>&1 | tail -2
+          sleep 10; shot eg1-main
+          adb shell input tap 540 900; sleep 6; shot eg2
+          adb shell input swipe 540 1400 540 800 500; sleep 4; shot eg3
+          adb shell input tap 540 700; sleep 6; shot eg4
+          adb shell input tap 300 700; sleep 6; shot eg5
+          say "########## qassem screens"
+          QACT=$("$AAPT" dump badging "test-apks/qassem104.apk" 2>/dev/null | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
+          QPKG=$("$AAPT" dump badging "test-apks/qassem104.apk" 2>/dev/null | sed -n "s/package: name='\([^']*\)'.*/\1/p" | head -1)
+          say "QPKG=$QPKG QACT=$QACT"
+          adb shell am start -W -n "$QPKG/$QACT" 2>&1 | tail -2
+          sleep 10; shot qs1-main
+          adb shell input tap 540 900; sleep 6; shot qs2
+          adb shell input swipe 540 1400 540 800 500; sleep 4; shot qs3
+          adb shell input tap 540 700; sleep 6; shot qs4
+          say "########## drawer"
+          adb shell input keyevent 3; sleep 3
+          adb shell input swipe 540 1500 540 400 400; sleep 3; shot drawer1
+          adb shell input swipe 540 1500 540 500 400; sleep 3; shot drawer2
+          ls -la "$OUT"
+
+          SH
+          chmod +x icons2.sh && bash -n icons2.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash icons2.sh
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icons2
+          path: /tmp/icons2
+          if-no-files-found: warn
+          retention-days: 7
