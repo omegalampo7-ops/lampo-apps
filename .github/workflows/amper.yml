@@ -58,12 +58,11 @@ jobs:
           newflat; newflat; newflat; newflat; newflat
           shot 3-five-flats
           say "=== mark two paid ==="
-          tapxy 886 1323 chip-row2 3
-          shot a1-paid-row2
-          swipe 540 1330 540 950 500
-          swipe 540 1330 540 950 500
-          shot a2-bottom
-          tapxy 886 1149 chip-last 3
+          tapxy 886 1135 chip-row1 3
+          shot a1-paid-row1
+          swipe 540 1200 540 1012 900
+          shot a2-scrolled-one
+          tapxy 886 1135 chip-row2 3
           shot 4-two-paid
 
           say "=== PHASE B: 3 flats, all paid ==="
@@ -76,15 +75,14 @@ jobs:
           shot b1-three-flats
           tapxy 886 1135 chip1 3
           shot b2-paid1
-          tapxy 886 1323 chip2 3
-          shot b3-paid2
-          swipe 540 1330 540 950 500
-          swipe 540 1330 540 950 500
-          shot b4-bottom
-          tapxy 886 1223 chip3 3
-          shot b5-all-paid
-          swipe 540 1330 540 950 500
-          shot b6-after
+          swipe 540 1200 540 1012 900
+          shot b3-scroll1
+          tapxy 886 1135 chip2 3
+          shot b4-paid2
+          swipe 540 1200 540 1012 900
+          shot b5-scroll2
+          tapxy 886 1135 chip3 3
+          shot b6-all-paid
 
           say "=== PHASE C: does a swipe count as a tap ==="
           adb shell pm clear com.omegalampo.amper | tr -d '\r' | sed 's/^/PMCLEAR /'
