@@ -1,0 +1,81 @@
+name: lampbook slim cold
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TZ: Africa/Cairo
+jobs:
+  lbcold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: write the script
+        run: |
+          cat > lbcold.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/lbcold; mkdir -p "$OUT"
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize >/dev/null; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          sleep 2
+          adb install -r test-apks/LampBook-slim.apk || say INSTALL_FAILED
+          for run in 1 2 3; do
+            adb shell pm clear com.omegasong.lampbook >/dev/null 2>&1; sleep 3
+            adb logcat -c
+            adb logcat -v time > "$OUT/logcat$run.txt" &
+            LP=$!
+            say "=== cold start run $run ==="
+            adb shell am start -W -n com.omegasong.lampbook/.Main 2>&1 | tee "$OUT/cold$run.txt"
+            sleep 1; shot "k$run-t1"
+            sleep 2; shot "k$run-t3"
+            sleep 9; shot "k$run-t12"
+            sleep 10; shot "k$run-t22"
+            kill $LP 2>/dev/null || true
+            grep -a "BOOTTIME" "$OUT/logcat$run.txt" >> "$OUT/boot.txt" || say NO_BOOTTIME
+            grep -a "TEXDONE" "$OUT/logcat$run.txt" | tail -3 >> "$OUT/tex.txt" || true
+            grep -aiE "LBCON|ReferenceError|findMesh|net::ERR" "$OUT/logcat$run.txt" | tail -10 >> "$OUT/errs.txt" || true
+          done
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== BOOT ==="; cat "$OUT/boot.txt"
+          say "=== ERRORS ==="; cat "$OUT/errs.txt"
+          say "=== CRASH ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x lbcold.sh && bash -n lbcold.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash lbcold.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/lbcold/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "lampbook slim cold $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when no screenshots
+        if: always()
+        run: test -n "$(ls -A /tmp/lbcold 2>/dev/null)" || { echo NO_SCREENSHOTS; exit 1; }
