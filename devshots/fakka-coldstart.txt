@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.omegalampo.fakka/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.omegalampo.fakka/.MainActivity
+TotalTime: 1146
+WaitTime: 1151
+Complete
