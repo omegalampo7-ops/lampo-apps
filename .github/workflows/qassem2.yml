@@ -1,0 +1,35 @@
+name: qassem real numbers no banner
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  qassem2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash ci/qassem2.sh
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qassem2
+          path: /tmp/qassem2
+          if-no-files-found: warn
+          retention-days: 7
