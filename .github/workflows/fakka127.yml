@@ -1,0 +1,97 @@
+name: fakka 1127 check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  fakka127:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: signature
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs test-apks/fakka-1.1.27-temp.apk 2>&1 | grep -v WARNING | tee /tmp/sig127.txt
+          sha256sum test-apks/fakka-1.1.27-temp.apk | tee -a /tmp/sig127.txt
+      - name: write the script
+        run: |
+          cat > fakka127.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/fakka127; mkdir -p "$OUT"
+          cp /tmp/sig127.txt "$OUT"/ 2>/dev/null || true
+          say(){ echo "$*"; }
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb install -r test-apks/fakka-1.1.27-temp.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.fakka >/dev/null 2>&1; sleep 2
+          adb shell dumpsys package com.omegalampo.fakka | grep -E "versionName|versionCode|targetSdk" | tee "$OUT/pkg.txt"
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1
+          sleep 14
+          adb shell input tap 99 199; sleep 4
+          sleep 10
+          shot a0-main
+          say "=== keypad: type 1 2 5 ==="
+          adb shell input tap 772 932; sleep 4; shot a1-keypad
+          adb shell input tap 825 870; sleep 1
+          adb shell input tap 543 870; sleep 1
+          adb shell input tap 543 1034; sleep 2
+          shot a2-typed
+          adb shell input tap 703 1541; sleep 3; shot a3-main-125
+          say "=== start trip ==="
+          adb shell input tap 540 880; sleep 4; shot a4-grid
+          say "=== pay two seats ==="
+          adb shell input tap 825 580; sleep 3
+          adb shell input tap 543 580; sleep 3
+          shot a5-two-paid
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          say "=== about ==="
+          adb shell am force-stop com.omegalampo.fakka; sleep 2
+          adb shell am start -n com.omegalampo.fakka/.MainActivity >/dev/null 2>&1; sleep 10
+          adb shell input tap 300 1483; sleep 5; shot a6-about
+          adb shell input swipe 540 1500 540 700 400; sleep 3; shot a7-about-scroll
+          SH
+          chmod +x fakka127.sh
+          bash -n fakka127.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash fakka127.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/fakka127/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "fakka 1127 check $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when nothing captured
+        if: always()
+        run: test -n "$(ls -A /tmp/fakka127 2>/dev/null)" || { echo NO_OUTPUT; exit 1; }
