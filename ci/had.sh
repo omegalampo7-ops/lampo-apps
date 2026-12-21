@@ -64,8 +64,24 @@ say "MD5_ABOUT $(md5sum "$OUT/f1-about.png" | cut -d" " -f1)"; say "MD5_AFTERIMP
 dumpui "$OUT/import.xml"
 say "IMPORT_LABELS $(labels "$OUT/import.xml")"
 say "IMPORT_NODES_BEGIN"; nodes "$OUT/import.xml"; say "IMPORT_NODES_END"
-tapel "$OUT/import.xml" 'text="hadouta-backup' n6-title || tapel "$OUT/import.xml" 'android:id/title' n6-title2 || { say "COORD_TAP4 350 1271"; adb shell input tap 350 1271; }
-sleep 2; focus
+prefs(){ adb shell 'cat /data/data/com.omegalampo.hadouta/shared_prefs/hadouta.xml 2>/dev/null' | tr -d '\r' | tr '\n' ' ' | head -c 400; }
+hasmy(){ prefs | grep -q MYSTORY77; }
+adb root >/dev/null 2>&1; sleep 3
+say "PREFS_BEFORE $(prefs)"
+try_pick(){ lbl=$1; shift
+  say "TRY $lbl"; "$@"
+  sleep 1; say "FOCUS1_$lbl $(adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r')"
+  sleep 1; say "FOCUS2_$lbl $(adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r')"
+  say "PREFS_$lbl $(prefs)"
+  if hasmy; then say "PICK_OK $lbl"; return 0; fi
+  return 1
+}
+tap_row(){ adb shell input tap 350 1271; }
+tap_row2(){ adb shell input tap 350 1271; adb shell input tap 350 1271; }
+tap_card(){ adb shell input tap 366 1030; }
+tap_enter(){ adb shell input keyevent 66; }
+try_pick A_taprow tap_row || try_pick B_enter tap_enter || try_pick C_doubletap tap_row2 || try_pick D_cardcenter tap_card || say "PICK_ALL_FAILED"
+say "PREFS_AFTER_PICK $(prefs)"
 say "FOCUS_AFTER_PICK $(adb shell dumpsys window | grep mCurrentFocus | head -1 | tr -d '\r')"
 say "STEP back-from-picker"; adb shell input keyevent 4; sleep 4; shot g1-home-after-import; focus
 dumpui "$OUT/app6.xml"
