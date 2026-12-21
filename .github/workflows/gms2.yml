@@ -1,84 +1,51 @@
 name: GMS check
 
-# Installs the published APKs on an image WITH Google Play services, with the network switched off
-# first so a real AdMob id can never receive a request from an emulator (invalid traffic).
-# For each app it records whether the app was the resumed activity and keeps the logcat, so a
-# startup crash is visible instead of guessed.
+# Installs the published APKs on an image WITH Google Play services, with the network off first
+# so a real AdMob id never receives a request from an emulator. The emulator step splits its
+# script line by line, so the whole test is a single shell line.
 
 on:
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   gms:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Run emulator with Play services
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disable-animations: true
-          script: |
-            set -u   # the runner executes this block with sh, where pipefail is illegal
-            OUT=gms/$GITHUB_RUN_ID
-            mkdir -p "$OUT"
-            say(){ echo "$*" | tee -a "$OUT/summary.txt"; }
-            adb shell svc wifi disable >/dev/null 2>&1 || true
-            adb shell svc data disable >/dev/null 2>&1 || true
-            adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1 || true
-            sleep 3
-            adb shell pm list packages 2>/dev/null | grep -c com.google.android.gms > "$OUT/gms_count.txt" || true
-            say "GMS_COUNT $(cat "$OUT/gms_count.txt" 2>/dev/null)"
-            adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
-            adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
-            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
-            adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
-            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
-            for spec in "fakka-1.1.16.apk com.omegalampo.fakka" "hadouta-1.2.7.apk com.omegalampo.hadouta" "makhrag-1.0.20.apk com.omegalampo.makhrag"; do
-              set -- $spec
-              APK=$1
-              PKG=$2
-              adb install -r -g "apps/$APK" > "$OUT/$PKG.install" 2>&1 || true
-              say "INSTALL $PKG $(tail -1 "$OUT/$PKG.install")"
-              adb logcat -c 2>/dev/null || true
-              adb shell am start -W -n "$PKG/.MainActivity" > "$OUT/$PKG.start" 2>&1 || true
-              sleep 20
-              adb exec-out screencap -p > "$OUT/$PKG.png" 2>/dev/null || true
-              adb logcat -d > "$OUT/$PKG.logcat" 2>/dev/null || true
-              grep -a -m3 -A8 'FATAL EXCEPTION' "$OUT/$PKG.logcat" > "$OUT/$PKG.fatal" 2>/dev/null || true
-              if adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | grep -q "$PKG/"; then
-                say "RESUMED $PKG"
-              else
-                say "NOT_RESUMED $PKG"
-              fi
-              adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
-            done
-            cat "$OUT/summary.txt"
-      - name: Keep the results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gms
-          path: gms/${{ github.run_id }}
-          if-no-files-found: warn
-      - name: Commit the results
-        if: always()
-        run: |
-          git config user.name "lampo-bot"
-          git config user.email "lampo-bot@users.noreply.github.com"
-          git add -A gms || true
-          git commit -m "GMS check, run $GITHUB_RUN_ID" || echo "nothing to commit"
-          git pull --rebase --autostash || true
-          git push || echo "push failed"
+    - uses: actions/checkout@v4
+    - name: Enable KVM
+      run: 'echo ''KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"'' | sudo tee /etc/udev/rules.d/99-kvm.rules
+
+        sudo udevadm control --reload-rules
+
+        sudo udevadm trigger --name-match=kvm'
+    - name: Run emulator with Play services
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 30
+        target: google_apis
+        arch: x86_64
+        profile: pixel_5
+        disable-animations: true
+        script: set -u; OUT=gms/$GITHUB_RUN_ID; mkdir -p "$OUT"; say(){ echo "$*" | tee -a "$OUT/summary.txt"; }; adb shell svc wifi disable >/dev/null 2>&1 || true; adb shell svc data disable >/dev/null 2>&1 || true; adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1 || true; sleep 3; adb shell pm list packages 2>/dev/null | grep -c com.google.android.gms > "$OUT/gms_count.txt" || true; say "GMS_COUNT $(cat "$OUT/gms_count.txt" 2>/dev/null)"; adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true; adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true; for spec in "fakka-1.1.16.apk com.omegalampo.fakka" "hadouta-1.2.7.apk com.omegalampo.hadouta" "makhrag-1.0.20.apk com.omegalampo.makhrag"; do set -- $spec; APK=$1; PKG=$2; adb install -r -g "apps/$APK" > "$OUT/$PKG.install" 2>&1 || true; say "INSTALL $PKG $(tail -1 "$OUT/$PKG.install")"; adb logcat -c 2>/dev/null || true; adb shell am start -W -n "$PKG/.MainActivity" > "$OUT/$PKG.start" 2>&1 || true; sleep 20; adb exec-out screencap -p > "$OUT/$PKG.png" 2>/dev/null || true; adb logcat -d > "$OUT/$PKG.logcat" 2>/dev/null || true; grep -a -m3 -A8 "FATAL EXCEPTION" "$OUT/$PKG.logcat" > "$OUT/$PKG.fatal" 2>/dev/null || true; if adb shell dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity | grep -q "$PKG/"; then say "RESUMED $PKG"; else say "NOT_RESUMED $PKG"; fi; adb shell am force-stop "$PKG" >/dev/null 2>&1 || true; done; cat "$OUT/summary.txt"
+    - name: Keep the results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: gms
+        path: gms/${{ github.run_id }}
+        if-no-files-found: warn
+    - name: Commit the results
+      if: always()
+      run: 'git config user.name "lampo-bot"
+
+        git config user.email "lampo-bot@users.noreply.github.com"
+
+        git add -A gms || true
+
+        git commit -m "GMS check, run $GITHUB_RUN_ID" || echo "nothing to commit"
+
+        git pull --rebase --autostash || true
+
+        git push || echo "push failed"'
