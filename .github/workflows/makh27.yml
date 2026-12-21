@@ -1,0 +1,89 @@
+name: makhrag 1027 check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  makh27:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: signature
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs test-apks/makhrag-1.0.27-temp.apk 2>&1 | grep -v WARNING | tee /tmp/sig27.txt
+          sha256sum test-apks/makhrag-1.0.27-temp.apk | tee -a /tmp/sig27.txt
+      - name: write the script
+        run: |
+          cat > makh27.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/makh27; mkdir -p "$OUT"
+          cp /tmp/sig27.txt "$OUT"/ 2>/dev/null || true
+          say(){ echo "$*"; }
+          setsize(){ adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 440 >/dev/null 2>&1; }
+          shot(){ setsize; adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          go(){ adb shell am start -n "$1" >/dev/null 2>&1; sleep 7; }
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb shell svc wifi disable; adb shell svc data disable
+          setsize; sleep 2; adb shell wm size
+          adb install -r test-apks/makhrag-1.0.27-temp.apk || say INSTALL_FAILED
+          adb shell pm clear com.omegalampo.makhrag >/dev/null 2>&1
+          adb shell dumpsys package com.omegalampo.makhrag | grep -E "versionName|versionCode|targetSdk" | tee "$OUT/pkg.txt"
+          MA=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER com.omegalampo.makhrag | tail -1 | tr -d '\r'); say "MAKHRAG $MA"
+          go "$MA"; shot y1-home
+          say "=== about attempt A ==="
+          adb shell input tap 318 1885; sleep 6; shot y2-about-a
+          say "=== about attempt B ==="
+          go "$MA"; adb shell input tap 318 1731; sleep 6; shot y3-about-b
+          adb shell input swipe 540 1900 540 900 400; sleep 3; shot y4-about-scroll
+          say "=== call preview ==="
+          go "$MA"; adb shell input tap 540 1289; sleep 8; shot y5-call
+          say "=== settings ==="
+          go "$MA"; adb shell input tap 822 1885; sleep 6; shot y6-settings
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          say "=== crash ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x makh27.sh
+          bash -n makh27.sh && echo SCRIPT_SYNTAX_OK
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash makh27.sh
+      - name: commit shots
+        if: always()
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          mkdir -p devshots && cp -r /tmp/makh27/* devshots/ 2>/dev/null || true
+          git add -A devshots
+          git commit -m "makhrag 1027 check $GITHUB_RUN_ID" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main 2>&1 | tail -3 && break
+            sleep 5
+          done
+      - name: fail when nothing captured
+        if: always()
+        run: test -n "$(ls -A /tmp/makh27 2>/dev/null)" || { echo NO_OUTPUT; exit 1; }
