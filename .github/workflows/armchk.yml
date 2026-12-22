@@ -1,0 +1,26 @@
+name: armchk
+on: { workflow_dispatch: {} }
+jobs:
+  linux-x86:
+    runs-on: ubuntu-latest
+    steps:
+      - name: arch + sdk arm64 images
+        run: |
+          echo "HOST: $(uname -m) / $(uname -s)"
+          echo "--- kvm ---"; ls -l /dev/kvm 2>&1 || echo "no /dev/kvm"
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"; [ -x "$SDKM" ] || SDKM="$(find "$SDK" -name sdkmanager -type f 2>/dev/null | head -1)"
+          echo "sdkmanager=$SDKM"
+          "$SDKM" --list 2>/dev/null | grep -iE "arm64-v8a" | head -20 || echo "NO arm64 images listed"
+          echo "--- installed emulator ---"
+          "$SDK/emulator/emulator" -accel-check 2>&1 | head -5 || true
+  macos-arm:
+    runs-on: macos-14
+    steps:
+      - name: arch + sdk arm64 images
+        run: |
+          echo "HOST: $(uname -m) / $(uname -s)"
+          SDK="${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}"
+          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"; [ -x "$SDKM" ] || SDKM="$(find "$SDK" -name sdkmanager -type f 2>/dev/null | head -1)"
+          echo "sdkmanager=$SDKM"
+          if [ -n "$SDKM" ]; then "$SDKM" --list 2>/dev/null | grep -iE "arm64-v8a" | head -20 || echo "NO arm64 images listed"; else echo "NO SDK on macos-14 by default"; fi
