@@ -1,0 +1,72 @@
+name: banner repeat
+
+# How many cold launches out of N actually render the banner? Installs one APK, then launches it
+# N times from a stopped state, photographing the bottom of the screen each time. The shots and
+# the ad log lines per launch are the evidence; this workflow asserts nothing itself.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        required: true
+      package:
+        required: true
+        default: com.omegalampo.hadouta
+      activity:
+        required: true
+        default: .MainActivity
+      launches:
+        required: true
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the apk
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          curl -fsSL --retry 3 -o apks/app.apk "${{ inputs.apk_url }}"
+          ls -l apks/app.apk; sha256sum apks/app.apk
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: N cold launches, photograph each
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            mkdir -p shots
+            N="${{ inputs.launches }}"
+            adb install -r apks/app.apk || { echo "INSTALL FAILED"; exit 1; }
+            adb shell pm clear "${{ inputs.package }}" >/dev/null 2>&1
+            for i in $(seq 1 "$N"); do
+              adb shell am force-stop "${{ inputs.package }}"
+              adb logcat -c || true
+              sleep 2
+              adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH $i FAILED"; exit 1; }
+              sleep 18
+              adb exec-out screencap -p > "shots/run-$i.png"
+              adb logcat -d | grep -iE 'ads|admob|banner|onAdLoaded|onAdFailed' | tail -20 > "shots/logcat-run-$i.txt" || true
+              echo "=== launch $i log ==="; cat "shots/logcat-run-$i.txt"
+              adb shell am force-stop "${{ inputs.package }}"
+              sleep 3
+            done
+            sha256sum shots/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: banner-repeat-shots
+          path: shots/
