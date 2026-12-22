@@ -1,1 +1,57 @@
-{"name": "launch-test", "on": {"workflow_dispatch": null}, "jobs": {"test": {"runs-on": "ubuntu-latest", "steps": [{"name": "Enable KVM", "run": "echo 'KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\"' | sudo tee /etc/udev/rules.d/99-android.rules\nsudo udevadm control --reload-rules\nsudo udevadm trigger --name-match=kvm"}, {"name": "Download the three APKs", "run": "mkdir -p apks\nfor a in fakka-1.1.8-r8c hadouta-1.1.9-r8c makhrag-1.0.12-r8c; do\n  curl -fsSL -o \"apks/$a.apk\" \"https://omegalampo7-ops.github.io/lampo-apps/apps/$a.apk\" && echo \"got $a\" || echo \"MISSING $a\"\ndone\nls -l apks"}, {"uses": "reactivecircus/android-emulator-runner@v2", "with": {"api-level": 34, "target": "google_apis", "arch": "x86_64", "profile": "pixel_6", "script": "for f in apks/*.apk; do\n  n=$(basename \"$f\" .apk)\n  adb install -r \"$f\" || echo \"INSTALL FAILED $n\"\n  adb logcat -c\n  case \"$n\" in\n    fakka*) p=com.omegalampo.fakka/.MainActivity ;;\n    hadouta*) p=com.omegalampo.hadouta/.MainActivity ;;\n    makhrag*) p=com.omegalampo.makhrag/.MainActivity ;;\n  esac\n  adb shell am start -W -n \"$p\"\n  sleep 12\n  adb exec-out screencap -p > \"$n.png\"\n  adb logcat -d > \"$n-full.log\"\n  grep -A40 \"FATAL EXCEPTION\" \"$n-full.log\" > \"$n-crash.log\" || echo \"no FATAL for $n\"\ndone"}}, {"uses": "actions/upload-artifact@v4", "with": {"name": "launch-test", "path": "*.png\n*.log"}}]}}}
+name: android-emulator
+# لقطات المحاكى لـLampBook: يثبّت الـAPK من الـrelease، يفتحه، يصوّر بـadb exec-out screencap.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'tag الـrelease (فاضى = آخر release)'
+        required: false
+        default: 'v2.9.24'
+      asset:
+        description: 'نمط اسم ملف الـAPK جوه الـrelease'
+        required: false
+        default: '*.apk'
+permissions:
+  contents: read
+env:
+  TZ: Africa/Cairo
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: download-apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/apk
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)"; fi
+          echo "TAG=$TAG"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "${{ inputs.asset }}" --dir /tmp/apk
+          ls -l /tmp/apk
+          sha256sum /tmp/apk/*.apk | tee /tmp/apk/sha256.txt
+      - name: enable-kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash ci/android-emulator.sh
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lampbook-emulator
+          path: /tmp/lampbook-emu
+          if-no-files-found: warn
+          retention-days: 7
