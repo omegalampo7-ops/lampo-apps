@@ -1,0 +1,38 @@
+name: armtest
+on: { workflow_dispatch: {} }
+jobs:
+  try-arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe arm64 emulator on x86_64 host
+        run: |
+          set -x
+          SDK=/usr/local/lib/android/sdk
+          SDKM=$SDK/cmdline-tools/latest/bin/sdkmanager
+          echo "HOST=$(uname -m)"
+          echo "--- qemu binaries shipped for linux ---"
+          ls -1 $SDK/emulator/qemu/ 2>&1
+          ls -1 $SDK/emulator/qemu/linux-x86_64/ 2>&1
+          echo "--- all arm64 images available (34/35/36) ---"
+          $SDKM --list 2>/dev/null | grep -E "system-images;android-3[4-6];.*arm64-v8a" || echo "none for 34-36"
+          echo "--- installing android-34 google_apis arm64-v8a ---"
+          yes | $SDKM --install "system-images;android-34;google_apis;arm64-v8a" 2>&1 | tail -5
+          echo "--- create avd ---"
+          echo "no" | $SDK/cmdline-tools/latest/bin/avdmanager create avd -n arm64t -k "system-images;android-34;google_apis;arm64-v8a" -d pixel_5 --force 2>&1 | tail -5
+          echo "--- attempt boot (300s cap) ---"
+          timeout 300 $SDK/emulator/emulator -avd arm64t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /tmp/emu.log 2>&1 &
+          EMUPID=$!
+          for i in $(seq 1 30); do
+            sleep 10
+            if adb devices | grep -q "emulator.*device"; then echo "ADB CONNECTED at $((i*10))s"; break; fi
+            if ! kill -0 $EMUPID 2>/dev/null; then echo "EMULATOR PROCESS DIED at $((i*10))s"; break; fi
+          done
+          echo "===== EMULATOR LOG (first 60 lines) ====="
+          head -60 /tmp/emu.log
+          echo "===== ADB DEVICES ====="
+          adb devices -l
+          echo "===== IF CONNECTED: abi ====="
+          adb shell getprop ro.product.cpu.abi 2>&1 || echo "not reachable"
+          kill $EMUPID 2>/dev/null || true
