@@ -80,6 +80,26 @@ jobs:
           shot 04-after-8
           tapbtn "=" || exit 1
           shot 05-after-equals
+          # second scenario on screen: 0.1 + 0.2 must read 0.3, not 0.30000000000000004
+          tapbtn "مسح" || exit 1
+          shot 06-cleared
+          tapbtn "0" || exit 1
+          tapbtn "." || exit 1
+          tapbtn "1" || exit 1
+          shot 07-after-0.1
+          tapbtn "+" || exit 1
+          shot 08-after-plus
+          tapbtn "2" || exit 1
+          shot 09-after-0.2
+          tapbtn "=" || exit 1
+          shot 10-after-equals
+          dumpxml
+          if grep -q 'text="0.3"' /tmp/ui.xml; then
+            echo "RESULT_03_FOUND" | tee -a "$OUT/RESULT.txt"
+          else
+            echo "RESULT_03_NOT_FOUND" | tee -a "$OUT/RESULT.txt"
+            cp /tmp/ui.xml "$OUT/ui-03.xml" 2>/dev/null || true
+          fi
           dumpxml
           if grep -q 'text="56"' /tmp/ui.xml; then
             echo "RESULT_56_FOUND" | tee "$OUT/RESULT.txt"
@@ -110,6 +130,7 @@ jobs:
         run: |
           cat /tmp/calcshots/RESULT.txt 2>/dev/null || echo "NO RESULT FILE"
           grep -q 'RESULT_56_FOUND' /tmp/calcshots/RESULT.txt
+          grep -q 'RESULT_03_FOUND' /tmp/calcshots/RESULT.txt
 
       - name: keep the screenshots
         if: always()
