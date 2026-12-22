@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 PKG=com.omegalampo.makhrag
-OUT=/tmp/mkproof22; mkdir -p "$OUT"
+OUT=/tmp/mkproof2; mkdir -p "$OUT"
 say(){ echo "$*"; }
 shot(){ adb exec-out screencap -p > "$OUT/$1.png"; say "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes) at $(adb shell date +%H:%M:%S)"; }
 adb shell settings put global sysui_demo_allowed 1
