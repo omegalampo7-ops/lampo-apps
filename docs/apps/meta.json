@@ -1,0 +1,22 @@
+{
+  "_comment": "Single source of truth for the apps index. Versions and sizes are NEVER written here - ci/gen_index.py reads them from the APK itself with aapt2. This file only holds the name, the blurb, which file to offer, and which page describes the app.",
+  "apps": [
+    {"id": "lampo-note", "title": "Lampo Note — دفتر ملاحظات عربي", "desc": "دفتر ملاحظات وقوائم عربي، بأيقونات وأنواع كتابة وعدّاد كلمات.", "file": "docs/apps/lampo-note-1.0.30.apk", "page": "lampo-note.html"},
+    {"id": "fakka", "title": "فكة — حساب أجرة الميكروباص", "desc": "يحسب الأجرة والباقي والفكة أثناء الرحلة.", "file": "docs/apps/fakka-1.1.30.apk", "page": "fakka.html"},
+    {"id": "hadouta", "title": "حدوتة — حكايات بتتفرّع", "desc": "تكتب حكاية باختيارات، والطفل يقراها ويوصل لنهايات مختلفة.", "file": "docs/apps/hadouta-1.3.14.apk", "page": "hadouta.html"},
+    {"id": "makhrag", "title": "مخرج — مكالمة وهمية", "desc": "مكالمة واردة وهمية تظهر في الوقت اللي تختاره، بشاشة كاملة ورنين.", "file": "docs/apps/makhrag-1.0.31.apk", "page": "makhrag.html"},
+    {"id": "haml", "title": "حاسبة الحمل — متابعة أسبوع بأسبوع", "desc": "تحسب أسبوع الحمل والموعد المتوقع، وتعرض مراحل النمو أسبوع بأسبوع. كل الحساب على الموبايل.", "file": "docs/apps/haml-1.0.1.apk", "page": "haml.html"},
+    {"id": "qassem", "title": "قسّم الفاتورة", "desc": "يقسّم الحساب على الأصحاب، من غير إنترنت ومن غير حساب.", "file": "docs/apk/qassem-fatoura-1.0.4.apk", "page": "qassem-fatoura.html"},
+    {"id": "disease", "title": "اكتشف مرضك — مرجع طبي أوفلاين", "desc": "تختار الأعراض ويطلعلك الأمراض المسجّلة علميًا المرتبطة بيها ومصادرها. مش تشخيص.", "file": "docs/apk/discover-your-disease-2.24.apk"},
+    {"id": "melodia", "title": "ميلوديا — موسيقى شبه اللي بتحبه", "desc": "تلاقي أغاني قريبة من إحساس أغنية بتحبها.", "file": "docs/apk/melodia-2.7.apk"},
+    {"id": "lampbook", "title": "لامب بوك — محاكي النظام الشمسي", "desc": "تشوف الكواكب والشمس بتتحرك، وتقرا عن كل جسم.", "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/v2.9.19/LampBook-2.9.19-32f0f9e3.apk"},
+    {"id": "huntbot", "title": "هَنت بوت", "desc": "بوت بيقرأ شاشة اللعبة ويصنّفها ويشتغل مكانك.", "file": "docs/apk/huntbot-2.10-arm64.apk"},
+    {"id": "screencheck", "title": "سكرين تشيك — فحص إمكانية الوصول", "desc": "يقولك التطبيق بيعرض إيه لقارئ الشاشة وقد إيه من الشاشة أسود.", "file": "docs/apk/screencheck-release.apk"},
+    {"id": "mindustry", "title": "مايندستري معرّبة — Mindustry AR", "desc": "نسخة اللعبة كاملة بواجهة عربية، تشتغل أوفلاين.", "file": "https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.5.0/mindustry-ar-0.5.0.apk"},
+    {"id": "sanaye3", "title": "صنايع — اطلب صنايعي", "desc": "تلاقي صنايعي وتطلبه من غير ما تسأل حد.", "file": "docs/apk/sanaye3-2.0.2.apk", "warn": "لسه محتاجة تجربة"},
+    {"id": "egypt-guide", "title": "Egypt Guide — مرشد مصر", "desc": "دليل سياحي: مرشدون مرخّصون، وطلبات رحلات بين السايح والمرشد.", "file": "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk"},
+    {"id": "lastfrontier", "title": "THE LAST FRONTIER", "desc": "تطبيق خفيف جدًا، بالعرض، ومن غير أى صلاحيات.", "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/lastfrontier-1.5/THE-LAST-FRONTIER-1.5-896d3ca6.apk"},
+    {"id": "zakat", "title": "حاسبة الزكاة", "desc": "تحسب النصاب والزكاة من سعر الذهب والفضة والنقد. كل الحساب على الموبايل، من غير إنترنت.", "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/zakat-tasbih/ZAKAT-1.3.1-2dc2dc7e.apk"},
+    {"id": "tasbih", "title": "مسبحة — عدّاد تسبيح", "desc": "عدّاد تسبيح بسيط يشتغل من غير إنترنت ومن غير أى صلاحية.", "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/zakat-tasbih/TASBIH-1.0.1-7414a16d.apk"}
+  ]
+}
