@@ -4,7 +4,7 @@
 set -euo pipefail
 APK="${APK:-$(ls /tmp/apk/*.apk | head -1)}"
 OUT="${OUT:-/tmp/lampbook-emu}"
-WAIT="${WAIT:-20}"
+WAIT="${WAIT:-90}"
 PKG=com.omegasong.lampbook
 mkdir -p "$OUT"
 echo "APK=$APK"
