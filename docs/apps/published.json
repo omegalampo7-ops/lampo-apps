@@ -49,11 +49,6 @@
       "versionCode": 34,
       "versionName": "1.3.14"
     },
-    "com.omegalampo.haml": {
-      "file": "docs/apps/haml-1.0.1.apk",
-      "versionCode": 2,
-      "versionName": "1.0.1"
-    },
     "com.omegalampo.lastfrontier": {
       "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/lastfrontier-1.5/THE-LAST-FRONTIER-1.5-896d3ca6.apk",
       "versionCode": 9,
