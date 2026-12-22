@@ -62,6 +62,10 @@ tap_text () {
   sleep 2
 }
 
+# أول تشغيل بيفتح شاشة اختيار اللغة — لازم نختار اللغة الأول
+if [ "$WHICH" = "en" ]; then LANG_BTN="English"; else LANG_BTN="العربية"; fi
+if tap_text "$LANG_BTN"; then echo "picked language: $LANG_BTN"; sleep 4; dump_ui "after-lang"; else echo "LANG TAP NOT FOUND ($LANG_BTN)"; fi
+
 shot 01-home
 if tap_text "البحر في الليل"; then sleep 3; shot 02-editor; adb shell input keyevent KEYCODE_BACK; sleep 2; else shot 02-editor; fi
 if tap_text "التركيز"; then shot 03-focus; adb shell input keyevent KEYCODE_BACK; sleep 1; else shot 03-focus; fi
