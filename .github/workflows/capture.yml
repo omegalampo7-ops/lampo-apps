@@ -12,7 +12,7 @@ on:
         description: 'package name'
         default: 'com.lampo.note'
 permissions:
-  contents: read
+  contents: write
 env:
   TZ: Africa/Cairo
 jobs:
@@ -46,6 +46,19 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: bash ci/capture.sh
+      - name: publish-shots
+        if: always()
+        run: |
+          set -euo pipefail
+          D="artifacts/capture-${{ github.run_id }}-${{ inputs.which }}"
+          mkdir -p "$D"
+          cp -f /tmp/shots/* "$D"/ 2>/dev/null || true
+          ls -l "$D" || true
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          git add "$D"
+          git commit -m "capture shots: run ${{ github.run_id }} (${{ inputs.which }})" || echo "nothing to commit"
+          git push
       - name: upload
         if: always()
         uses: actions/upload-artifact@v4
