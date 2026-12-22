@@ -1,0 +1,119 @@
+name: calc 7x8=56 on a real emulator
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: APK to install
+        default: https://omegalampo7-ops.github.io/lampo-apps/apps/calc-1.0.apk
+
+permissions:
+  contents: read
+
+jobs:
+  calc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch the published apk
+        run: |
+          mkdir -p apks
+          curl -fSL --retry 3 -o apks/calc.apk "${{ inputs.apk_url }}"
+          echo "GOT $(wc -c < apks/calc.apk) bytes"
+          sha256sum apks/calc.apk
+
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: write the test script
+        run: |
+          cat > calc.sh <<'SH'
+          #!/usr/bin/env bash
+          # Drives the calculator by the text on its buttons, not by guessed pixels,
+          # and takes a screenshot after every single tap so ci/shotcheck.sh can prove
+          # the screen actually changed each time.
+          set -uo pipefail
+          OUT=/tmp/calcshots; mkdir -p "$OUT"
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; echo "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          dumpxml(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+          findtap(){
+            dumpxml
+            python3 - "$1" <<'PY'
+          import re,sys
+          want=sys.argv[1]
+          try: s=open('/tmp/ui.xml',encoding='utf-8',errors='replace').read()
+          except Exception: sys.exit(0)
+          for m in re.finditer(r'<node\b[^>]*>', s):
+              tag=m.group(0)
+              t=re.search(r'\btext="([^"]*)"',tag); d=re.search(r'\bcontent-desc="([^"]*)"',tag)
+              b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',tag)
+              if not b: continue
+              if (t and t.group(1).strip()==want) or (d and d.group(1).strip()==want):
+                  x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
+          PY
+          }
+          tapbtn(){
+            for cand in "$@"; do
+              xy=$(findtap "$cand")
+              if [ -n "$xy" ]; then echo "TAP '$cand' at $xy"; adb shell input tap $xy; sleep 2; return 0; fi
+            done
+            echo "MISSING BUTTON: $*"; return 1
+          }
+          echo "SDK $(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+          adb install -r apks/calc.apk || { echo "INSTALL FAILED"; exit 1; }
+          adb shell dumpsys package com.omegalampo.calc | grep -m1 versionName | tr -d '\r' | sed 's/^/VERSION /'
+          adb shell wm size | tr -d '\r' | sed 's/^/SIZE /'
+          adb shell pm clear com.omegalampo.calc >/dev/null 2>&1
+          adb shell am start -W -n com.omegalampo.calc/.MainActivity || { echo "LAUNCH FAILED"; exit 1; }
+          sleep 8
+          shot 01-open
+          tapbtn "7" || exit 1
+          shot 02-after-7
+          tapbtn "×" "*" || exit 1
+          shot 03-after-times
+          tapbtn "8" || exit 1
+          shot 04-after-8
+          tapbtn "=" || exit 1
+          shot 05-after-equals
+          dumpxml
+          if grep -q 'text="56"' /tmp/ui.xml; then
+            echo "RESULT_56_FOUND" | tee "$OUT/RESULT.txt"
+          else
+            echo "RESULT_56_NOT_FOUND" | tee "$OUT/RESULT.txt"
+            cp /tmp/ui.xml "$OUT/ui.xml" 2>/dev/null || true
+          fi
+          SH
+          chmod +x calc.sh
+          bash -n calc.sh && echo SCRIPT_SYNTAX_OK
+
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash calc.sh
+
+      - name: every screenshot must differ from the one before it
+        if: always()
+        run: bash ci/shotcheck.sh /tmp/calcshots
+
+      - name: the screen must show 56
+        if: always()
+        run: |
+          cat /tmp/calcshots/RESULT.txt 2>/dev/null || echo "NO RESULT FILE"
+          grep -q 'RESULT_56_FOUND' /tmp/calcshots/RESULT.txt
+
+      - name: keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: calc-shots
+          path: /tmp/calcshots/
