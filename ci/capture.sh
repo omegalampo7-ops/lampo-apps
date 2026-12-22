@@ -28,8 +28,16 @@ adb shell "ls -l $DBS" | tee "$OUT/db-before.txt" || true
 if ! adb pull "$DBS/$DB" /tmp/work/n.db 2>>"$OUT/db-before.txt"; then
   echo "DB PULL FAILED"; adb shell "ls -R /data/data/$PKG" | tee -a "$OUT/db-before.txt"; exit 1
 fi
+# التطبيق شغال فى وضع WAL: الجداول بتتكتب فى -wal مش فى الـdb، فلازم نسحبهم كلهم
+adb pull "$DBS/$DB-wal" /tmp/work/n.db-wal >>"$OUT/db-before.txt" 2>&1 || true
+adb pull "$DBS/$DB-shm" /tmp/work/n.db-shm >>"$OUT/db-before.txt" 2>&1 || true
+ls -l /tmp/work/n.db* | tee -a "$OUT/db-before.txt"
+sqlite3 /tmp/work/n.db "PRAGMA wal_checkpoint(TRUNCATE);" || { echo "CHECKPOINT FAILED"; exit 1; }
+echo "tables: $(sqlite3 /tmp/work/n.db '.tables' | tr '\n' ' ')" | tee "$OUT/seed.txt"
 sqlite3 /tmp/work/n.db < "/tmp/work/seed-$WHICH.sql" || { echo "SEED FAILED"; exit 1; }
-echo "rows after seed: $(sqlite3 /tmp/work/n.db 'select count(*) from notes;')" | tee "$OUT/seed.txt"
+sqlite3 /tmp/work/n.db "PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode=DELETE;" >>"$OUT/seed.txt" 2>&1 || true
+echo "rows after seed: $(sqlite3 /tmp/work/n.db 'select count(*) from notes;')" | tee -a "$OUT/seed.txt"
+rm -f /tmp/work/n.db-wal /tmp/work/n.db-shm
 
 adb shell am force-stop "$PKG"
 adb shell "rm -f $DBS/$DB-wal $DBS/$DB-shm"
