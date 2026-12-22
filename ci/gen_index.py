@@ -206,6 +206,15 @@ def main():
                     entry["id"], info["versionName"], info["versionCode"],
                     best["path"], best["versionCode"]))
 
+        # every APK that goes on the page passes the signer gate: the public debug key and
+        # proof-only certificates are refused, because anyone can sign an update with them
+        if not url.startswith("http"):
+            gate = subprocess.run([os.path.join(ROOT, "ci", "check-signer.sh"), path],
+                                  capture_output=True, text=True)
+            if gate.returncode != 0:
+                errors.append("%s: signer gate failed - %s" % (
+                    entry["id"], (gate.stderr or gate.stdout).strip().splitlines()[-1]))
+
         page = entry.get("page")
         if page and not os.path.isfile(os.path.join(ROOT, "docs", "apps", page)):
             errors.append("%s: page %s does not exist" % (entry["id"], page))
