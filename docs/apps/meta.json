@@ -73,13 +73,6 @@
       "file": "https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.5.0/mindustry-ar-0.5.0.apk"
     },
     {
-      "id": "sanaye3",
-      "title": "صنايع — اطلب صنايعي",
-      "desc": "تلاقي صنايعي وتطلبه من غير ما تسأل حد.",
-      "file": "docs/apk/sanaye3-2.0.2.apk",
-      "warn": "لسه محتاجة تجربة"
-    },
-    {
       "id": "egypt-guide",
       "title": "Egypt Guide — مرشد مصر",
       "desc": "دليل سياحي: مرشدون مرخّصون، وطلبات رحلات بين السايح والمرشد.",

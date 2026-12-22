@@ -59,11 +59,6 @@
       "versionCode": 30,
       "versionName": "1.0.31"
     },
-    "com.omegalampo.sanaye3": {
-      "file": "docs/apk/sanaye3-2.0.2.apk",
-      "versionCode": 202,
-      "versionName": "2.0.2"
-    },
     "com.omegalampo.tasbih": {
       "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/zakat-tasbih/TASBIH-1.0.1-7414a16d.apk",
       "versionCode": 2,
