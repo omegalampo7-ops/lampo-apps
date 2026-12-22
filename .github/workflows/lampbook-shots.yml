@@ -86,7 +86,7 @@ jobs:
             sleep 3
             adb exec-out screencap -p > shots/04-badge.png
 
-            # 05 - scroll the cabinet list to the end: the badge counts every treasure in it,
+            # 05 - what the last swipe lands on: the badge counts every treasure in it,
             # so the last card on screen must be the last one the badge counted.
             # (Tapping the trophy again CLOSES the cabinet - that is why this shot used to be
             # a picture of the main screen.)
@@ -96,18 +96,18 @@ jobs:
             sleep 1
             adb shell input swipe 540 1700 540 500 400
             sleep 2
-            adb exec-out screencap -p > shots/05-cabinet-count.png
+            adb exec-out screencap -p > shots/05-card.png
 
             # the app logs the treasure count when the cabinet opens
             adb logcat -d | grep -E "LBCON.*(cab|treasure|visible)" | tail -40 > shots/logcat.txt || true
 
-            bash ci/shotcheck.sh shots/01-home.png shots/02-cabinet.png shots/03-closed.png shots/04-badge.png shots/05-cabinet-count.png
+            bash ci/shotcheck.sh shots/01-home.png shots/02-cabinet.png shots/03-closed.png shots/04-badge.png shots/05-card.png
 
       - name: read the counter off the screen
         if: always()
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null
-          for f in shots/02-cabinet.png shots/05-cabinet-count.png; do
+          for f in shots/02-cabinet.png shots/05-card.png; do
             [ -f "$f" ] || continue
             echo "=== OCR $f"
             tesseract "$f" - -l ara+eng 2>/dev/null | tr -s ' \n' ' ' | head -c 600
