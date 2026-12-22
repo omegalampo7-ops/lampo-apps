@@ -67,9 +67,15 @@ jobs:
             adb exec-out screencap -p > shots/02-cabinet.png
 
             # 03 - cabinet closed again, badge must be gone (count 0)
+            # BACK closes the sheet AND, if the sheet is already closed, leaves the app:
+            # the first run photographed the Android launcher here, so 04 and 05 were
+            # pictures of the home screen and shotcheck caught two identical files.
             adb shell input keyevent KEYCODE_BACK
             sleep 2
             adb exec-out screencap -p > shots/03-closed.png
+            # bring the app back to the front, whatever BACK did to it
+            adb shell am start -n com.omegasong.lampbook/.Main
+            sleep 6
 
             # 04 - one achievement claimed, badge must be back with a number
             adb shell input tap 1006 68
