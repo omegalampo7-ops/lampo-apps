@@ -1,0 +1,65 @@
+name: banner check
+
+# Does the ad banner actually render? Installs the published APK, launches it, waits for the
+# ad request to come back, and photographs the bottom of the screen twice. The screenshots are
+# the answer: identical shots mean nothing appeared; a banner means the real ad path works.
+# This does NOT assert success either way - it records what the screen shows.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        required: true
+        default: https://omegalampo7-ops.github.io/lampo-apps/apps/hadouta-1.3.14.apk
+      package:
+        required: true
+        default: com.omegalampo.hadouta
+      activity:
+        required: true
+        default: .MainActivity
+
+permissions:
+  contents: read
+
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the apk
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          curl -fsSL --retry 3 -o apks/app.apk "${{ inputs.apk_url }}"
+          ls -l apks/app.apk; sha256sum apks/app.apk
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: install, launch, wait for the ad, photograph
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            mkdir -p shots
+            adb install -r apks/app.apk || { echo "INSTALL FAILED"; exit 1; }
+            adb shell pm clear "${{ inputs.package }}" >/dev/null 2>&1
+            adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH FAILED"; exit 1; }
+            sleep 20
+            adb exec-out screencap -p > shots/01-after-20s.png
+            sleep 20
+            adb exec-out screencap -p > shots/02-after-40s.png
+            adb logcat -d | grep -iE 'ads|admob|banner|onAdLoaded|onAdFailed' | tail -40 > shots/logcat-ads.txt || true
+            echo "=== ad log lines ==="; cat shots/logcat-ads.txt
+            sha256sum shots/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: banner-shots
+          path: shots/
