@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>آلة حاسبة</title>
+<style>
+  :root{
+    --bg:#F4F5F7; --card:#FFFFFF; --ink:#14171C; --dim:#6B7280; --line:#E4E7EC;
+    --key:#FFFFFF; --keyline:#E4E7EC; --accent:#2F5BE6; --accent-soft:#EDF1FE; --danger:#D64545;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,sans-serif;
+    -webkit-user-select:none;user-select:none;touch-action:manipulation;
+    display:flex;flex-direction:column;min-height:100vh;
+    padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));
+  }
+  .screen{
+    flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:18px 16px 16px;margin-bottom:12px;min-height:118px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(20,23,28,.05);
+  }
+  .hist{font-size:13.5px;color:var(--dim);text-align:left;direction:ltr;min-height:20px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .out{font-size:44px;font-weight:700;text-align:left;direction:ltr;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);margin-top:6px}
+  .out.err{color:var(--danger);font-size:24px}
+  .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+  .k{
+    border:1px solid var(--keyline);border-radius:16px;background:var(--key);color:var(--ink);
+    font-family:inherit;font-size:22px;font-weight:600;padding:0;height:62px;cursor:pointer;
+    box-shadow:0 1px 2px rgba(20,23,28,.04);
+    transition:background .08s linear,transform .08s linear;
+  }
+  .k:active{background:#EDEFF3;transform:scale(.97)}
+  .k.fn{background:#EEF0F4;color:var(--dim);font-size:18px}
+  .k.op{background:var(--accent-soft);border-color:#DCE4FB;color:var(--accent);font-size:23px}
+  .k.eq{background:var(--accent);border-color:var(--accent);color:#FFFFFF;font-size:24px}
+  .k.eq:active{background:#2549BE}
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="hist" id="hist">&nbsp;</div>
+  <div class="out" id="out">0</div>
+</div>
+
+<div class="pad" id="pad">
+  <button class="k fn" data-k="ac">مسح</button>
+  <button class="k fn" data-k="del">⌫</button>
+  <button class="k fn" data-k="pct">٪</button>
+  <button class="k op" data-k="/">÷</button>
+
+  <button class="k" data-k="7">7</button>
+  <button class="k" data-k="8">8</button>
+  <button class="k" data-k="9">9</button>
+  <button class="k op" data-k="*">×</button>
+
+  <button class="k" data-k="4">4</button>
+  <button class="k" data-k="5">5</button>
+  <button class="k" data-k="6">6</button>
+  <button class="k op" data-k="-">−</button>
+
+  <button class="k" data-k="1">1</button>
+  <button class="k" data-k="2">2</button>
+  <button class="k" data-k="3">3</button>
+  <button class="k op" data-k="+">+</button>
+
+  <button class="k fn" data-k="neg">±</button>
+  <button class="k" data-k="0">0</button>
+  <button class="k" data-k=".">.</button>
+  <button class="k eq" data-k="=">=</button>
+</div>
+
+<script>
+(function () {
+  var outEl = document.getElementById('out');
+  var histEl = document.getElementById('hist');
+  var pad = document.getElementById('pad');
+
+  var cur = '0';
+  var acc = null;
+  var op = null;
+  var fresh = true;
+  var err = false;
+
+  function round(n) {
+    if (!isFinite(n)) return n;
+    return Math.round(n * 1e12) / 1e12;
+  }
+  function group(s) {
+    var neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+  function fmtNum(n) {
+    if (!isFinite(n)) return 'خطأ';
+    var s = String(round(n));
+    if (s.indexOf('e') >= 0) s = n.toFixed(10);
+    var parts = s.split('.');
+    if (parts[1]) { parts[1] = parts[1].replace(/0+$/, ''); if (!parts[1]) parts = [parts[0]]; }
+    return group(parts.join('.'));
+  }
+  function parseCur() {
+    var v = parseFloat(cur);
+    return isFinite(v) ? v : 0;
+  }
+  function opSym(o) { return o === '*' ? '×' : o === '/' ? '÷' : o === '-' ? '−' : o === '+' ? '+' : ''; }
+
+  function paint() {
+    outEl.textContent = err ? cur : group(cur);
+    outEl.className = 'out' + (err ? ' err' : '');
+  }
+
+  function compute(a, b, o) {
+    if (o === '+') return a + b;
+    if (o === '-') return a - b;
+    if (o === '*') return a * b;
+    if (o === '/') return b === 0 ? NaN : a / b;
+    return b;
+  }
+
+  function fail() {
+    err = true; cur = 'لا يمكن القسمة على صفر';
+    acc = null; op = null; fresh = true; paint();
+  }
+
+  function press(k) {
+    if (err && k !== 'ac') { cur = '0'; acc = null; op = null; fresh = true; err = false; histEl.innerHTML = '&nbsp;'; }
+
+    if (k >= '0' && k <= '9') {
+      if (fresh) { cur = k; fresh = false; }
+      else if (cur.replace(/[-.]/g, '').length < 15) { cur = (cur === '0') ? k : cur + k; }
+    } else if (k === '.') {
+      if (fresh) { cur = '0.'; fresh = false; }
+      else if (cur.indexOf('.') < 0) { cur += '.'; }
+    } else if (k === 'ac') {
+      cur = '0'; acc = null; op = null; fresh = true; err = false;
+      histEl.innerHTML = '&nbsp;';
+    } else if (k === 'del') {
+      if (fresh) { cur = '0'; } else {
+        cur = cur.slice(0, -1);
+        if (cur === '' || cur === '-') cur = '0';
+      }
+    } else if (k === 'neg') {
+      if (cur !== '0') cur = (cur.charAt(0) === '-') ? cur.slice(1) : '-' + cur;
+    } else if (k === 'pct') {
+      cur = String(round(parseCur() / 100));
+      fresh = false;
+    } else if (k === '=') {
+      if (op !== null) {
+        var b = parseCur();
+        var r = compute(acc, b, op);
+        histEl.textContent = fmtNum(acc) + ' ' + opSym(op) + ' ' + fmtNum(b) + ' =';
+        if (!isFinite(r)) { fail(); return; }
+        cur = String(round(r));
+        acc = null; op = null; fresh = true;
+      }
+    } else {
+      if (op !== null && !fresh) {
+        var r2 = compute(acc, parseCur(), op);
+        if (!isFinite(r2)) { fail(); return; }
+        acc = round(r2);
+        cur = String(acc);
+      } else {
+        acc = parseCur();
+      }
+      op = k;
+      fresh = true;
+      histEl.textContent = fmtNum(acc) + ' ' + opSym(op);
+    }
+    paint();
+  }
+
+  pad.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.k') : null;
+    if (!b) return;
+    press(b.getAttribute('data-k'));
+  });
+
+  paint();
+  window.__press = press;
+})();
+</script>
+</body>
+</html>

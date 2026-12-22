@@ -1,0 +1,48 @@
+plugins { id "com.android.application" }
+
+// -PtestAds=true  -> Google's official TEST ids. Use this for every CI build, every screenshot,
+//                    and any build a human will tap. A tap on a real ad from a test device is
+//                    invalid traffic and can close the AdMob account.
+// default         -> the real ids from gradle.properties. Release only.
+def testAds = (project.findProperty("testAds") ?: "false").toString().equalsIgnoreCase("true")
+def admobAppId = testAds ? "ca-app-pub-3940256099942544~3347511713"
+                         : (project.findProperty("ADMOB_APP_ID") ?: "PASTE_ME")
+def bannerUnit = testAds ? "ca-app-pub-3940256099942544/6300978111"
+                         : (project.findProperty("ADMOB_BANNER_UNIT") ?: "PASTE_ME")
+
+if (!testAds && (admobAppId == "PASTE_ME" || bannerUnit == "PASTE_ME")) {
+  throw new GradleException("Release build needs real ADMOB_APP_ID and ADMOB_BANNER_UNIT in " +
+    "gradle.properties, or run with -PtestAds=true for a test build.")
+}
+
+android {
+  namespace "com.omegalampo.calc"
+  compileSdk 35
+
+  defaultConfig {
+    applicationId "com.omegalampo.calc"
+    minSdk 24
+    targetSdk 36
+    versionCode 1
+    versionName "1.0"
+    manifestPlaceholders = [admobAppId: admobAppId]
+    buildConfigField "String", "BANNER_UNIT", "\"${bannerUnit}\""
+    buildConfigField "boolean", "TEST_ADS", "${testAds}"
+  }
+
+  buildFeatures { buildConfig true }
+
+  // No signingConfigs on purpose: CI produces an UNSIGNED release APK and the owner signs it.
+  buildTypes {
+    release { minifyEnabled false }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+}
+
+dependencies {
+  implementation "com.google.android.gms:play-services-ads:25.6.0"
+}
