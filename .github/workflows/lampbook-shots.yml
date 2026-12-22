@@ -86,9 +86,16 @@ jobs:
             sleep 3
             adb exec-out screencap -p > shots/04-badge.png
 
-            # 05 - cabinet after the visible-flag fix: the counter must read the expected number
-            adb shell input tap 1007 219
-            sleep 3
+            # 05 - scroll the cabinet list to the end: the badge counts every treasure in it,
+            # so the last card on screen must be the last one the badge counted.
+            # (Tapping the trophy again CLOSES the cabinet - that is why this shot used to be
+            # a picture of the main screen.)
+            adb shell input swipe 540 1700 540 500 400
+            sleep 1
+            adb shell input swipe 540 1700 540 500 400
+            sleep 1
+            adb shell input swipe 540 1700 540 500 400
+            sleep 2
             adb exec-out screencap -p > shots/05-cabinet-count.png
 
             # the app logs the treasure count when the cabinet opens
