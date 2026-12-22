@@ -60,9 +60,11 @@ jobs:
             # 01 - home screen
             adb exec-out screencap -p > shots/01-home.png
 
-            # 02 - cabinet open: #achbtn is top:6px right:8px, 40x40 css px on a 411dp
-            # wide screen, so its centre lands at about x=1006 y=68 on 1080x2340.
-            adb shell input tap 1006 68
+            # 02 - cabinet open. The trophy (#achbtn) sits at image (679,148) of a 728x1578
+            # screenshot, which is device (1007,219) on this 1080x2340 screen. The old
+            # (1006,68) was measured from CSS and landed 150px above the button: five shots
+            # that all differed, none of which had the cabinet open.
+            adb shell input tap 1007 219
             sleep 3
             adb exec-out screencap -p > shots/02-cabinet.png
 
@@ -78,14 +80,14 @@ jobs:
             sleep 6
 
             # 04 - one achievement claimed, badge must be back with a number
-            adb shell input tap 1006 68
+            adb shell input tap 1007 219
             sleep 2
             adb shell input tap 540 700
             sleep 3
             adb exec-out screencap -p > shots/04-badge.png
 
             # 05 - cabinet after the visible-flag fix: the counter must read the expected number
-            adb shell input tap 1006 68
+            adb shell input tap 1007 219
             sleep 3
             adb exec-out screencap -p > shots/05-cabinet-count.png
 
@@ -93,6 +95,17 @@ jobs:
             adb logcat -d | grep -E "LBCON.*(cab|treasure|visible)" | tail -40 > shots/logcat.txt || true
 
             bash ci/shotcheck.sh shots/01-home.png shots/02-cabinet.png shots/03-closed.png shots/04-badge.png shots/05-cabinet-count.png
+
+      - name: read the counter off the screen
+        if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null
+          for f in shots/02-cabinet.png shots/05-cabinet-count.png; do
+            [ -f "$f" ] || continue
+            echo "=== OCR $f"
+            tesseract "$f" - -l ara+eng 2>/dev/null | tr -s ' \n' ' ' | head -c 600
+            echo
+          done
 
       - name: Report the numbers
         if: always()
