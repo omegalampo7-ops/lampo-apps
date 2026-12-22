@@ -30,6 +30,7 @@ jobs:
           ls $ANDROID_HOME/platforms
       - name: gradle build
         run: |
+          set -o pipefail
           cd gradle-ads-proof
           gradle --no-daemon assembleDebug assembleRelease 2>&1 | tee /tmp/gads/build.log | tail -40
           echo "=== outputs ==="
