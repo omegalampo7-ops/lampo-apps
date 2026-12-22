@@ -1,1 +1,0 @@
-12-21 17:23:23.735 I/LBCON   ( 2287): LBCON BOOTTIME first_frame_ms=6923 dom=6114 tex=0/0 @2353 http://127.0.0.1:41689/js/app.js

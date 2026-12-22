@@ -1,4 +1,0 @@
-Physical size: 1080x1920
-Override size: 1080x2340
-Physical density: 480
-Override density: 440

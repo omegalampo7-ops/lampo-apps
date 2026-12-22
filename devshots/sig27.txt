@@ -1,6 +1,0 @@
-
-V3.0 Signer: certificate DN: CN=Lampo Apps, O=Lampo Apps, C=EG
-V3.0 Signer: certificate SHA-256 digest: f74656fa20160995ae5491c90a11a6d33103de24499653fb1030e4dd9c5bdf21
-V3.0 Signer: certificate SHA-1 digest: 1a497d0adad0ebaed348436323ebf41b8bd02eab
-V3.0 Signer: certificate MD5 digest: b9bf56d386052e1a11d011dde4f09a22
-1afcc987b6a539afe5cc7e6d9a27490263404f952320331d7a62b83c3b40d809  test-apks/makhrag-1.0.27-temp.apk

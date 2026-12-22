@@ -1,7 +1,0 @@
-GMS_COUNT 1
-INSTALL com.omegalampo.fakka Success
-RESUMED com.omegalampo.fakka
-INSTALL com.omegalampo.hadouta Success
-RESUMED com.omegalampo.hadouta
-INSTALL com.omegalampo.makhrag Success
-RESUMED com.omegalampo.makhrag

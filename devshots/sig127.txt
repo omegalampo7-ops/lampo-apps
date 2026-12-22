@@ -1,6 +1,0 @@
-
-V3.0 Signer: certificate DN: CN=Lampo Apps, O=Lampo Apps, C=EG
-V3.0 Signer: certificate SHA-256 digest: aaeca1687fba02230773240e15ed8957e0db370014f3e0d33afd58939bd08359
-V3.0 Signer: certificate SHA-1 digest: 9bee2faf08a1b42774e9457adcf036a1ef2a10cf
-V3.0 Signer: certificate MD5 digest: 165945a6cffc25f5edee6014e8298417
-39744239f8421103908e867061fcdceb2bf99819aea39da5f46bdb239b27188f  test-apks/fakka-1.1.27-final.apk

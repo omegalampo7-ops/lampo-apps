@@ -1,3 +1,0 @@
-    versionCode=18 minSdk=21 targetSdk=34
-    versionName=2.9.9
-    signatures=PackageSignatures{6f3580 version:3, signatures:[cd3a44a2], past signatures:[]}
