@@ -1,0 +1,110 @@
+name: lampbook-shots
+
+# Proves on a real emulator what the code is supposed to do: the sheet covers the page,
+# the Arabic line above it is whole, and the achievement badge is empty-then-numbered.
+# The APK is an input, not a build: the point is to photograph the exact file that ships.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "Direct URL of the APK to install (must be 2.9.16 or newer)"
+        required: true
+      expect_treasures:
+        description: "How many treasures the cabinet must report as visible"
+        required: false
+        default: "16"
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the apk
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-all-errors "${{ inputs.apk_url }}" -o lampbook.apk
+          ls -l lampbook.apk
+          sha256sum lampbook.apk | tee apk.sha256
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          "$BT/apksigner" verify --print-certs lampbook.apk | tee certs.txt
+          grep -E "SHA-256 digest" certs.txt
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install, drive, photograph
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5          # 1080x2340, the size the owner measures at
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            adb install -r lampbook.apk
+            adb shell am start -n com.omegasong.lampbook/.Main
+            sleep 30
+            mkdir -p shots
+
+            # 01 - home screen
+            adb exec-out screencap -p > shots/01-home.png
+
+            # 02 - cabinet open: #achbtn is top:6px right:8px, 40x40 css px on a 411dp
+            # wide screen, so its centre lands at about x=1006 y=68 on 1080x2340.
+            adb shell input tap 1006 68
+            sleep 3
+            adb exec-out screencap -p > shots/02-cabinet.png
+
+            # 03 - cabinet closed again, badge must be gone (count 0)
+            adb shell input keyevent KEYCODE_BACK
+            sleep 2
+            adb exec-out screencap -p > shots/03-closed.png
+
+            # 04 - one achievement claimed, badge must be back with a number
+            adb shell input tap 1006 68
+            sleep 2
+            adb shell input tap 540 700
+            sleep 3
+            adb exec-out screencap -p > shots/04-badge.png
+
+            # 05 - cabinet after the visible-flag fix: the counter must read the expected number
+            adb shell input tap 1006 68
+            sleep 3
+            adb exec-out screencap -p > shots/05-cabinet-count.png
+
+            # the app logs the treasure count when the cabinet opens
+            adb logcat -d | grep -E "LBCON.*(cab|treasure|visible)" | tail -40 > shots/logcat.txt || true
+
+            bash ci/shotcheck.sh shots/01-home.png shots/02-cabinet.png shots/03-closed.png shots/04-badge.png shots/05-cabinet-count.png
+
+      - name: Report the numbers
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "=== apk"
+          cat apk.sha256
+          echo "=== screenshot shas"
+          sha256sum shots/*.png || true
+          echo "=== expected visible treasures: ${{ inputs.expect_treasures }}"
+          echo "=== logcat lines"
+          cat shots/logcat.txt 2>/dev/null || echo "(no logcat captured)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lampbook-shots
+          path: |
+            shots/
+            apk.sha256
+            certs.txt

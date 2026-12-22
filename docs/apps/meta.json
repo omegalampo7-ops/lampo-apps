@@ -59,7 +59,7 @@
       "id": "lampbook",
       "title": "لامب بوك — محاكي النظام الشمسي",
       "desc": "تشوف الكواكب والشمس بتتحرك، وتقرا عن كل جسم.",
-      "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/v2.9.19/LampBook-2.9.19-32f0f9e3.apk"
+      "file": "docs/apps/lampbook-2.9.20.apk"
     },
     {
       "id": "huntbot",

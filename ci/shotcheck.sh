@@ -7,12 +7,19 @@
 #
 #   ci/shotcheck.sh <shots-dir>
 set -uo pipefail
-dir="${1:-}"
-if [ -z "$dir" ] || [ ! -d "$dir" ]; then
-  echo "usage: ci/shotcheck.sh <shots-dir>" >&2
+# Accepts either a directory (its *.png, sorted by name) or an ordered list of files.
+if [ "$#" -eq 0 ]; then
+  echo "usage: ci/shotcheck.sh <shots-dir>  |  ci/shotcheck.sh <shot1.png> <shot2.png> ..." >&2
   exit 2
 fi
-mapfile -t files < <(find "$dir" -maxdepth 1 -name '*.png' -printf '%f\n' | sort)
+if [ -d "${1:-}" ]; then
+  dir="$1"
+  mapfile -t files < <(find "$dir" -maxdepth 1 -name '*.png' -printf '%f\n' | sort)
+  prefix="$dir/"
+else
+  prefix=""
+  files=("$@")
+fi
 if [ "${#files[@]}" -lt 2 ]; then
   echo "FAIL: need at least 2 screenshots to compare, found ${#files[@]}" >&2
   exit 1
@@ -21,7 +28,7 @@ prev_hash=""
 prev_file=""
 fail=0
 for f in "${files[@]}"; do
-  h=$(sha256sum "$dir/$f" | cut -d' ' -f1)
+  h=$(sha256sum "$prefix$f" | cut -d' ' -f1)
   printf '%s  %s\n' "$h" "$f"
   if [ -n "$prev_hash" ] && [ "$h" = "$prev_hash" ]; then
     echo "FAIL: $f is byte-identical to $prev_file - the screen did not change, so the tap before it did nothing." >&2
