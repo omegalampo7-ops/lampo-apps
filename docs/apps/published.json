@@ -1,0 +1,98 @@
+{
+  "_comment": "Highest versionCode ever published for each package. ci/gen_index.py refuses to publish a build whose versionCode is lower than this, and refuses versionCode 0. One place that survives across machines and trees.",
+  "packages": {
+    "com.egyptguide.app": {
+      "file": "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk",
+      "versionCode": 213,
+      "versionName": "0.4.2"
+    },
+    "com.lampo.discoverdisease": {
+      "file": "docs/apk/discover-your-disease-2.24.apk",
+      "versionCode": 35,
+      "versionName": "2.24"
+    },
+    "com.lampo.note": {
+      "file": "docs/apps/lampo-note-1.0.30.apk",
+      "versionCode": 32,
+      "versionName": "1.0.30"
+    },
+    "com.melodia.app": {
+      "file": "docs/apk/melodia-2.7.apk",
+      "versionCode": 38,
+      "versionName": "2.7"
+    },
+    "com.omega.huntbot": {
+      "file": "docs/apk/huntbot-2.10-arm64.apk",
+      "versionCode": 29,
+      "versionName": "2.10"
+    },
+    "com.omega.screencheck": {
+      "file": "docs/apk/screencheck-release.apk",
+      "versionCode": 1,
+      "versionName": "1.0"
+    },
+    "com.omegalampo.calc": {
+      "file": "docs/apps/calc-1.0.apk",
+      "note": "built from a stale vc1 tree, pulled 6 minutes later; a vc5 build of this package exists on another machine",
+      "published_at": "2026-12-22T11:17:29+02:00",
+      "pulled_at": "2026-12-22T11:23:04+02:00",
+      "versionCode": 1,
+      "versionName": "1.0"
+    },
+    "com.omegalampo.fakka": {
+      "file": "docs/apps/fakka-1.1.30.apk",
+      "versionCode": 29,
+      "versionName": "1.1.30"
+    },
+    "com.omegalampo.hadouta": {
+      "file": "docs/apps/hadouta-1.3.14.apk",
+      "versionCode": 34,
+      "versionName": "1.3.14"
+    },
+    "com.omegalampo.haml": {
+      "file": "docs/apps/haml-1.0.1.apk",
+      "versionCode": 2,
+      "versionName": "1.0.1"
+    },
+    "com.omegalampo.lastfrontier": {
+      "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/lastfrontier-1.5/THE-LAST-FRONTIER-1.5-896d3ca6.apk",
+      "versionCode": 9,
+      "versionName": "1.5"
+    },
+    "com.omegalampo.makhrag": {
+      "file": "docs/apps/makhrag-1.0.31.apk",
+      "versionCode": 30,
+      "versionName": "1.0.31"
+    },
+    "com.omegalampo.sanaye3": {
+      "file": "docs/apk/sanaye3-2.0.2.apk",
+      "versionCode": 202,
+      "versionName": "2.0.2"
+    },
+    "com.omegalampo.tasbih": {
+      "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/zakat-tasbih/TASBIH-1.0.1-7414a16d.apk",
+      "versionCode": 2,
+      "versionName": "1.0.1"
+    },
+    "com.omegalampo.zakat": {
+      "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/zakat-tasbih/ZAKAT-1.3.1-2dc2dc7e.apk",
+      "versionCode": 5,
+      "versionName": "1.3.1"
+    },
+    "com.omegasong.lampbook": {
+      "file": "https://github.com/omegalampo7-ops/lampo-apps/releases/download/v2.9.19/LampBook-2.9.19-32f0f9e3.apk",
+      "versionCode": 28,
+      "versionName": "2.9.19"
+    },
+    "com.qassem.fatoura": {
+      "file": "docs/apk/qassem-fatoura-1.0.4.apk",
+      "versionCode": 5,
+      "versionName": "1.0.4"
+    },
+    "io.anuke.mindustry": {
+      "file": "https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.5.0/mindustry-ar-0.5.0.apk",
+      "versionCode": 1115,
+      "versionName": "8-fdroid-160.7"
+    }
+  }
+}

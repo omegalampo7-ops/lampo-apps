@@ -30,6 +30,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META = os.path.join(ROOT, "docs", "apps", "meta.json")
 OUT = os.path.join(ROOT, "docs", "apps", "index.html")
+PUBLISHED = os.path.join(ROOT, "docs", "apps", "published.json")
 CACHE = os.path.join(ROOT, ".cache", "apk-index")
 BASE = "https://omegalampo7-ops.github.io/lampo-apps/"
 AR = str.maketrans("0123456789.", "٠١٢٣٤٥٦٧٨٩٫")
@@ -156,6 +157,14 @@ def main():
 
     errors, notes, cards = [], [], []
 
+    # The published record is the judge across machines and trees: a build whose
+    # versionCode is lower than the highest one ever published for its package would
+    # be an update that never reaches anyone who already installed the newer one.
+    try:
+        published = json.load(open(PUBLISHED, encoding="utf-8")).get("packages", {})
+    except FileNotFoundError:
+        published = {}
+
     # what is actually on disk, by package
     on_disk = {}
     for rel in local_apks():
@@ -176,6 +185,17 @@ def main():
             url = BASE + f[len("docs/"):]
         info = badge(path)
         size = os.path.getsize(path)
+
+        if info["versionCode"] < 1:
+            errors.append("%s: versionCode %d - refusing to publish a package with versionCode 0"
+                          % (entry["id"], info["versionCode"]))
+        seen = published.get(info["package"])
+        if seen and info["versionCode"] < seen["versionCode"]:
+            errors.append(
+                "%s: this build is versionCode %d but versionCode %d of %s was already published "
+                "(%s) - anyone who installed that one would never get this"
+                % (entry["id"], info["versionCode"], seen["versionCode"],
+                   info["package"], seen.get("versionName", "?")))
 
         newer = [x for x in on_disk.get(info["package"], []) if x["versionCode"] > info["versionCode"]]
         if newer:
@@ -230,9 +250,29 @@ def main():
     for n in notes:
         print("note: " + n)
 
+    # record what is now the high-water mark for every package on the index
+    for entry in meta:
+        f = entry["file"]
+        path = fetch_remote(f) if f.startswith("http") else os.path.join(ROOT, f)
+        if not os.path.isfile(path):
+            continue
+        info = badge(path)
+        cur = published.get(info["package"])
+        if cur is None or info["versionCode"] > cur["versionCode"]:
+            published[info["package"]] = {"versionCode": info["versionCode"],
+                                          "versionName": info["versionName"], "file": f}
+
     if check_only:
         print("\ncheck OK - index is up to date with the files.")
         return
+
+    with open(PUBLISHED, "w", encoding="utf-8") as fh:
+        json.dump({"_comment": "Highest versionCode ever published for each package. "
+                               "ci/gen_index.py refuses to publish a build whose versionCode is lower "
+                               "than this, and refuses versionCode 0. One place that survives across "
+                               "machines and trees.",
+                   "packages": published}, fh, ensure_ascii=False, indent=2, sort_keys=True)
+        fh.write("\n")
 
     body = PAGE + "".join(cards) + FOOT
     with open(OUT, "w", encoding="utf-8") as fh:
