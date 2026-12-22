@@ -1,0 +1,85 @@
+name: amper - does the app answer a tap?
+
+# ONE question only: when a finger lands on a button, does the screen change?
+# ci/shotcheck.sh fails the run when two screenshots in a row are byte-identical,
+# which is exactly the failure mode the old amper runs hid: five shots, four of them
+# the same file, and a green check mark because "a screenshot exists".
+# The APK is an input (test-apks/amper*.apk), not a build.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  amper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: collect the apk
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          f=$(ls test-apks/amper*.apk | head -1)
+          cp "$f" apks/amper.apk
+          echo "GOT $(basename "$f") $(wc -c < "$f") bytes"
+          sha256sum "$f"
+
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: write the script
+        run: |
+          cat > amper.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          OUT=/tmp/ampershots; mkdir -p "$OUT"
+          shot(){ adb exec-out screencap -p > "$OUT/$1.png"; echo "SHOT $1 ($(wc -c < "$OUT/$1.png") bytes)"; }
+          tap(){ echo "TAP $3 at $1 $2"; adb shell input tap "$1" "$2"; sleep "${4:-3}"; }
+          adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
+          adb install -r apks/amper.apk || { echo "INSTALL FAILED"; exit 1; }
+          adb shell pm clear com.omegalampo.amper >/dev/null 2>&1
+          adb shell am start -W -n com.omegalampo.amper/.MainActivity || { echo "LAUNCH FAILED"; exit 1; }
+          sleep 12
+          shot 01-home
+          tap 410 1434 price-button 4
+          shot 02-after-price-tap
+          tap 876 736 digit-3 2
+          shot 03-after-digit-tap
+          tap 540 1542 ok 4
+          shot 04-after-ok
+          adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
+          echo "=== crash (empty means none) ==="; cat "$OUT/crash.txt"
+          SH
+          chmod +x amper.sh && bash -n amper.sh && echo SCRIPT_SYNTAX_OK
+
+      - name: emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 5
+          disable-animations: true
+          script: bash amper.sh
+
+      - name: every screenshot must differ from the one before it
+        if: always()
+        run: bash ci/shotcheck.sh /tmp/ampershots
+
+      - name: keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amper-shots
+          path: /tmp/ampershots/
