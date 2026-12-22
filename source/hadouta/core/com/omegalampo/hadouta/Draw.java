@@ -73,10 +73,31 @@ public final class Draw {
         return y;
     }
 
+    /** Same as para, but stops before limitY: a line that would reach the privacy row
+     *  is dropped whole, so nothing ever prints over it on a short screen. */
+    static float para(P p, String text, float right, float top, float size, int weight,
+                      int color, float maxW, float lineH, float limitY) {
+        float y = top;
+        for (String s : wrap(p, text, size, weight, maxW)) {
+            if (y + 4 > limitY) return limitY;
+            p.text(s, right, y, size, weight, color, 2);
+            y += lineH;
+        }
+        return y;
+    }
+
     static String shortText(String s, int max) {
         if (s == null) return "";
         s = s.trim();
         return s.length() <= max ? s : s.substring(0, max) + "...";
+    }
+
+    /** 1 مشهد، 2 مشهدين، 3-10 مشاهد، 11+ مشهد */
+    public static String sceneWord(int n) {
+        if (n == 1) return "مشهد واحد";
+        if (n == 2) return "مشهدين";
+        if (n >= 3 && n <= 10) return App.digits(Integer.toString(n)) + " مشاهد";
+        return App.digits(Integer.toString(n)) + " مشهد";
     }
 
     public static String endingWord(int n) {
@@ -96,24 +117,59 @@ public final class Draw {
     static void home(App a, P p) {
         float w = p.W(), right = w - PAD, left = PAD;
         p.text("حدوتة", right, 62, 30, Theme.BOLD, Theme.TXT, 2);
-        p.text("حكايات بتتفرّع، وانت اللي بتكتبها", right, 88, 12, Theme.REG, Theme.DIM, 2);
+        p.text("حكايات تتفرّع، وأنت من يكتبها", right, 88, 12, Theme.REG, Theme.DIM, 2);
 
-        float y = 104;
+        // Footer is measured first, and the cards get whatever is left: on a short screen the
+        // cards shrink instead of pushing the pager under the buttons.
+        float by = p.H() - 132;
+        float pagerTop = by - 46;
+        float cardsTop = 104;
+        // Exact fit: three cards, two gaps between them, and a margin above the pager.
+        // The view is shorter than the screen (status and navigation bars), so this is measured
+        // from the real drawing height, never from the device's nominal height.
+        float gap = 10f, margin = 8f;
+        float cardH = 96f;                       // the design height: cards never squash
+        // How many whole cards fit between the header and the fixed pager row. A short screen
+        // shows two (or one) per page instead of squeezing three unreadable ones.
+        float room = pagerTop - margin - cardsTop + gap;
+        int pageSize = (int) Math.floor(room / (cardH + gap));
+        if (pageSize < 1) pageSize = 1;
+        if (pageSize > 3) pageSize = 3;
+        a.libPageSize = pageSize;
+        float y = cardsTop;
+        int pages = (a.library.size() + pageSize - 1) / pageSize;
+        if (a.libPage >= pages) a.libPage = Math.max(0, pages - 1);
+        int first = a.libPage * pageSize;
         int shown = 0;
-        for (int i = 0; i < a.library.size() && shown < 3; i++, shown++) {
+        for (int i = first; i < a.library.size() && shown < pageSize; i++, shown++) {
             Tale t = a.library.get(i);
-            card(p, left, y, right, y + 96);
+            card(p, left, y, right, y + cardH);
             p.text(shortText(t.title, 22), right - 14, y + 26, 17, Theme.BOLD, Theme.TXT, 2);
-            p.text(endingWord(t.endingCount()) + "، " + App.digits(Integer.toString(t.scenes.size())) + " مشهد",
+            p.text(endingWord(t.endingCount()) + "، " + sceneWord(t.scenes.size()),
                     right - 14, y + 48, 11, Theme.REG, Theme.DIM, 2);
             int f = a.foundCount(t);
-            p.text(f == 0 ? "لسه مابدأتهاش" : "وصلت " + App.digits(Integer.toString(f)) + " منها",
+            p.text(f == 0 ? "لم تبدأها بعد" : "وصلت " + App.digits(Integer.toString(f)) + " منها",
                     right - 14, y + 66, 11, Theme.SEMI, Theme.ACCENT, 2);
-            btn(a, p, "read" + i, left + 12, y + 52, left + 92, y + 86, "اقرا", 13,
+            float bh = Math.min(34f, cardH - 44f);
+            btn(a, p, "read" + i, left + 12, y + cardH - bh - 10, left + 92, y + cardH - 10, "اقرا", 13,
                     Theme.ACCENT, 0xFF241A02);
-            btn(a, p, "edit" + i, left + 100, y + 52, left + 188, y + 86, "عدّل", 13,
+            btn(a, p, "edit" + i, left + 100, y + cardH - bh - 10, left + 188, y + cardH - 10, "تعديل", 13,
                     Theme.CARD2, Theme.TXT);
-            y += 106;
+            y += cardH + gap;
+        }
+
+        // The pager sits at a fixed height above the bottom buttons, never after the cards.
+        if (pages > 1) {
+            float py = by - 46;
+            // the disabled end is drawn plainly dim, so a button never looks pressable when it is not
+            boolean canPrev = a.libPage > 0;
+            boolean canNext = a.libPage + 1 < pages;
+            btn(a, p, "libprev", right - 132, py, right, py + 34,
+                    "السابق", 12, canPrev ? Theme.CARD2 : Theme.CARD, canPrev ? Theme.TXT : Theme.DIM);
+            btn(a, p, "libnext", right - 264, py, right - 140, py + 34,
+                    "التالي", 12, canNext ? Theme.CARD2 : Theme.CARD, canNext ? Theme.TXT : Theme.DIM);
+            p.text("صفحة " + App.digits(Integer.toString(a.libPage + 1)) + " من "
+                            + App.digits(Integer.toString(pages)), left, py + 22, 12, Theme.REG, Theme.DIM, 0);
         }
 
         // one tale leaves half the screen empty: say something useful there instead of nothing
@@ -129,7 +185,6 @@ public final class Draw {
             btn(a, p, "newtale", w / 2f - 108, y + 114, w / 2f + 108, y + 158, "ابدأ حكاية جديدة", 13,
                     Theme.CARD2, Theme.TXT);
         }
-        float by = p.H() - 132;
         btn(a, p, "newtale", left, by, right, by + 52, "حكاية جديدة", 17,
                 Theme.ACCENT, 0xFF241A02);
         btn(a, p, "about", left, by + 64, right, by + 112, "عن التطبيق والشروط", 13,
@@ -166,7 +221,7 @@ public final class Draw {
             y += lineH;
         }
 
-        btn(a, p, "speak", cx - 44, y - 4, cx + 44, y + 28, "اسمع", 12, Theme.CARD, Theme.ACCENT);
+        btn(a, p, "speak", cx - 44, y - 4, cx + 44, y + 28, "استمع", 12, Theme.CARD, Theme.ACCENT);
 
         float by = y + 40;
         for (int i = 0; i < n.choices.size(); i++) {
@@ -209,7 +264,7 @@ public final class Draw {
         String hint = f >= total ? "جمعت كل النهايات" : "جرّب طريق تاني توصل لنهاية جديدة";
         p.text(hint, cx, dy + 30, 11, Theme.REG, Theme.DIM, 1);
 
-        btn(a, p, "again", left, p.H() - 126, right, p.H() - 72, "اقراها تاني", 16,
+        btn(a, p, "again", left, p.H() - 126, right, p.H() - 72, "اقرأها مرة أخرى", 16,
                 Theme.ACCENT, 0xFF241A02);
         btn(a, p, "home", left, p.H() - 62, right, p.H() - 18, "الحكايات", 14, Theme.CARD, Theme.TXT);
     }
@@ -264,10 +319,10 @@ public final class Draw {
 
         float y = para(p, s.text, right, 84, 14, Theme.REG, Theme.TXT, right - left, 24);
 
-        btn(a, p, "edittex", left, y + 6, left + 110, y + 40, "عدّل النص", 12, Theme.CARD2, Theme.TXT);
+        btn(a, p, "edittex", left, y + 6, left + 110, y + 40, "تعديل النص", 12, Theme.CARD2, Theme.TXT);
         btn(a, p, "editwho", left + 118, y + 6, left + 228, y + 40,
                 s.character.isEmpty() ? "مين بيتكلم؟" : shortText(s.character, 10), 12, Theme.CARD2, Theme.ACCENT);
-        btn(a, p, "speak", left + 236, y + 6, left + 300, y + 40, "اسمع", 12, Theme.CARD, Theme.ACCENT);
+        btn(a, p, "speak", left + 236, y + 6, left + 300, y + 40, "استمع", 12, Theme.CARD, Theme.ACCENT);
         y += 50;
 
         btn(a, p, "pickimage", left, y, left + 96, y + 36, s.image.isEmpty() ? "صورة" : "صورة موجودة", 12,
@@ -286,7 +341,7 @@ public final class Draw {
             p.text(shortText(s.choices.get(i), 30), right - 12, y + 20, 12, Theme.REG, Theme.TXT, 2);
             p.text("يودي على: " + (tgt == null ? "؟" : shortText(tgt.ending ? "نهاية: " + tgt.endingName : tgt.text, 22)),
                     right - 12, y + 38, 10, Theme.REG, Theme.DIM, 2);
-            btn(a, p, "choice:" + i, left + 8, y + 10, left + 78, y + 40, "عدّل", 11, Theme.CARD2, Theme.TXT);
+            btn(a, p, "choice:" + i, left + 8, y + 10, left + 78, y + 40, "تعديل", 11, Theme.CARD2, Theme.TXT);
             y += 56;
         }
 
@@ -363,8 +418,12 @@ public final class Draw {
                 right, y + 12, 12, Theme.REG, Theme.DIM, right - left, 21);
         y = para(p, "الحقوق: التطبيق واسمه وتصميمه وكوده ملك لامبو آبس. ممنوع نسخ التطبيق أو تعديله أو توزيعه من غير إذن مكتوب. باستخدامك التطبيق انت موافق على الشروط دي.",
                 right, y + 12, 12, Theme.REG, Theme.DIM, right - left, 21);
+        // Play requires a reachable privacy policy: its own row above the buttons, so
+        // the flow of paragraphs can never push it off the screen.
+        p.text("سياسة الخصوصية", right, p.H() - 176, 12, Theme.SEMI, 0xFF5AA9FF, 2);
+        a.hot("privacy", left, p.H() - 196, right, p.H() - 166);
         btn(a, p, "export", right - 200, p.H() - 150, right, p.H() - 106, "صدّر نسخة احتياطية", 12, Theme.CARD, Theme.TXT);
         btn(a, p, "import", right - 200, p.H() - 100, right, p.H() - 56, "استورد نسخة", 12, Theme.CARD, Theme.TXT);
-        p.text("حقوق النشر 2026 لامبو آبس", right, p.H() - 26, 11, Theme.REG, Theme.DIM, 2);
+        p.text("حقوق النشر ٢٠٢٦ لامبو آبس", right, p.H() - 26, 11, Theme.REG, Theme.DIM, 2);
     }
 }

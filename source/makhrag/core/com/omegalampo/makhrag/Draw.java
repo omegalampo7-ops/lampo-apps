@@ -97,47 +97,79 @@ public final class Draw {
         float w = p.W();
         float right = w - PAD, left = PAD;
 
+        // Footer is fixed at the bottom; everything else is packed upwards from it and the
+        // blocks shrink in a fixed order (pills, then card, then button heights) so nothing
+        // is ever drawn outside its own box.
+        float by = p.H() - 126;
+        float noteY = by - 16;
+        float previewBot = noteY - 26, previewTop = previewBot - 46;
+        float avail = previewTop - 108f;          // room between the title block and preview
+
+        boolean showPreview = avail >= 222f;      // on a very short screen the preview goes first
+        boolean showPills = avail >= 312f;
+        float cardH = avail >= 312f ? 164f : (avail >= 260f ? 164f : (avail >= 222f ? 140f : 120f));
+        float newH  = avail >= 222f ? 64f : 52f;
+        float gapCard = avail >= 222f ? 20f : 14f;
+        float gapMid  = avail >= 260f ? 12f : 8f;
+
+        float cardTop = 108f, cardBottom = cardTop + cardH;
+        float quickY = cardBottom + gapCard;
+        float newTop = showPills ? quickY + 40 + gapMid : cardBottom + gapCard;
+        float newBot = newTop + newH;
+
         p.text("مخرج", right, 62, 30, Theme.BOLD, Theme.TXT, 2);
         label(p, "مكالمة تخرجك من أي موقف", right, 86, 13, Theme.DIM, 2);
 
         App.Call next = a.nextCall();
-        card(p, left, 108, right, 272, Theme.CARD);
+        card(p, left, cardTop, right, cardBottom, Theme.CARD);
         if (next != null) {
-            label(p, "المكالمة الجاية", right - 18, 136, 12, Theme.DIM, 2);
-            p.text(next.name, right - 18, 172, 24, Theme.BOLD, Theme.TXT, 2);
-            p.text(App.clock(next.at), left + 18, 172, 14, Theme.SEMI, Theme.DIM, 0);
-            p.text(a.countdown(), right - 18, 226, 40, Theme.BOLD, Theme.ACCENT, 2);
-            label(p, "فاضل", left + 18, 226, 12, Theme.DIM, 0);
-            hot(a, "cancel:" + next.id, right - 120, 240, right - 18, 266);
-            label(p, "إلغاء", right - 18, 260, 12, Theme.RED, 2);
+            float cdY = cardTop + (cardH >= 140f ? 118f : 100f);
+            label(p, "المكالمة الجاية", right - 18, cardTop + 28, 12, Theme.DIM, 2);
+            p.text(next.name, right - 18, cardTop + 64, 24, Theme.BOLD, Theme.TXT, 2);
+            p.text(App.clock(next.at), left + 18, cardTop + 64, 14, Theme.SEMI, Theme.DIM, 0);
+            p.text(a.countdown(), right - 18, cdY, 36, Theme.BOLD, Theme.ACCENT, 2);
+            label(p, "فاضل", left + 18, cdY, 12, Theme.DIM, 0);
+            hot(a, "cancel:" + next.id, right - 120, cardBottom - 34, right - 18, cardBottom - 4);
+            label(p, "إلغاء", right - 18, cardBottom - 12, 12, Theme.RED, 2);
         } else {
-            label(p, "مفيش مكالمة مجدولة", right - 18, 158, 18, Theme.SEMI, Theme.TXT, 2);
-            label(p, "اختار الوقت، وسيب التليفون في جيبك.", right - 18, 190, 13, Theme.DIM, 2);
-            label(p, "هيوصلك إشعار بالرنة في وقته، ولو نظام التليفون", right - 18, 208, 12, Theme.DIM, 2);
-            label(p, "سمح، شاشة المكالمة هتفتح على طول.", right - 18, 228, 12, Theme.DIM, 2);
+            label(p, "مفيش مكالمة مجدولة", right - 18, cardTop + 50, 18, Theme.SEMI, Theme.TXT, 2);
+            label(p, "اختار الوقت، وسيب التليفون في جيبك.", right - 18, cardTop + 82, 13, Theme.DIM, 2);
+            if (cardH >= 140f) {
+                label(p, "هيوصلك إشعار بالرنة في وقته، ولو نظام التليفون", right - 18, cardTop + 100, 12, Theme.DIM, 2);
+                label(p, "سمح، شاشة المكالمة هتفتح على طول.", right - 18, cardTop + 120, 12, Theme.DIM, 2);
+            }
         }
 
-        float cy = 292;
-        String[] quick = {App.digits("بعد دقيقة"), App.digits("بعد 5 دقايق"), App.digits("بعد 10 دقايق"), App.digits("بعد نص ساعة")};
-        int[] mins = {1, 5, 10, 30};
-        float cw = (right - left - 3 * 8) / 4f;
-        for (int i = 0; i < 4; i++) {
-            float l = right - (i + 1) * cw - i * 8;
-            pill(p, a, "quick" + mins[i], l, cy, l + cw, cy + 40, quick[i], 12, false, Theme.ACCENT);
+        if (showPills) {
+            String[] quick = {App.digits("بعد دقيقة"), App.digits("بعد 5 دقايق"), App.digits("بعد 10 دقايق"), App.digits("بعد نص ساعة")};
+            int[] mins = {1, 5, 10, 30};
+            float cw = (right - left - 3 * 8) / 4f;
+            for (int i = 0; i < 4; i++) {
+                float l = right - (i + 1) * cw - i * 8;
+                pill(p, a, "quick" + mins[i], l, quickY, l + cw, quickY + 40, quick[i], 12, false, Theme.ACCENT);
+            }
         }
 
-        btn(p, a, "new", left, 348, right, 412, "ظبّط مكالمة", 19,
-                Theme.ACCENT, Theme.ACCENT_D, 0xFF06122E, false);
-        btn(p, a, "preview", left, 424, right, 470, "شوف شكل المكالمة دلوقتي", 14,
-                Theme.CARD, Theme.CARD, Theme.TXT, true);
+        if (showPreview) {
+            btn(p, a, "new", left, newTop, right, newBot, "ظبّط مكالمة", 19,
+                    Theme.ACCENT, Theme.ACCENT_D, 0xFF06122E, false);
+            btn(p, a, "preview", left, previewTop, right, previewBot, "شوف شكل المكالمة دلوقتي", 14,
+                    Theme.CARD, Theme.CARD, Theme.TXT, true);
+        } else {
+            btn(p, a, "new", left, previewTop, right, previewBot, "ظبّط مكالمة", 19,
+                    Theme.ACCENT, Theme.ACCENT_D, 0xFF06122E, false);
+        }
 
-        float ly = 492;
-        if (!a.calls.isEmpty()) {
-            label(p, "المجدول", right, ly - 12, 12, Theme.DIM, 2);
+        float listTop = newBot + 10;
+        float listLimit = noteY - 14;
+        int maxRows = (int) Math.floor((listLimit - listTop) / 54f);
+        if (maxRows > 3) maxRows = 3;
+        if (!a.calls.isEmpty() && maxRows > 0) {
+            label(p, "المجدول", right, listTop + 4, 12, Theme.DIM, 2);
             int shown = 0;
             for (App.Call c : a.calls) {
-                if (shown >= 3) break;
-                float t = ly + shown * 54;
+                if (shown >= maxRows) break;
+                float t = listTop + 12 + shown * 54;
                 p.rrect(left, t, right, t + 46, 16, Theme.CARD);
                 p.text(c.name, right - 16, t + 28, 15, Theme.SEMI, Theme.TXT, 2);
                 label(p, App.clock(c.at), left + 16, t + 28, 13, Theme.DIM, 0);
@@ -145,11 +177,13 @@ public final class Draw {
             }
         }
 
-        label(p, "ده شكل مكالمة واردة بس. مخرج مش بيعمل مكالمات حقيقية.", w / 2f, p.H() - 152, 11, Theme.DIM, 1);
-        float by = p.H() - 126;
-        btn(p, a, "settings", right - 150, by, right, by + 52, "الإعدادات", 15,
+        label(p, "ده شكل مكالمة واردة بس. مخرج مش بيعمل مكالمات حقيقية.", w / 2f, noteY, 11, Theme.DIM, 1);
+        float gap = 8f;
+        int slots = 2;
+        float gw = (right - left - (slots - 1) * gap) / slots;
+        btn(p, a, "about", right - gw, by, right, by + 52, "عن التطبيق", 15,
                 Theme.CARD, Theme.CARD, Theme.TXT, true);
-        btn(p, a, "about", left, by, right - 160, by + 52, "عن التطبيق", 15,
+        btn(p, a, "settings", right - 2 * gw - gap, by, right - gw - gap, by + 52, "الإعدادات", 15,
                 Theme.CARD, Theme.CARD, Theme.TXT, true);
     }
 
@@ -219,13 +253,25 @@ public final class Draw {
         if (c != null) clockRow(p, c.at, w / 2f, 418, 15, Theme.SEMI, Theme.DIM);
         if (c != null) label(p, c.name, w / 2f, 444, 16, Theme.SEMI, Theme.ACCENT, 1);
 
-        card(p, left, 470, right, 578, Theme.CARD);
-        label(p, "سيب التليفون زي ما هو.", right - 18, 500, 13, Theme.DIM, 2);
-        label(p, "لو الشاشة مقفولة هيجيلك إشعار بالمكالمة.", right - 18, 524, 13, Theme.DIM, 2);
-        label(p, "ولو الإشعارات مقفولة، افتح التطبيق في وقته.", right - 18, 548, 13, Theme.DIM, 2);
+        // Everything below is measured up from the fixed cancel button, so the note and the
+        // warnings can never share a box with it on a short screen.
+        float footerTop = p.H() - 96;
+        float noteBottom = footerTop - 14;
+        float noteRoom = noteBottom - 470f;        // space between the name and the button
+        float noteTop = noteBottom;
+        if (noteRoom >= 84f) {
+            // The note gets its own box above the button; on a short screen the box shrinks,
+            // and when even 84dp is not there it is dropped rather than drawn over the button.
+            float noteH = Math.min(108f, noteRoom);
+            noteTop = noteBottom - noteH;
+            card(p, left, noteTop, right, noteBottom, Theme.CARD);
+            label(p, "سيب التليفون زي ما هو.", right - 18, noteTop + noteH * 0.30f, 13, Theme.DIM, 2);
+            label(p, "لو الشاشة مقفولة هيجيلك إشعار بالمكالمة.", right - 18, noteTop + noteH * 0.54f, 13, Theme.DIM, 2);
+            label(p, "ولو الإشعارات مقفولة، افتح التطبيق في وقته.", right - 18, noteTop + noteH * 0.78f, 13, Theme.DIM, 2);
+        }
 
         // exact-alarm warning: never let the app stay quiet when the OS will delay the ring
-        float wy = 582;
+        float wy = noteTop - 52;
         if (!a.exactOk) {
             card(p, left, wy, right, wy + 46, 0xFF3A2A08);
             label(p, "المنبه مش دقيق، فعّل الإذن", right - 12, wy + 29, 11, Theme.AMBER, 2);
@@ -234,6 +280,7 @@ public final class Draw {
             wy += 52;
         }
         if (a.showFullScreenPrompt) {
+            wy = noteTop - 52;
             card(p, left, wy, right, wy + 46, Theme.CARD2);
             label(p, "الشاشة الكاملة محتاجة إذن", right - 12, wy + 29, 11, Theme.DIM, 2);
             btn(p, a, "fs_yes", left + 10, wy + 9, left + 66, wy + 37, "تفعيل", 10,
@@ -529,10 +576,10 @@ public final class Draw {
         // cut line-by-line before it can reach the address, never printed over it.
         // The block is centred between the top card and the address, so a tall screen
         // does not leave one big hole under the text.
-        float bodyTop = 190, bodyLimit = p.H() - 30;   // centre between the card and the address's ink
+        float bodyTop = 190, bodyLimit = p.H() - 64;   // centre between the card and the address's ink
         float step = 20;
         String[] body = {
-            "حقوق النشر 2026 لامبو آبس",
+            "حقوق النشر ٢٠٢٦ لامبو آبس",
             "التطبيق واسمه وتصميمه وكوده ملك لامبو آبس.",
             "ممنوع نسخ التطبيق أو توزيعه من غير إذن مكتوب.",
             "باستخدامك التطبيق انت موافق على الشروط.",
@@ -547,7 +594,9 @@ public final class Draw {
             label(p, s, right, cy, 12, Theme.DIM, 2);
             cy += step;
         }
-        p.textSys("omegalampo7@gmail.com", right, p.H() - 16, 12, Theme.REG, Theme.DIM, 2);
+        // Play requires a reachable privacy policy: its own row, never dropped with the body.
+        label(p, "سياسة الخصوصية", right, p.H() - 42, 12, Theme.SEMI, 0xFF5AA9FF, 2);
+        hot(a, "privacy", left, p.H() - 60, right, p.H() - 34);
     }
 
     // ---------- settings ----------

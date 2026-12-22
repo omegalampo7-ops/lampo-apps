@@ -161,6 +161,12 @@ public class MainActivity extends Activity implements App.Host {
 
     // ---- App.Host ----
     @Override
+    public void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception ignored) { }
+    }
+
+    @Override
     public void onChanged() { if (view != null) view.invalidate(); syncBanner(); }
 
     /** Ads never show on the incoming-call or in-call screens. */
@@ -421,4 +427,14 @@ public class MainActivity extends Activity implements App.Host {
         }
     }
 
+
+    /** System back steps inside the app first; only the home screen leaves it. */
+    @Override
+    public void onBackPressed() {
+        if (app != null && app.screen != App.HOME) {
+            app.go(App.HOME);
+            return;
+        }
+        super.onBackPressed();
+    }
 }

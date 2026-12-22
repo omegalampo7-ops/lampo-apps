@@ -138,7 +138,7 @@ public final class Draw {
             today = "مفيش رحلات النهاردة";
         } else {
             String trips = tt == 1 ? "رحلة" : (tt == 2 ? "رحلتين" : (tt <= 10 ? "رحلات" : "رحلة"));
-            today = "النهاردة: " + App.digits(Integer.toString(tt)) + " " + trips
+            today = "النهاردة: " + App.digitsAr(Integer.toString(tt)) + " " + trips
                     + "، " + Money.fmt(a.todayTotal()) + " جنيه";
         }
         label(p, today, w / 2f, p.H() - 236, 13, Theme.DIM, 1);
@@ -165,7 +165,7 @@ public final class Draw {
         float colW = (right - left - 36) / 3f;
         int paidN = a.passengers, leftN = a.unpaidCount();
         String[] heads = {"دفعوا", "لسه", "معاك"};
-        String[] vals = {App.digits(Integer.toString(paidN)), App.digits(Integer.toString(leftN)),
+        String[] vals = {App.digitsAr(Integer.toString(paidN)), App.digitsAr(Integer.toString(leftN)),
                 Money.fmt(a.cashIn - a.changeTotal())};
         int[] cols = {Theme.GREEN, leftN > 0 ? Theme.AMBER : Theme.DIM, Theme.TXT};
         for (int i = 0; i < 3; i++) {
@@ -300,7 +300,7 @@ public final class Draw {
         label(p, "إجمالي الشهر", right - 18, 106, 12, Theme.DIM, 2);
         p.text(Money.fmt(a.monthTotal()), right - 18, 144, 30, Theme.BOLD, Theme.GREEN, 2);
         label(p, "رحلة محفوظة", left + 18, 120, 12, Theme.DIM, 0);
-        p.text(App.digits(Integer.toString(a.trips.size())), left + 18, 148, 22, Theme.BOLD, Theme.TXT, 0);
+        p.text(App.digitsAr(Integer.toString(a.trips.size())), left + 18, 148, 22, Theme.BOLD, Theme.TXT, 0);
 
         float y = 174;
         if (a.trips.isEmpty()) {
@@ -330,18 +330,18 @@ public final class Draw {
         c.setTimeInMillis(ts);
         String[] months = {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
                 "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
-        return App.digits(Integer.toString(c.get(java.util.Calendar.DAY_OF_MONTH))) + " " + months[c.get(java.util.Calendar.MONTH)]
+        return App.digitsAr(Integer.toString(c.get(java.util.Calendar.DAY_OF_MONTH))) + " " + months[c.get(java.util.Calendar.MONTH)]
                 + "، " + two(c.get(java.util.Calendar.HOUR_OF_DAY)) + ":" + two(c.get(java.util.Calendar.MINUTE));
     }
 
-    static String two(int v) { return App.digits(v < 10 ? "0" + v : Integer.toString(v)); }
+    static String two(int v) { return App.digitsAr(v < 10 ? "0" + v : Integer.toString(v)); }
 
     /** 1 راكب واحد، 2 راكبين، 3-10 ركاب، 11+ راكب */
     static String plural(int n) {
         if (n == 1) return "راكب واحد";
         if (n == 2) return "راكبين";
-        if (n >= 3 && n <= 10) return App.digits(Integer.toString(n)) + " ركاب";
-        return App.digits(Integer.toString(n)) + " راكب";
+        if (n >= 3 && n <= 10) return App.digitsAr(Integer.toString(n)) + " ركاب";
+        return App.digitsAr(Integer.toString(n)) + " راكب";
     }
 
     static String verb(int n) { return n == 1 ? "دفع" : "دفعوا"; }
@@ -379,11 +379,12 @@ public final class Draw {
         // sit inside the address. This keeps a 6dp gap and 44dp buttons.
         float exportTop = p.H() - 128, exportBot = exportTop + 44;
         float importTop = p.H() - 76, importBot = importTop + 44;
-        float bodyTop = 296, bodyLimit = p.H() - 140;
+        float linkTop = exportTop - 34;      // privacy row: its own space, above the buttons
+        float bodyTop = 296, bodyLimit = linkTop - 6;
         float step = 16;
 
         String[] body = {
-            "حقوق النشر 2026 لامبو آبس",
+            "حقوق النشر ٢٠٢٦ لامبو آبس",
             "التطبيق واسمه وتصميمه وكوده ملك لامبو آبس. ممنوع نسخ",
             "التطبيق أو تعديله أو توزيعه من غير إذن مكتوب.",
             "باستخدامك التطبيق انت موافق على الشروط.",
@@ -398,9 +399,12 @@ public final class Draw {
             label(p, s, right, cy, 12, Theme.DIM, 2);
             cy += step;
         }
+        // Play requires a reachable privacy policy. The row has its own space above the
+        // buttons so a short screen can never drop it with the body lines.
+        label(p, "سياسة الخصوصية", right, linkTop + 14, 12, Theme.SEMI, 0xFF5AA9FF, 2);
+        hot(a, "privacy", left, linkTop - 2, right, linkTop + 22);
         btn(p, a, "export", left + 14, exportTop, right - 14, exportBot, "صدّر نسخة احتياطية", 13, Theme.CARD2, Theme.CARD2, Theme.TXT, true);
         btn(p, a, "import", left + 14, importTop, right - 14, importBot, "استورد نسخة", 13, Theme.CARD2, Theme.CARD2, Theme.TXT, true);
-        p.textSys("omegalampo7@gmail.com", right, p.H() - 16, 12, Theme.REG, Theme.DIM, 2);
     }
 
     // ---------- keypad ----------

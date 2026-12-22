@@ -30,6 +30,14 @@ public class MainView extends View {
         Draw.render(app, painter);
     }
 
+    /** The banner is added after the first frame and shrinks this view: redraw at the new size
+     *  at once, otherwise the canvas keeps drawing the old geometry until the user touches it. */
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        invalidate();
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (e.getAction() == MotionEvent.ACTION_DOWN) {

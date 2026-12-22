@@ -15,6 +15,19 @@ public class App {
         return s;
     }
 
+    /** Arabic-Indic digits for numbers the app writes inside a sentence (dates, counts,
+     *  copyright). Money the user types or taps stays Latin, so the calculator reads fast. */
+    public static String digitsAr(String s) {
+        if (s == null) return null;
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= '0' && ch <= '9') b.append((char) ('\u0660' + (ch - '0')));
+            else b.append(ch);
+        }
+        return b.toString();
+    }
+
     public static String arabicDigits(String s) {
         if (s == null) return null;
         StringBuilder b = new StringBuilder(s.length());
@@ -60,6 +73,8 @@ public class App {
     }
 
     public interface Host {
+        /** Open a web page (privacy policy) in the device browser. */
+        void openUrl(String url);
         void onChanged();
         void haptic();
         void onTripSaved(int total);
@@ -68,6 +83,9 @@ public class App {
         /** Read a JSON backup the user picks and restore it, or leave everything untouched. */
         void importData();
     }
+
+    /** Play requires a reachable privacy policy; the About screen opens this. */
+    public static final String PRIVACY_URL = "https://lampoblob.blogspot.com/p/privacy-policy-lampo-apps.html";
 
     // ---- state ----
     public int screen = HOME;
@@ -441,6 +459,7 @@ public class App {
         if (id.equals("cashedit")) { openKeypad(1, settleBuf); return; }
         if (id.equals("payedit")) { openKeypad(2, ""); return; }
         if (id.equals("clearhist")) { clearHistory(); return; }
+        if (id.equals("privacy")) { if (host != null) host.openUrl(PRIVACY_URL); return; }
         if (id.equals("haptics")) { toggleHaptics(); return; }
         if (id.startsWith("f") && allDigits(id.substring(1))) { // fare presets f500, f750 ...
             setFare(intOr(id.substring(1), fare));

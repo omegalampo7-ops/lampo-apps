@@ -75,6 +75,21 @@ public class MainActivity extends Activity implements App.Host {
         banner.setAdUnitId(getString(R.string.banner_unit_id));
         banner.setAdSize(AdSize.BANNER);
         setContentView(root);
+        // The canvas must not draw under the navigation bar: pad the root by the real system
+        // insets, so the footer sits above it and the measured height matches what the user sees.
+        final int basePadBottom = root.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int bottom;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(
+                        android.view.WindowInsets.Type.navigationBars() | android.view.WindowInsets.Type.systemBars());
+                bottom = bars.bottom;
+            } else {
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), basePadBottom + bottom);
+            return insets;
+        });
         // Ads are optional: the app must open and work with no network and no Play services.
         // The banner joins the layout only after init succeeds, and nothing here may crash the app.
         root.post(() -> {
@@ -219,6 +234,11 @@ public class MainActivity extends Activity implements App.Host {
 
 
     // ---- backup: one JSON file the user picks, no network, no extra permission ----
+    @Override public void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception ignored) { }
+    }
+
     @Override public void exportData() {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);

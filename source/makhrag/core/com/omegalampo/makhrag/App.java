@@ -8,6 +8,9 @@ import java.util.List;
  *  and the desktop test harness both drive this class. */
 public class App {
 
+    /** Play requires a reachable privacy policy; the About screen opens this. */
+    public static final String PRIVACY_URL = "https://lampoblob.blogspot.com/p/privacy-policy-lampo-apps.html";
+
     public static final int HOME = 0, NEW = 1, WAITING = 2, INCOMING = 3,
             INCALL = 4, AFTER = 5, ABOUT = 6, SETTINGS = 7, RING = 8;
 
@@ -31,6 +34,8 @@ public class App {
     }
 
     public interface Host {
+        /** Open a web page (privacy policy) in the device browser. */
+        void openUrl(String url);
         void onChanged();
         void haptic();
         long now();
@@ -307,6 +312,7 @@ public class App {
 
     private void press(String id) {
         if (host != null) host.haptic();
+        if (id.equals("privacy")) { if (host != null) host.openUrl(PRIVACY_URL); return; }
         if (id.equals("new")) { openNew(); return; }
         if (id.equals("about")) { go(ABOUT); return; }
         if (id.equals("settings")) { go(SETTINGS); return; }
@@ -375,7 +381,14 @@ public class App {
     // ---- text helpers ----
     /** Latin digits -> Arabic-Indic, so every number on screen uses one system. */
     public static String digits(String s) {
-        return s;  // one numeral system everywhere: Latin digits with Arabic words
+        if (s == null) return null;
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= '0' && ch <= '9') b.append((char) ('\u0660' + (ch - '0')));
+            else b.append(ch);
+        }
+        return b.toString();
     }
 
     public static String clock(long millis) {

@@ -89,6 +89,11 @@ public class MainActivity extends Activity implements App.Host {
 
 
     // ---- backup: one JSON file the user picks; no network, no extra permission ----
+    @Override public void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception ignored) { }
+    }
+
     @Override public void exportData() {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);

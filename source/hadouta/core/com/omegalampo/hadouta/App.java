@@ -7,7 +7,13 @@ import java.util.Set;
 
 /** Shared state for حدوتة: the library, the reader and the tale editor. */
 public class App {
+
+    /** Play requires a reachable privacy policy; the About screen opens this. */
+    public static final String PRIVACY_URL = "https://lampoblob.blogspot.com/p/privacy-policy-lampo-apps.html";
+
     public interface Host {
+        /** Open a web page (privacy policy) in the device browser. */
+        void openUrl(String url);
         void onChanged();
         void haptic();
         /** Ask the user for a line of text; cb runs with the result (null = cancelled). */
@@ -39,6 +45,10 @@ public class App {
     /** versionName read once from PackageManager (set by MainActivity). */
     public String version = "";
     public final List<Tale> library = new ArrayList<>();
+    /** Which page of the library the home screen shows: three tales per page. */
+    public int libPage = 0;
+    /** Tales per page: three on a tall screen, fewer when the screen cannot hold three whole cards. */
+    public int libPageSize = 3;
     public final Set<String> found = new HashSet<>();
 
     public Tale tale;          // the tale being read
@@ -68,6 +78,7 @@ public class App {
     private void loadLibrary() {
         library.clear();
         library.add(Tale.builtin());
+        library.addAll(Library.tales());
         String raw = store.get("tales", "");
         if (raw != null && !raw.isEmpty()) {
             try {
@@ -125,11 +136,14 @@ public class App {
         if (id.equals("edittex")) { editSceneText(); return; }
         if (id.equals("editwho")) { editSceneWho(); return; }
         if (id.equals("about")) { screen = ABOUT; changed(); return; }
+        if (id.equals("privacy")) { if (host != null) host.openUrl(PRIVACY_URL); return; }
         if (id.equals("export")) { if (host != null) host.exportData(); return; }
         if (id.equals("import")) { if (host != null) host.importData(); return; }
         if (id.equals("home")) { screen = HOME; stopVoice(); changed(); return; }
         if (id.equals("back")) { back(); return; }
         if (id.equals("newtale")) { newTale(); return; }
+        if (id.equals("libnext")) { if ((libPage + 1) * libPageSize < library.size()) libPage++; changed(); return; }
+        if (id.equals("libprev")) { if (libPage > 0) libPage--; changed(); return; }
         if (id.startsWith("read")) { int i = num(id.substring(4), -1); if (i >= 0) open(i); return; }
         if (id.startsWith("edit")) { int i = num(id.substring(4), -1); if (i >= 0) edit(i); return; }
         if (id.equals("addscene")) { addScene(); return; }
@@ -487,7 +501,14 @@ public class App {
 
     // ------------------------------------------------------------------ helper
     public static String digits(String s) {
-        return s;  // one numeral system everywhere: Latin digits with Arabic words
+        if (s == null) return null;
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= '0' && ch <= '9') b.append((char) ('\u0660' + (ch - '0')));
+            else b.append(ch);
+        }
+        return b.toString();
     }
 
     /** After a restore: drop what is in memory and read the store again. */
