@@ -51,7 +51,7 @@ jobs:
             adb shell input tap 540 1330
             sleep 4
             adb exec-out screencap -p > shots/02-after-age-yes.png
-            adb shell input tap 540 1430
+            adb shell input tap 540 1620
             sleep 4
             adb exec-out screencap -p > shots/03-after-ads-no.png
             adb shell am force-stop "${{ inputs.package }}"
@@ -62,8 +62,8 @@ jobs:
             adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" -e want about >/dev/null || true
             sleep 4
             adb exec-out screencap -p > shots/05-about.png
-            adb logcat -d | grep -iE "FATAL|AndroidRuntime|com.omegalampo.hadouta.*(E|W) " | tail -25 > shots/logcat.txt || true
-            cat shots/logcat.txt
+            adb logcat -d -s ads:I | tail -20 > shots/logcat-ads.txt || true; adb logcat -d | grep -iE "FATAL|AndroidRuntime" | tail -15 > shots/logcat.txt || true
+            cat shots/logcat-ads.txt; cat shots/logcat.txt
             sha256sum shots/*.png
       - uses: actions/upload-artifact@v4
         if: always()
