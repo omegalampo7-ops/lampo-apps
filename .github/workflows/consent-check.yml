@@ -51,7 +51,7 @@ jobs:
             adb shell input tap 540 1330
             sleep 4
             adb exec-out screencap -p > shots/02-after-age-yes.png
-            adb shell input tap 540 1690
+            adb shell input tap 540 1600
             sleep 4
             adb exec-out screencap -p > shots/03-after-ads-no.png
             adb shell am force-stop "${{ inputs.package }}"
