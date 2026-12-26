@@ -1,0 +1,70 @@
+name: consent check
+
+# First run of a build: photograph the age screen, the ad-consent screen, the app after
+# answering, a relaunch (the gate must not come back) and the About screen.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        required: true
+      package:
+        required: true
+        default: com.omegalampo.hadouta
+      activity:
+        required: true
+        default: .MainActivity
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the apk
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          curl -fsSL --retry 3 -o apks/app.apk "${{ inputs.apk_url }}"
+          ls -l apks/app.apk; sha256sum apks/app.apk
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: install and walk the first run
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            mkdir -p shots
+            adb install -r apks/app.apk || { echo "INSTALL FAILED"; exit 1; }
+            adb shell pm clear "${{ inputs.package }}" >/dev/null 2>&1
+            adb shell wm size
+            adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH FAILED"; exit 1; }
+            sleep 7
+            adb exec-out screencap -p > shots/01-first-run.png
+            adb shell input tap 540 1330
+            sleep 4
+            adb exec-out screencap -p > shots/02-after-age-yes.png
+            adb shell input tap 540 1690
+            sleep 4
+            adb exec-out screencap -p > shots/03-after-ads-no.png
+            adb shell am force-stop "${{ inputs.package }}"
+            sleep 2
+            adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" >/dev/null || { echo "RELAUNCH FAILED"; exit 1; }
+            sleep 7
+            adb exec-out screencap -p > shots/04-relaunch.png
+            adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" -e want about >/dev/null || true
+            sleep 4
+            adb exec-out screencap -p > shots/05-about.png
+            sha256sum shots/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: consent-shots
+          path: shots/
