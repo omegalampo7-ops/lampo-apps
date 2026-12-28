@@ -47,18 +47,17 @@ jobs:
             adb logcat -c || true
             adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH FAILED"; exit 1; }
             sleep 8
-            shot() { adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png "shots/$1" >/dev/null && adb shell rm /sdcard/s.png; }
-            shot 01-menu.png
+            adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/01-menu.png >/dev/null && adb shell rm /sdcard/s.png
             adb shell input tap 540 1600
             sleep 6
-            shot 02-after-tap.png
+            adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/02-after-tap.png >/dev/null && adb shell rm /sdcard/s.png
             sleep 8
-            shot 03-playing.png
+            adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/03-playing.png >/dev/null && adb shell rm /sdcard/s.png
             adb shell input swipe 540 1400 540 900 400
             sleep 6
-            shot 04-after-swipe.png
+            adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/04-after-swipe.png >/dev/null && adb shell rm /sdcard/s.png
             sleep 10
-            shot 05-later.png
+            adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/05-later.png >/dev/null && adb shell rm /sdcard/s.png
             adb shell pidof "${{ inputs.package }}" || echo "PROCESS NOT RUNNING"
             adb logcat -d | grep -iE "chromium|WebView|FATAL|AndroidRuntime|qoc" | tail -30 > shots/logcat.txt || true
             cat shots/logcat.txt
