@@ -46,7 +46,8 @@ jobs:
             adb shell pm clear "${{ inputs.package }}" >/dev/null 2>&1
             adb logcat -c || true
             adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH FAILED"; exit 1; }
-            sleep 8
+            sleep 5
+            adb logcat -d | grep -iE "chromium|WebView|FATAL|AndroidRuntime|qoc|GLES|gralloc" | tail -40 > shots/logcat-early.txt || true
             adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/01-menu.png >/dev/null && adb shell rm /sdcard/s.png
             adb shell input tap 540 1600
             sleep 6
