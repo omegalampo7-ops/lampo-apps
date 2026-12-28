@@ -39,6 +39,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
+          emulator-options: -no-snapshot -no-boot-anim -memory 3072 -gpu swiftshader_indirect
           script: |
             set -uo pipefail
             mkdir -p shots
@@ -47,17 +48,18 @@ jobs:
             adb logcat -c || true
             adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH FAILED"; exit 1; }
             sleep 8
-            adb exec-out screencap -p > shots/01-menu.png
+            shot() { adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png "shots/$1" >/dev/null && adb shell rm /sdcard/s.png; }
+            shot 01-menu.png
             adb shell input tap 540 1600
             sleep 6
-            adb exec-out screencap -p > shots/02-after-tap.png
+            shot 02-after-tap.png
             sleep 8
-            adb exec-out screencap -p > shots/03-playing.png
+            shot 03-playing.png
             adb shell input swipe 540 1400 540 900 400
             sleep 6
-            adb exec-out screencap -p > shots/04-after-swipe.png
+            shot 04-after-swipe.png
             sleep 10
-            adb exec-out screencap -p > shots/05-later.png
+            shot 05-later.png
             adb shell pidof "${{ inputs.package }}" || echo "PROCESS NOT RUNNING"
             adb logcat -d | grep -iE "chromium|WebView|FATAL|AndroidRuntime|qoc" | tail -30 > shots/logcat.txt || true
             cat shots/logcat.txt
