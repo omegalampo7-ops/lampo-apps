@@ -49,7 +49,7 @@ jobs:
             sleep 5
             adb logcat -d | grep -iE "chromium|WebView|FATAL|AndroidRuntime|qoc|GLES|gralloc" | tail -40 > shots/logcat-early.txt || true
             adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/01-menu.png >/dev/null && adb shell rm /sdcard/s.png
-            adb shell input tap 540 1600
+            adb shell input tap 540 1020
             sleep 6
             adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/02-after-tap.png >/dev/null && adb shell rm /sdcard/s.png
             sleep 8
