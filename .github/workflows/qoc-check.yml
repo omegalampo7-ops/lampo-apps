@@ -1,0 +1,69 @@
+name: qoc check
+
+# Install the game APK, open it, photograph the menu, the play screen and whatever comes
+# after the first taps. Evidence only: the shots and the log are the result.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        required: true
+      package:
+        required: true
+        default: com.omegalampo.qoc
+      activity:
+        required: true
+        default: .MainActivity
+permissions:
+  contents: read
+jobs:
+  qoc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the apk
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          curl -fsSL --retry 3 -o apks/app.apk "${{ inputs.apk_url }}"
+          ls -l apks/app.apk; sha256sum apks/app.apk
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: install, open, play
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            mkdir -p shots
+            adb install -r apks/app.apk || { echo "INSTALL FAILED"; exit 1; }
+            adb shell pm clear "${{ inputs.package }}" >/dev/null 2>&1
+            adb logcat -c || true
+            adb shell am start -W -n "${{ inputs.package }}/${{ inputs.activity }}" || { echo "LAUNCH FAILED"; exit 1; }
+            sleep 8
+            adb exec-out screencap -p > shots/01-menu.png
+            adb shell input tap 540 1600
+            sleep 6
+            adb exec-out screencap -p > shots/02-after-tap.png
+            sleep 8
+            adb exec-out screencap -p > shots/03-playing.png
+            adb shell input swipe 540 1400 540 900 400
+            sleep 6
+            adb exec-out screencap -p > shots/04-after-swipe.png
+            sleep 10
+            adb exec-out screencap -p > shots/05-later.png
+            adb shell pidof "${{ inputs.package }}" || echo "PROCESS NOT RUNNING"
+            adb logcat -d | grep -iE "chromium|WebView|FATAL|AndroidRuntime|qoc" | tail -30 > shots/logcat.txt || true
+            cat shots/logcat.txt
+            sha256sum shots/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qoc-shots
+          path: shots/
